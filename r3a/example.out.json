@@ -1,0 +1,68 @@
+{
+  "c2b_v1": null,
+  "gates": {
+    "f5": {
+      "decision": "ADMIT",
+      "fallback": null,
+      "missing_reason": null,
+      "source": "HMM"
+    },
+    "hmm_missing": null,
+    "market_available": true,
+    "q": "119/200",
+    "simple": {
+      "decision": "ABSTAIN",
+      "fallback": null,
+      "missing_reason": "INSUFFICIENT_HISTORY",
+      "source": "NONE"
+    },
+    "ungated": {
+      "decision": "ADMIT",
+      "fallback": null,
+      "missing_reason": null,
+      "source": "NONE"
+    }
+  },
+  "history": {
+    "slots": 126,
+    "threshold": null,
+    "valid": 99
+  },
+  "market": {
+    "gaps": [],
+    "rv": "3/40000",
+    "sample": {
+      "breadth": "2/5",
+      "dispersion": 0.0049157836605804,
+      "members": 60,
+      "used": 60
+    },
+    "share": "1",
+    "vector": [
+      -9.498022444428,
+      0.0049157836605804,
+      "2/5"
+    ]
+  },
+  "month": {
+    "rejected": {
+      "23": "NOT_SUPPLIED",
+      "47": "NOT_SUPPLIED"
+    },
+    "selected": {
+      "calm_to_stress": "1/4",
+      "observations": 252,
+      "seed": 11,
+      "spells": 3,
+      "stress_index": 1,
+      "stress_to_stress": "3/4"
+    }
+  },
+  "proposed_panel_flags": {
+    "f5": true,
+    "market_available": true,
+    "simple": null
+  },
+  "schema": "fortitude.r3a.output.v1",
+  "source": "synthetic"
+}
