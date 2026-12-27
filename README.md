@@ -8,6 +8,10 @@ An NSE equities research project for the Dumroo five-factor decision challenge. 
 - [Task queue](TASKS.md) and [working agreement](AGENTS.md) coordinate the engineering, research and review sessions. Claude Code also reads [CLAUDE.md](CLAUDE.md).
 - [Data availability findings](outputs/C1C.md) describe gaps and provisional coverage. [Research decisions](DECISIONS.md) are owned by Jai.
 
+### Compare synthetic portfolios with C2B
+
+The [C2B interface](examples/c2b/README.md) connects predetermined stock and market inputs to independent C2A ledgers. Run `python -B examples/c2b/fixture.py | python -B -m fortitude.c2b - --arms M,B,F --summary` to reproduce the [example comparison](examples/c2b/summary.json). All prices, scores and admission decisions in this example are fictional.
+
 ### Run the C2A synthetic simulator
 
 From the repository root with Python 3.13, run `python -B -m fortitude.c2a examples/c2a/scenario.json` for the portfolio trace. The [CLI and trace reference](examples/c2a/README.md) includes the accounting rules, a worked example and the T6 rounding discrepancy. Use `python -B -m unittest discover -s tests -p test_c2a.py -v` for the synthetic execution tests.

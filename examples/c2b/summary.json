@@ -1,0 +1,141 @@
+{
+  "arms": {
+    "B": {
+      "charges": "5201.83",
+      "complete": true,
+      "ending_cash": "995823.17",
+      "ending_confirmed_nav": "995823.17",
+      "evaluated_months": 1,
+      "event_counts": {
+        "BUY": 26,
+        "SELL": 35
+      },
+      "full_months": 1,
+      "halt_date": null,
+      "mean_confirmed_exposure": 0.35149954135290423,
+      "net_pnl": "-4176.83",
+      "net_return": -0.00417683,
+      "pending_exits": {},
+      "reconciled": true,
+      "risk_breaches": 0,
+      "sessions": 31,
+      "stale_dates": [],
+      "target_fraction": 0.0,
+      "target_hits": 0,
+      "turnover_inr": "2600915.00",
+      "unresolved_holdings": {},
+      "worst_confirmed_drawdown": -0.006093
+    },
+    "F": {
+      "charges": "5833.60",
+      "complete": true,
+      "ending_cash": "1001366.40",
+      "ending_confirmed_nav": "1001366.40",
+      "evaluated_months": 1,
+      "event_counts": {
+        "BUY": 34,
+        "SELL": 29
+      },
+      "full_months": 1,
+      "halt_date": null,
+      "mean_confirmed_exposure": 0.35499660783963416,
+      "net_pnl": "1366.40",
+      "net_return": 0.0013664,
+      "pending_exits": {},
+      "reconciled": true,
+      "risk_breaches": 0,
+      "sessions": 31,
+      "stale_dates": [],
+      "target_fraction": 0.0,
+      "target_hits": 0,
+      "turnover_inr": "2916800.00",
+      "unresolved_holdings": {},
+      "worst_confirmed_drawdown": -0.012087798886665743
+    },
+    "M": {
+      "charges": "7032.39",
+      "complete": true,
+      "ending_cash": "991722.61",
+      "ending_confirmed_nav": "991722.61",
+      "evaluated_months": 1,
+      "event_counts": {
+        "BUY": 44,
+        "CANCEL": 1,
+        "SELL": 40
+      },
+      "full_months": 1,
+      "halt_date": null,
+      "mean_confirmed_exposure": 0.47899851056484816,
+      "net_pnl": "-8277.39",
+      "net_return": -0.00827739,
+      "pending_exits": {},
+      "reconciled": true,
+      "risk_breaches": 0,
+      "sessions": 31,
+      "stale_dates": [],
+      "target_fraction": 0.0,
+      "target_hits": 0,
+      "turnover_inr": "3516195.00",
+      "unresolved_holdings": {},
+      "worst_confirmed_drawdown": -0.01623244
+    }
+  },
+  "block": {
+    "end": "2001-02-12",
+    "start": "2001-01-01"
+  },
+  "config": {
+    "arms": {
+      "B": {
+        "gate": "f5",
+        "screen": "f1",
+        "weights": {
+          "f1": 1.0
+        }
+      },
+      "F": {
+        "gate": "f5",
+        "screen": "f1",
+        "weights": {
+          "f1": 0.25,
+          "f2": 0.25,
+          "f3": 0.25,
+          "f4": 0.25
+        }
+      },
+      "M": {
+        "gate": null,
+        "screen": "momentum",
+        "weights": {
+          "momentum": 1.0
+        }
+      }
+    },
+    "fee_bps_per_side": 20,
+    "halt_mode": "block",
+    "initial_cash": "1000000.00",
+    "same_open_proceeds": false
+  },
+  "contrasts": {
+    "F-B": {
+      "mean_net_bp": 1.8193096269891689,
+      "paired_days": 31
+    },
+    "F-M": {
+      "mean_net_bp": 3.135437704137986,
+      "paired_days": 31
+    }
+  },
+  "schema": "fortitude.c2b.summary.v1",
+  "selection": {
+    "cash": 0,
+    "changed_slots": 50,
+    "in_block": 6,
+    "joint_complete": 6,
+    "measured": 6,
+    "measured_fraction": 1.0,
+    "observable_switch_dates": 5,
+    "planned_non_cash": 6
+  },
+  "source": "synthetic"
+}

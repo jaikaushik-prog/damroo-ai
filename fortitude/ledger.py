@@ -40,14 +40,13 @@ def money(p):
     return None if p is None else f"{p // 100}.{p % 100:02d}"
 
 
-def fee(gross):
-    # 20 bp = 1/500. Nonnegative amounts round half up once per fill.
-    return (gross + 250) // 500
+def fee(gross, bps=20):
+    return (gross * bps + 5000) // 10000
 
 
-def sized(equity, limit, atr, traded_value):
+def sized(equity, limit, atr, traded_value, bps=20):
     # Floor each exact rational bound in A2B v2 before taking the minimum.
-    risk = equity * 500 // (200 * (2 * atr * 500 + 2 * limit))
+    risk = equity * 10000 // (200 * (2 * atr * 10000 + 2 * bps * limit))
     return min(risk, equity // (10 * limit), traded_value // (200 * limit))
 
 
@@ -107,7 +106,7 @@ def prints(rows):
     return result
 
 
-def ticket(row, day, marks, equity):
+def ticket(row, day, marks, equity, bps=20):
     fields(row, "symbol quantity atr traded_value limit priority cohort_date stop stop_distance")
     name = symbol(row["symbol"])
     require(row.get("cohort_date", day) == day, "cohort date differs from decision close")
@@ -124,13 +123,17 @@ def ticket(row, day, marks, equity):
     else:
         require(limit and not (stop or distance), "sizing requires signal mark and uses two ATRs")
         atr = paise(row["atr"])
-        target = sized(equity, limit, atr, paise(row["traded_value"], zero=True))
+        target = sized(equity, limit, atr, paise(row["traded_value"], zero=True), bps)
         distance = 2 * atr
     return Ticket(name, target, priority, limit, stop, distance, day)
 
 
 class Ledger:
-    def __init__(self, config, positions):
+    def __init__(self, config, positions, *, bps=20, max_positions=None):
+        # C2B can request cost stress and a slot cap without changing the v1 CLI.
+        require(type(bps) is int and bps in (20, 40), "unsupported fee")
+        self.bps = bps
+        self.max_positions = max_positions
         fields(config, "initial_cash initial_peak same_open_proceeds halt_mode")
         self.reuse = config.get("same_open_proceeds", False)
         require(type(self.reuse) is bool, "same_open_proceeds must be boolean")
@@ -159,7 +162,7 @@ class Ledger:
         require(self.peak >= initial > 0, "invalid opening NAV or peak")
         self.config = {"initial_cash": money(self.cash), "initial_peak": money(self.peak),
                        "same_open_proceeds": self.reuse, "halt_mode": "block",
-                       "fee_bps_per_side": 20, "intrabar_stop": "assumed_fill_at_stop",
+                       "fee_bps_per_side": self.bps, "intrabar_stop": "assumed_fill_at_stop",
                        "entry_offset": 1, "exit_offset": 6}
 
     def nav(self):
@@ -191,7 +194,7 @@ class Ledger:
         require(bar.tradable and 0 < order.qty <= p.qty, "invalid or nontradable sale")
         price = p.stop if touch else bar.opening
         gross = order.qty * price
-        cost = fee(gross)
+        cost = fee(gross, self.bps)
         self.cash += gross - cost
         if self.reuse:
             self.power += gross - cost
@@ -211,6 +214,9 @@ class Ledger:
             reason = "FORCED_EXIT"
         elif not bar or not bar.tradable:
             reason = "NOT_TRADABLE"
+        elif not p and self.max_positions is not None and len(self.book) >= self.max_positions:
+            # Blocked exits still occupy slots.
+            reason = "SLOT_LIMIT"
         elif bar.opening > t.limit:
             reason = "ABOVE_LIMIT"
         else:
@@ -219,14 +225,14 @@ class Ledger:
             gross = qty * price
             if stop is not None and not 0 < stop < price:
                 reason = "INVALID_STOP"
-            elif self.power * 500 < gross * 501:
+            elif self.power * 10000 < gross * (10000 + self.bps):
                 reason = "INSUFFICIENT_POWER"
         if reason:
             self.emit(OPEN, "CANCEL", reason, t.name, qty, cohort=t.cohort, limit=money(t.limit))
             return
         require(bar.tradable and not self.halted and qty > 0 and
                 not any(h.stale for h in self.book.values()), "invalid or nontradable buy")
-        cost = fee(gross)
+        cost = fee(gross, self.bps)
         self.fees += cost
         self.cash -= gross + cost
         self.power -= gross + cost
@@ -274,7 +280,7 @@ class Ledger:
 
     def plan(self, rows, marks, blocked):
         require(isinstance(rows, list), "orders must be an array")
-        tickets = [ticket(row, self.day, marks, self.nav()) for row in rows]
+        tickets = [ticket(row, self.day, marks, self.nav(), self.bps) for row in rows]
         require(len({t.name for t in tickets}) == len(tickets), "duplicate cohort symbol")
         frozen = []
         for t in sorted(tickets, key=lambda x: (x.priority, x.name)):
