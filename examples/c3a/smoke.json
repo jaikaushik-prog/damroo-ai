@@ -1,0 +1,99 @@
+{
+  "date": "2001-06-15",
+  "decisions": {
+    "B": {
+      "instructions": 10,
+      "reason": "ADMIT",
+      "selected": [
+        "SIM059",
+        "SIM058",
+        "SIM057",
+        "SIM056",
+        "SIM055",
+        "SIM054",
+        "SIM053",
+        "SIM052",
+        "SIM051",
+        "SIM050"
+      ]
+    },
+    "F": {
+      "instructions": 10,
+      "reason": "ADMIT",
+      "selected": [
+        "SIM059",
+        "SIM056",
+        "SIM055",
+        "SIM058",
+        "SIM047",
+        "SIM048",
+        "SIM049",
+        "SIM053",
+        "SIM057",
+        "SIM054"
+      ]
+    },
+    "M": {
+      "instructions": 10,
+      "reason": "ADMIT",
+      "selected": [
+        "SIM059",
+        "SIM058",
+        "SIM057",
+        "SIM056",
+        "SIM055",
+        "SIM054",
+        "SIM053",
+        "SIM052",
+        "SIM051",
+        "SIM050"
+      ]
+    },
+    "R": {
+      "instructions": 10,
+      "reason": "ADMIT",
+      "selected": [
+        "SIM059",
+        "SIM056",
+        "SIM055",
+        "SIM058",
+        "SIM047",
+        "SIM048",
+        "SIM049",
+        "SIM053",
+        "SIM057",
+        "SIM054"
+      ]
+    }
+  },
+  "excluded": {
+    "SIM060": [
+      "f1",
+      "momentum"
+    ],
+    "SIM061": [
+      "INELIGIBLE",
+      "NO_MARK",
+      "atr",
+      "f1",
+      "momentum",
+      "signal_close"
+    ]
+  },
+  "mask": 60,
+  "policy": 60,
+  "rebalance": {
+    "dates": 2,
+    "passes": true,
+    "share": 1,
+    "successes": 2
+  },
+  "regular": {
+    "dates": 8,
+    "passes": true,
+    "share": 1,
+    "successes": 8
+  },
+  "schema": "fortitude.c3a.smoke.v1",
+  "source": "synthetic"
+}
