@@ -1,0 +1,120 @@
+{
+  "schema": "fortitude.c3b.development.v1",
+  "release": "D10-D14",
+  "timezone": "Asia/Kolkata",
+  "source": "guarded_development",
+  "start": "2015-02-02",
+  "end": "2021-12-31",
+  "clock": "r2.clock",
+  "live": 1713,
+  "regular": 1698,
+  "signal_origin": "2015-02-06",
+  "phase_index": 4,
+  "stride": 5,
+  "signal_floor": "2016-08-08",
+  "planned_signals": 267,
+  "entry_lag": 1,
+  "exit_lag": 6,
+  "drop_crossing": true,
+  "retain_cash_dates": true,
+  "universe": {
+    "dated_eq_isin": true,
+    "verified_action_basis": true,
+    "verified_inr_turnover": true,
+    "top": 100,
+    "minimum": 60,
+    "lag_regular": 60,
+    "min_values": 54,
+    "absence_reset": 20,
+    "reference": "prior_liquidity_basket",
+    "reference_coverage_pct": 90,
+    "stock_leave_one_out": true,
+    "proxy_allowed": false
+  },
+  "event_arithmetic": "D11",
+  "f1_pair_minima": [
+    60,
+    58
+  ],
+  "availability_only": 54,
+  "beta": [
+    126,
+    110
+  ],
+  "f2": [
+    60,
+    54
+  ],
+  "f3": [
+    126,
+    12
+  ],
+  "f4": [
+    126,
+    8
+  ],
+  "gate": "R3A_SIMPLE_ONLY",
+  "weights": [
+    0.25,
+    0.25,
+    0.25,
+    0.25
+  ],
+  "shortlist": "positive_f1_ceil_30pct",
+  "arms": [
+    "M",
+    "MG",
+    "B",
+    "F",
+    "U",
+    "R",
+    "O1",
+    "O2",
+    "O3",
+    "O4",
+    "O5"
+  ],
+  "primary": "F-B",
+  "secondary": "F-M",
+  "runs": [
+    [
+      60,
+      20
+    ],
+    [
+      60,
+      40
+    ],
+    [
+      58,
+      20
+    ],
+    [
+      58,
+      40
+    ]
+  ],
+  "initial_paise": 100000000,
+  "max_positions": 10,
+  "position_bp": 1000,
+  "risk_bp": 50,
+  "liquidity_bp": 50,
+  "atr": "mean_14_consecutive_live_true_ranges_on_complete_daily_ranges",
+  "stop_atr": 2,
+  "limit_pct": 102,
+  "same_open_proceeds": false,
+  "drawdown_halt_bp": 800,
+  "halt_mode": "block",
+  "execution": "Orders frozen after close. Only independently timestamped executable opening evidence may authorize a fill. No completed-bar OHLCV inference. Blocked exits wait. Gap stops use executable opens. An intrabar stop touch fill is an assumption.",
+  "delayed": "Only with independently executable 09:20 evidence on orders already committed before that interval. No substitution from OHLCV alone.",
+  "absent_evidence": "Block formal simulation and publish availability with null performance.",
+  "metrics": {
+    "return_window": "from structural floor through final live close including cash",
+    "volatility": "sample daily net simple returns x sqrt(252)",
+    "sharpe": "zero risk-free rate, annualized arithmetic mean divided by sample annualized volatility",
+    "cagr": "actual days / 365.25",
+    "win_rate": "positive net days / all scored live days including cash",
+    "target_bp": 100,
+    "turnover": "sum absolute executed notional / preceding NAV, both sides"
+  }
+}
