@@ -53,58 +53,17 @@ export function ResearchLab({ fee, set }: { fee: Fee; set: (v: Fee) => void }) {
       {missing ? (
         <div className="layout">
           <section className="panel pad stack">
-            <div className="development">
-              <span className="eyebrow">Provisional historical inputs · Fortitude-R3A.md</span>
-              <h2>Development coverage</h2>
-              <p>
-                Scheduled signals with at least 60 names meeting all four stock inputs, then each
-                additional market requirement.
-              </p>
-              <div className="tablewrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th scope="col">Cumulative requirement</th>
-                      <th scope="col">60/60 reference</th>
-                      <th scope="col">58/60 sensitivity</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {[
-                      ['Four stock inputs', 117, 263],
-                      ['+ Current market vector', 115, 139],
-                      ['+ Simple gate history', 100, 121],
-                    ].map(([label, ...counts]) => (
-                      <tr key={label}>
-                        <th scope="row">{label}</th>
-                        {counts.map((n, j) => (
-                          <td key={j}>
-                            {n} / 267
-                            <div className="track">
-                              <i style={{ width: (Number(n) / 267) * 100 + '%' }} />
-                            </div>
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <small>
-                Input availability only. These counts measure neither trades nor returns and contain no
-                model predictions.
-              </small>
-            </div>
             <h2>Historical strategy performance · Pending</h2>
             <p>
-              The examples test portfolio accounting. They cannot establish alpha, statistical
-              significance or predictive accuracy.
+              Open Historical Evidence for the published pre-gate diagnostics. These synthetic examples
+              test portfolio accounting. They cannot establish alpha, statistical significance or
+              predictive accuracy.
             </p>
             <div>
               {[
                 'Net lift over gated F1',
                 'Adjusted alpha · 95% interval',
-                'Rank IC and conditional slopes',
+                'Portfolio-level attribution',
                 '20-session block bootstrap',
                 'Holm-adjusted omission tests',
                 'Persistent noise controls',
@@ -182,9 +141,9 @@ export function ResearchLab({ fee, set }: { fee: Fee; set: (v: Fee) => void }) {
             <Row label="Jointly complete">{r.coverage.joint_complete}</Row>
             <Row label="Stale closes · F">{s.stale_dates.length}</Row>
             <p>
-              See Evidence for provisional development coverage. The same 60 or more names must each have
-              12 valid shocks and eight completed recoveries in 126 regular sessions. Other input and
-              gate checks still apply.
+              See Historical Evidence for published development coverage. The same 60 or more names must
+              each have 12 valid shocks and eight completed recoveries in 126 regular sessions. Other
+              input and gate checks still apply.
             </p>
           </aside>
         </div>

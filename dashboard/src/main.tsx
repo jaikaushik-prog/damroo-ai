@@ -1,7 +1,8 @@
 import { createRoot } from 'react-dom/client'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Activity,
+  Database,
   ArrowLeft,
   ArrowRight,
   FileText,
@@ -28,12 +29,14 @@ import { Segments, Modal, Fees, Row } from './ui/base'
 import { Terminal } from './screens/Terminal'
 import { Compare } from './screens/Compare'
 import { Inspector } from './screens/Inspector'
-import { Review, CommitteePrint } from './screens/Review'
+import { EvidenceScope } from './evidence/Scope'
+import { Review, CommitteePrint, type ReviewView } from './screens/Review'
 import { Memo } from './ui/Memo'
 import { stock, type Pick } from './math/decision'
 import { Risk } from './screens/Risk'
 import './style.css'
 import './workflow.css'
+import './evidence/evidence.css'
 import './print.css'
 
 const tabs = [
@@ -41,11 +44,18 @@ const tabs = [
   ['Stocks', ArrowLeftRight, 'Stock Intelligence', 'Inspect paths'],
   ['Evidence', Activity, 'Intraday Evidence', 'Assess risk'],
   ['Risk', ShieldCheck, 'Risk Management', 'Review decision'],
-  ['Review', ChartNoAxesCombined, 'Decision Review', 'Return to desk'],
+  ['Review', ChartNoAxesCombined, 'Decision Review', 'Check history'],
 ] as const
 type Tab = (typeof tabs)[number][0]
+// A link can open public evidence directly. No case or receipt is encoded in it.
+const evidenceHash = '#historical-evidence'
+const direct = window.location.hash === evidenceHash
 function App() {
-  const [page, show] = useState<Tab>('Desk')
+  const [page, show] = useState<Tab>(direct ? 'Review' : 'Desk')
+  const [section, setSection] = useState<ReviewView>(
+    direct ? 'Historical Evidence' : 'Decision Attribution',
+  )
+  const history = page === 'Review' && section === 'Historical Evidence'
   const [guided, guide] = useState(true)
   const [id, caseId] = useState<Id>('01')
   const [fee, fees] = useState<Fee>(20)
@@ -60,7 +70,30 @@ function App() {
   const data = desk[id][fee]
   const result = pick && receipt?.id === id && receipt.fee === fee ? receipt : null
   const step = tabs.findIndex(([name]) => name === page)
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    if (history) url.hash = evidenceHash
+    else if (url.hash === evidenceHash) url.hash = ''
+    if (url.href !== window.location.href) window.history.replaceState(null, '', url)
+
+    function followLink() {
+      if (window.location.hash === evidenceHash) {
+        modal(null)
+        show('Review')
+        reviewSection('Historical Evidence')
+      } else if (history) {
+        reviewSection('Decision Attribution')
+      }
+    }
+    window.addEventListener('hashchange', followLink)
+    return () => window.removeEventListener('hashchange', followLink)
+  }, [history])
+  function reviewSection(view: ReviewView) {
+    setSection(view)
+    window.scrollTo({ top: 0 })
+  }
   function go(tab: Tab) {
+    setSection('Decision Attribution')
     show(tab)
     window.scrollTo({ top: 0 })
   }
@@ -132,9 +165,15 @@ function App() {
             ))}
           </nav>
           <div className="inline tools">
-            <span className="badge">
-              <FlaskConical /> Synthetic
-            </span>
+            {history ? (
+              <span className="badge historical">
+                <Database /> Development
+              </span>
+            ) : (
+              <span className="badge demo-source" aria-label="Synthetic demonstration">
+                <FlaskConical /> Synthetic<span> demonstration</span>
+              </span>
+            )}
             <button className="secondary" onClick={() => modal('guide')} aria-label="Guide">
               <BookOpen />
               <span>Guide</span>
@@ -151,43 +190,50 @@ function App() {
         </div>
       </header>
       <main className="shell">
-        <div className="row controls">
-          <div className="inline">
-            <Segments
-              label="Decision case"
-              value={id}
-              items={ids}
-              set={(v) => {
-                if (v !== id) changeCase(v)
-              }}
-              render={(v) => 'Case ' + v}
-            />
-            <span className="clock">
-              <Clock3 /> {dateLabel(data.date, true)} · 15:30 IST
-            </span>
-          </div>
-          <div className="inline context">
-            <span className="mono">{inr(data.initial, 0)}</span>
-            {pick ? (
-              <button className="link" onClick={memo} aria-label="Open investment memo">
-                <FileText /> {stock(pick)} · Memo
-              </button>
-            ) : (
-              <span className="muted">Pick pending</span>
-            )}
-            <Fees
-              fee={fee}
-              set={(v) => {
-                if (v === fee) return
-                hide()
-                fees(v)
-                if (result) void loadReceipt(v)
-              }}
-            />
-            <span className="lock">
-              {result ? <LockKeyholeOpen /> : <LockKeyhole />} {result ? 'Revealed' : 'Outcome hidden'}
-            </span>
-          </div>
+        <div className={'row controls' + (history ? ' study-scope' : '')}>
+          {history ? (
+            <EvidenceScope />
+          ) : (
+            <>
+              <div className="inline">
+                <Segments
+                  label="Decision case"
+                  value={id}
+                  items={ids}
+                  set={(v) => {
+                    if (v !== id) changeCase(v)
+                  }}
+                  render={(v) => 'Case ' + v}
+                />
+                <span className="clock">
+                  <Clock3 /> {dateLabel(data.date, true)} · 15:30 IST
+                </span>
+              </div>
+              <div className="inline context">
+                <span className="mono">{inr(data.initial, 0)}</span>
+                {pick ? (
+                  <button className="link" onClick={memo} aria-label="Open investment memo">
+                    <FileText /> {stock(pick)} · Memo
+                  </button>
+                ) : (
+                  <span className="muted">Pick pending</span>
+                )}
+                <Fees
+                  fee={fee}
+                  set={(v) => {
+                    if (v === fee) return
+                    hide()
+                    fees(v)
+                    if (result) void loadReceipt(v)
+                  }}
+                />
+                <span className="lock">
+                  {result ? <LockKeyholeOpen /> : <LockKeyhole />}{' '}
+                  {result ? 'Revealed' : 'Outcome hidden'}
+                </span>
+              </div>
+            </>
+          )}
           <div className="inline journey">
             <button
               className="link"
@@ -197,7 +243,7 @@ function App() {
               onClick={() => guide(!guided)}
             >
               <Route />
-              {guided ? 'Guided · 0' + (step + 1) + '/05' : 'Free navigation'}
+              {guided ? 'Guided · 0' + (history ? 6 : step + 1) + '/06' : 'Free navigation'}
             </button>
             {guided && (
               <>
@@ -205,21 +251,29 @@ function App() {
                   className="secondary icon"
                   disabled={step === 0}
                   aria-label="Previous step"
-                  onClick={() => go(tabs[step - 1][0])}
+                  onClick={() =>
+                    history ? reviewSection('Decision Attribution') : go(tabs[step - 1][0])
+                  }
                 >
                   <ArrowLeft />
                 </button>
                 <button
                   className="secondary forward"
-                  onClick={() => go(tabs[(step + 1) % tabs.length][0])}
+                  onClick={() =>
+                    history
+                      ? go('Desk')
+                      : page === 'Review'
+                        ? reviewSection('Historical Evidence')
+                        : go(tabs[step + 1][0])
+                  }
                 >
-                  {tabs[step][3]} <ArrowRight />
+                  {history ? 'Return to desk' : tabs[step][3]} <ArrowRight />
                 </button>
               </>
             )}
           </div>
         </div>
-        {failed && (
+        {failed && !history && (
           <p className="loss" role="alert">
             Execution unavailable. Regenerate the synthetic fixtures and rebuild.
           </p>
@@ -247,6 +301,8 @@ function App() {
         {page === 'Risk' && <Risk data={data} fee={stressFee} setFee={stressFees} />}
         {page === 'Review' && (
           <Review
+            section={section}
+            change={reviewSection}
             data={data}
             pick={pick}
             result={result}
@@ -259,10 +315,14 @@ function App() {
         )}
         <footer className="row">
           <span>Fortitude · Portfolio Intelligence</span>
-          <span>Synthetic simulations · Historical performance pending</span>
+          <span>
+            {history
+              ? 'R3B · Gross price comparisons only · No verified execution'
+              : 'Synthetic demonstration · Historical portfolio simulation pending'}
+          </span>
         </footer>
       </main>
-      {pick && <CommitteePrint id={id} data={data} pick={pick} result={result} />}
+      {pick && !history && <CommitteePrint id={id} data={data} pick={pick} result={result} />}
       {dialog && (
         <Modal
           close={() => modal(null)}
@@ -305,7 +365,9 @@ function App() {
               </p>
               <p>
                 <strong>Review</strong> · Explicitly reveal the execution from the desk or review.
-                Reconcile the ticket to the whole book. Changing case starts a new blind vote.
+                Reconcile the ticket to the whole book. Choose <strong>Check history</strong> to ask
+                whether reranking helped across measured development dates. Changing case starts a new
+                blind vote.
               </p>
               <p>
                 Each fee setting uses a separate report. The stress simulator and 31-session lab have

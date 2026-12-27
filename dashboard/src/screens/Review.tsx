@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { HistoricalEvidence } from '../evidence/HistoricalEvidence'
 import { ArrowLeft, LockKeyhole, ReceiptText } from 'lucide-react'
 import type { Result } from '../engine/load'
 import type { Fee } from '../engine/keys'
@@ -9,10 +9,13 @@ import { Head, Metric, Row, Segments } from '../ui/base'
 import { Memo } from '../ui/Memo'
 import { ResearchLab } from './ResearchLab'
 
-const views = ['Decision Attribution', 'Synthetic Research Lab'] as const
+const views = ['Decision Attribution', 'Historical Evidence', 'Synthetic Research Lab'] as const
+export type ReviewView = (typeof views)[number]
 const names = { M: 'Conventional momentum', B: 'F1 only', F: 'Full strategy', U: 'Ungated strategy' }
 const money = (paise: number) => inr(paise / 100, 2, true)
 type Props = {
+  section: ReviewView
+  change: (view: ReviewView) => void
   data: Decision
   pick: Pick | null
   result: Result | null
@@ -234,21 +237,36 @@ function Attribution({ result: r, pick, hide }: { result: Result; pick: Pick; hi
   )
 }
 
-export function Review({ data, pick, result, reveal, hide, back, labFee, labFees }: Props) {
-  const [view, set] = useState<(typeof views)[number]>(views[0])
+export function Review({
+  data,
+  pick,
+  result,
+  reveal,
+  hide,
+  back,
+  labFee,
+  labFees,
+  section: view,
+  change: set,
+}: Props) {
+  const historical = view === 'Historical Evidence'
   return (
     <>
       <Head
-        title="Decision Review"
+        title={historical ? 'Historical Evidence' : 'Decision Review'}
         sub={
-          view === views[0]
-            ? 'Reconcile the final slot with the whole book and compare matched strategies.'
-            : 'Independent C2B fixture · 31 synthetic sessions · Eleven matched books.'
+          historical
+            ? 'Did four-factor reranking improve five-session stock selection?'
+            : view === views[0]
+              ? 'Reconcile the final slot with the whole book and compare matched strategies.'
+              : 'Independent C2B fixture · 31 synthetic sessions · Eleven matched books.'
         }
       >
         <Segments label="Review section" items={views} value={view} set={set} />
       </Head>
-      {view === views[1] ? (
+      {historical ? (
+        <HistoricalEvidence />
+      ) : view === 'Synthetic Research Lab' ? (
         <ResearchLab fee={labFee} set={labFees} />
       ) : result && pick ? (
         <Attribution pick={pick} result={result} hide={hide} />

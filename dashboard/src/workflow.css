@@ -154,8 +154,7 @@ nav small {
   gap: 4%;
 }
 .memo h3,
-.admission h3,
-.development h2 {
+.admission h3 {
   margin-top: 7px;
 }
 .memo p {
@@ -372,24 +371,6 @@ dialog:has(.memo) {
   left: 22px;
   right: 0;
   position: absolute;
-}
-.development {
-  border-left: 3px solid var(--b);
-  padding: 0 0 0 var(--gap);
-}
-.development .eyebrow {
-  color: var(--b);
-}
-.development .track {
-  margin-top: 6px;
-  height: 4px;
-  color: var(--b);
-}
-.development .tablewrap {
-  margin: 8px auto;
-}
-.development tbody th {
-  color: var(--ink);
 }
 @media (min-width: 1001px) and (max-height: 815px) {
   .factorlist .factor {
@@ -640,8 +621,7 @@ dialog:has(.memo) {
   .matched td {
     padding-inline: 6px;
   }
-  .matched th:first-child,
-  .development th:first-child {
+  .matched th:first-child {
     position: sticky;
     left: 0;
     white-space: normal;

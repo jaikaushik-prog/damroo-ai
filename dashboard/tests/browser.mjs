@@ -86,7 +86,15 @@ try {
     await page.evaluate(() => window.scrollTo(0, 0))
   }
   await resize(1366, 768)
-  await page.goto(origin)
+  await page.goto(origin + '/#historical-evidence')
+  await page.getByRole('heading', { name: 'Historical Evidence' }).waitFor()
+  await see('−13.40 bp')
+  assert.doesNotMatch(await text(), /₹|Outcome hidden|Revealed/)
+  assert.ok(!requests.some((url) => url.includes('/open-')))
+  await click('Return to desk')
+  await button('Stock A').waitFor()
+  await page.waitForURL(origin + '/')
+  await page.reload()
   await button('Stock A').waitFor()
   const fits = async (selector) => {
     await ready()
@@ -134,6 +142,19 @@ try {
       .getByRole('button', { name: n + ' bp' })
       .click()
   const nav = (name) => page.getByRole('navigation').getByRole('button', { name }).click()
+  const diagnostics = async () => {
+    await see('Historical development diagnostics')
+    await see('Modelled portfolio simulation')
+    await see('Pending')
+    await see('Reserved evaluation')
+    await see('Sealed')
+    assert.doesNotMatch(
+      await text(),
+      /₹|Outcome hidden|Revealed|Case 0|Stock [AB]|SYNTHETIC DEMONSTRATION/,
+    )
+    assert.equal(await page.locator('.context,.print-sheet,.waterfall,.clock,.account').count(), 0)
+    assert.equal(await page.getByRole('group', { name: 'Cost per side' }).count(), 0)
+  }
   await closed()
   await fits('.ticket')
   await fits('.shortcuts')
@@ -200,6 +221,13 @@ try {
   await click('Review decision')
   await closed()
   await see('Committee vote')
+  await see('Stock A')
+  await click('Historical Evidence')
+  await diagnostics()
+  await see('−13.40 bp')
+  await see('−57.07 to +30.27 bp')
+  await click('Previous step')
+  await closed()
   await see('Stock A')
   await click('Previous step')
   await see('Risk Management')
@@ -283,6 +311,8 @@ try {
   await see('Loss avoided · ₹2,594.18')
   await fee(20)
   await page.getByText(/Foregone net gain/).waitFor()
+  await click('Check history')
+  await diagnostics()
   await click('Return to desk')
   await click('Next case')
   await page.mouse.move(1, 1)
@@ -346,8 +376,7 @@ try {
   await see('100 / 100')
   await click('Evidence')
   await see('Historical strategy performance · Pending')
-  for (const n of [117, 263, 115, 139, 100, 121]) await see(n + ' / 267')
-  await capture('coverage', true)
+  assert.doesNotMatch(await text(), /117 \/ 267|−13.40 bp|Historical development diagnostics/)
   await standaloneFee(40)
   await click('Portfolios')
   assert.doesNotMatch(await text(), /F · Net P&L\s*\+₹1,366/)
@@ -394,11 +423,99 @@ try {
   await see('−₹3,240.00')
   await see('+₹4,491.00')
   await capture('review', true)
+  await click('Check history')
+  await diagnostics()
+  await see('Guided · 06/06')
+  for (const value of [
+    '110 / 117',
+    '55 / 110',
+    '−13.40 bp',
+    '−57.07 to +30.27 bp',
+    '+72.34',
+    '+85.74',
+    '+94.20',
+    '−20.45',
+    '+27.29',
+    '145',
+    '−12.94 bp',
+    '+27.77 bp',
+  ])
+    await see(value)
+  await capture('historical', true)
+  await click('Block')
+  await see('−60.46 to +32.97 bp')
+  await click('58/60 Sensitivity')
+  await see('−26.32 to +38.93 bp')
+  await click('HAC')
+  for (const value of ['+6.70 bp', '−27.31 to +40.70 bp', '255 / 262', '+62.39', '+55.69', '+61.12'])
+    await see(value)
+  await capture('sensitivity', true)
+  await click('Factor IC')
+  await see('Screen only · No shortlist IC')
+  await see('−0.0196 to +0.0103')
+  await click('Block')
+  await see('−0.0195 to +0.0107')
+  await click('60/60 Primary')
+  await click('HAC')
+  await see('+0.0172')
+  await see('−0.0070 to +0.0337')
+  assert.equal(await page.locator('.verdicts span').filter({ hasText: 'Inconclusive' }).count(), 5)
+  await capture('factors', true)
+  await page.locator('button.range-row').filter({ hasText: 'F1' }).first().click()
+  await see('B − M · −8.39 bp')
+  assert.equal(await page.locator('.range-row[aria-pressed=true]').count(), 2)
+  await click('Market gate')
+  for (const value of [
+    '89 signals',
+    '11 signals',
+    '4 missed rebounds',
+    '+389.80 bp',
+    '−550.39 bp',
+    '18.1%',
+    '54.5%',
+    '6 of 11',
+    '15 of 83',
+    '20-cohort minimum',
+  ])
+    await see(value)
+  await capture('gate-history', true)
+  await click('58/60 Sensitivity')
+  await see('5 missed rebounds')
+  await see('8 of 13')
+  await see('19 of 101')
+  await click('Coverage')
+  const branch = (name) => page.getByRole('group', { name }).innerText()
+  for (const n of [263, 139, 121, 262, 255]) await see(n + ' / 267')
+  await see('114 dates meet both tests')
+  await click('60/60 Primary')
+  await see('93 dates meet both tests')
+  await see('117 / 267')
+  assert.match(await branch('Market input branch'), /115 \/ 267[\s\S]*100 \/ 267/)
+  assert.doesNotMatch(await branch('Market input branch'), /110 \/ 267/)
+  assert.match(await branch('Pre-gate branch'), /117 \/ 267[\s\S]*110 \/ 267/)
+  assert.doesNotMatch(await branch('Pre-gate branch'), /100 \/ 267/)
+  await capture('coverage', true)
+  await click('Method')
+  for (const value of ['446', '18 / 36', '0 verified dated exchange keys', '02 Feb 2015', '31 Dec 2021'])
+    await see(value)
+  await diagnostics()
+  await capture('methodology', true)
+  await click('Previous step')
+  await see('+₹4,491.00')
+  assert.doesNotMatch(await text(), /−13.40 bp|Historical development diagnostics/)
+  assert.equal(await page.locator('.context [aria-pressed=true]').innerText(), '20 bp')
   await fee(40)
   await page.getByText('+₹3,590.62', { exact: true }).first().waitFor()
   await see('−₹2,594.18')
   await see('859 × ₹100.00')
   await checkPrint('01-40', '−₹2,594.18')
+  await click('Check history')
+  await diagnostics()
+  await see('−13.40 bp')
+  await click('Previous step')
+  await see('−₹2,594.18')
+  await click('Check history')
+  await click('58/60 Sensitivity')
   await click('Reset demo')
   await closed()
   await button('Stock B').waitFor()
@@ -434,6 +551,18 @@ try {
         if (w === 1366 || w === 1440) await fits('.waterfall')
         await click('Synthetic Research Lab')
         await noOverflow('lab ' + w)
+        await click('Historical Evidence')
+        for (const tab of ['Strategy', 'Factor IC', 'Market gate', 'Coverage', 'Method']) {
+          await click(tab)
+          await diagnostics()
+          await noOverflow(tab + ' ' + w)
+          if (tab === 'Strategy' && (w === 1366 || w === 1440)) {
+            await fits('.comparisons')
+            await fits('.composition')
+            if (w === 1366) await capture('historical-laptop')
+          }
+          if (w === 390) await capture('mobile-' + tab, true)
+        }
         await click('Decision Attribution')
       }
       if (w === 390) await capture('mobile-' + name, true)
@@ -456,6 +585,10 @@ try {
   await missing.getByRole('alert').waitFor({ timeout: 4500 })
   assert.match(await missing.locator('body').innerText(), /Execution unavailable/)
   assert.doesNotMatch(await missing.locator('body').innerText(), /4,131|891\.00/)
+  await missing.getByRole('button', { name: 'Decision Review' }).click()
+  await missing.getByRole('button', { name: 'Historical Evidence' }).click()
+  assert.match(await missing.locator('body').innerText(), /−13.40 bp/)
+  assert.doesNotMatch(await missing.locator('body').innerText(), /Execution unavailable|₹/)
   await missing.close()
   assert.deepEqual(errors, [])
   console.log('Screen walkthrough passed · ' + requests.length + ' loopback requests · 0 external')
