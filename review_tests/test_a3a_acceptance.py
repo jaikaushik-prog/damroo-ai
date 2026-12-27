@@ -337,30 +337,42 @@ class A3AAcceptance(unittest.TestCase):
         self.assertEqual([verdict(m, t5) for m in CASES["F3-05"]["inputs"]["shocks"]], self.E("F3-05")["events"])
 
     def test_F3_06_to_08_first_shock_search(self):
-        thr = Fr("-0.003")
+        floor = Fr("-0.0020")
 
-        def search(slots):  # slots: list of (return or None, threshold available?)
-            for j, (m, ok) in enumerate(slots):
-                if m is None or not ok:
-                    return "ambiguous_no_event"
-                if fr(m) <= thr:
-                    return j
-            return "no_event"
+        def search(slots, follow_up_complete=True):
+            """Amended AS3. slots: (move or None, threshold or None) per slot, in order."""
+            for j, (m, q) in enumerate(slots):
+                if m is None:
+                    return "ambiguous_missing_move"
+                m = fr(m)
+                if m > floor:
+                    continue  # cannot meet the absolute decline, even without Q05
+                if q is None:
+                    return "ambiguous_missing_threshold"  # includes m == -0.0020
+                if m <= min(floor, fr(q)):
+                    return f"event_slot_{j}" if follow_up_complete else "missing_followup"
+            return "no_shock"
 
-        base = [("-0.001", True)] * 23
-        s6 = list(base); s6[3] = ("-0.004", True); s6[7] = ("-0.006", True)
-        self.assertEqual(search(s6), self.E("F3-06")["event_slot"])
+        base = [("-0.001", "-0.003")] * 23
+        s6 = list(base); s6[3] = ("-0.004", "-0.003"); s6[7] = ("-0.006", "-0.003")
+        self.assertEqual(search(s6), f"event_slot_{self.E('F3-06')['event_slot']}")
         self.assertEqual(f"{(9 * 60 + 15 + 45) // 60:02d}:{(9 * 60 + 15 + 45) % 60:02d}", self.E("F3-06")["event_start"])
-        e7 = self.E("F3-07")
-        for key, slot1 in (("slot_1_return_missing", (None, True)), ("slot_1_threshold_unavailable_99_obs", ("-0.001", False)),
-                           ("slot_1_observed_not_qualifying", ("-0.001", True))):
-            s = list(base); s[3] = ("-0.004", True); s[1] = slot1
-            got = search(s)
-            self.assertEqual(got if isinstance(got, str) else f"event_slot_{got}", e7[key])
-        # F3-08: the search stops at the first qualifying slot (3). With its follow-up missing,
-        # the day has no event; slot 7 must never substitute.
-        self.assertEqual(search(s6), 3)
-        self.assertEqual(self.E("F3-08")["market_follow_up_missing"], "no_event_today")
+        c7, e7 = CASES["F3-07"]["inputs"], self.E("F3-07")
+        for key, v in c7["variants"].items():
+            s = list(base); s[3] = ("-0.004", "-0.003"); s[1] = (v["move"], v["threshold"])
+            self.assertEqual(search(s), e7[key], key)
+        # F3-08: the first shock is slot 3; a missing follow-up invalidates it and slot 7 never substitutes.
+        self.assertEqual(search(s6, follow_up_complete=False), self.E("F3-08")["market_follow_up_missing"])
+        self.assertFalse(self.E("F3-08")["later_slot_7_used"])
+
+    def test_F3_17_interpolated_threshold_equality(self):
+        hist = [Fr("-0.0057")] * 7 + [Fr("-0.0055")] + [Fr(0)] * 118
+        e = self.E("F3-17")
+        q = linear_percentile(hist, Fr("0.05"))
+        self.assertEqual((Fr("0.05") * 125, q, min(Fr("-0.0020"), q)), (fr(e["index"]), fr(e["Q05"]), fr(e["threshold"])))
+        self.assertEqual(fr(CASES["F3-17"]["inputs"]["shock"]) <= q, e["event"])
+        # The documented float hazard: binary floating point lands just below -0.00565.
+        self.assertLess(-0.0057 + 0.25 * (-0.0055 - -0.0057), -0.00565)
 
     def test_F3_09_to_13_event_scores(self):
         c = CASES["F3-09"]["inputs"]
@@ -411,6 +423,18 @@ class A3AAcceptance(unittest.TestCase):
         i7, e7 = CASES["F4-07"]["inputs"], self.E("F4-07")
         for key in ("missing_before_trigger", "missing_after_trigger_no_later_recovery", "missing_after_trigger_later_recovery"):
             self.assertEqual(first_passage(i7[key])["status"], e7[key])
+
+    def test_F4_13_to_15_verified_recovery_and_exact_boundaries(self):
+        for cid in ("F4-13", "F4-14", "F4-15"):
+            e = self.E(cid)
+            want = {k: e[k] for k in ("status", "a", "b", "c") if k in e}
+            self.assertEqual(first_passage(CASES[cid]["inputs"]["log_levels"]), want, cid)
+        for cid in ("F4-14", "F4-15"):  # the levels are the exact running sums of the moves
+            moves, levels = CASES[cid]["inputs"]["moves"], CASES[cid]["inputs"]["log_levels"]
+            self.assertEqual([sum(fr(m) for m in moves[:k]) for k in range(len(moves) + 1)], [fr(x) for x in levels])
+        # The documented float hazard behind the boundary_policy note.
+        self.assertLess(-0.0044 + 0.0039, -0.0005)
+        self.assertGreater((0.0095 - 0.0021 - 0.0019) - 0.0095, -0.004)
 
     def test_F4_residuals_and_medians(self):
         c4 = CASES["F4-04"]
@@ -499,23 +523,45 @@ class A3AAcceptance(unittest.TestCase):
             self.assertEqual(q, fr(e[k]["q"]))
             self.assertEqual("block" if q >= Fr("0.60") else "admit", e[k]["decision"])
         self.assertEqual(repr((1 - 0.70) * 0.25 + 0.70 * 0.75), "0.5999999999999999")
-        floor = float(CASES["F5-07"]["inputs"]["variance_floor"])
-        verdict = lambda vs: "pass_variance_check" if all(math.isfinite(float(v)) and float(v) >= floor for v in vs) else "reject"
+        # AS4: exact two-term forecast from decimal p_stress and the stress column; calm = 1 - p.
+        col = [fr(x) for x in c["stress_column"]]
+        for k, p in c["stress_p_cases"].items():
+            ps = fr(p)
+            q = (1 - ps) * col[0] + ps * col[1]
+            self.assertEqual(q, fr(e["stress_p_cases"][k]["q"]), k)
+            self.assertEqual("block" if q >= Fr(3, 5) else "admit", e["stress_p_cases"][k]["decision"], k)
+        # AS2: finite variance >= 0.000001 passes, equality included; never raise to the floor.
+        floor = fr(CASES["F5-07"]["inputs"]["variance_floor"])
+        verdict = lambda vs: ("pass_variance_check" if all(v != "NaN" and fr(v) >= floor for v in vs) else "reject")
         self.assertEqual({k: verdict(v) for k, v in CASES["F5-07"]["inputs"]["fits"].items()}, self.E("F5-07"))
         self.assertEqual({s: ("pass" if fr(s) >= 1 else "reject") for s in CASES["F5-08"]["inputs"]["separations"]}, self.E("F5-08"))
-        for k in ("A", "B", "C"):
-            n = count_spells(CASES["F5-09"]["inputs"][k])
-            self.assertEqual({"spells": n, "passes": n >= 3}, self.E("F5-09")[k])
+        for k, seq in CASES["F5-09"]["inputs"].items():
+            if k == "legend":
+                continue
+            n = count_spells(seq)
+            self.assertEqual({"spells": n, "passes": n >= 3}, self.E("F5-09")[k], k)
 
     def test_F5_fallback(self):
         e = self.E("F5-10")
         prior = [Fr("0.00001") * k for k in range(126)]
         rv80 = linear_percentile(prior, Fr("0.8"))
         self.assertEqual(rv80, fr(e["RV80"]))
-        rule = lambda rv, b: "block" if fr(rv) > rv80 and fr(b) < Fr("0.40") else "admit"
+        rule = lambda rv, b, t: "block" if fr(rv) > t and fr(b) < Fr("0.40") else "admit"
         for k, (rv, b) in CASES["F5-10"]["inputs"]["cases"].items():
-            self.assertEqual(rule(rv, b), e[k])
+            self.assertEqual(rule(rv, b, rv80), e[k])
         self.assertLess(99, 100)  # short history: fewer than 100 prior RV values -> abstain
+
+    def test_F5_11_fractional_80th_percentile(self):
+        e, c = self.E("F5-11"), CASES["F5-11"]["inputs"]
+        vals = [Fr("0.00001") * k for k in range(100)]  # 100 valid of 126 scheduled sessions
+        h = Fr(8, 10) * (len(vals) - 1)
+        self.assertEqual(h, fr(e["h"]))
+        rv80 = linear_percentile(vals, Fr("0.8"))
+        self.assertEqual(rv80, fr(e["RV80"]))
+        self.assertEqual(rv80, Fr(8, 10) * vals[79] + Fr(2, 10) * vals[80])  # 80% of the 80th, 20% of the 81st
+        for k, (rv, b) in c["cases"].items():
+            self.assertEqual("block" if fr(rv) > rv80 and fr(b) < Fr("0.40") else "admit", e[k], k)
+        self.assertEqual(e["short_history"], "unavailable_abstain")
 
     # ------------------------------------------------------------ Portfolio
     def test_portfolio_ranking_and_selection(self):
