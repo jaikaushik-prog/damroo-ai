@@ -2,7 +2,7 @@
 from collections import deque
 from dataclasses import dataclass
 from decimal import Context, Decimal, Inexact, InvalidOperation, Overflow, localcontext
-from math import fsum, isfinite
+from math import isfinite
 from statistics import median
 
 from .returns import BARS, Value
@@ -148,7 +148,10 @@ def _legs(event, residuals, usable):
     a, b, c = event.a, event.b, event.c
     if len(residuals) < c or None in residuals[a:c]:
         return None, None, "missing_aligned_path"
-    return fsum(residuals[a:b]), fsum(residuals[b:c]), None
+    # D11 also applies to the stock's two event sums. Keep the normalization
+    # and published score numeric after the exact checkpoint comparison.
+    with localcontext(REFERENCE):
+        return sum(map(decimal, residuals[a:b])), sum(map(decimal, residuals[b:c])), None
 
 
 def defence(event, residuals, prior_scale, usable=True):
@@ -156,15 +159,19 @@ def defence(event, residuals, prior_scale, usable=True):
     if reason:
         return Response(reason)
     if prior_scale is None or not isfinite(prior_scale) or prior_scale <= 0:
-        return Response("prior_risk_unavailable", first=a, second=b)
-    return Response(None, (a + min(0, b)) / prior_scale, a, b, prior_scale, a / prior_scale)
+        return Response("prior_risk_unavailable", first=float(a), second=float(b))
+    with localcontext(REFERENCE):
+        weaker = min(a, a + b)
+    return Response(None, float(weaker) / prior_scale, float(a), float(b),
+                    prior_scale, float(a) / prior_scale)
 
 
 def recovery(event, residuals, usable=True):
     down, up, reason = _legs(event, residuals, usable)
     if reason:
         return Response(reason)
-    return Response(None, fsum(residuals[event.a:event.c]), down, up)
+    with localcontext(REFERENCE):
+        return Response(None, float(down + up), float(down), float(up))
 
 
 def event_score(observations, minimum):

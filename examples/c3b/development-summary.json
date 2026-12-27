@@ -1,0 +1,140 @@
+{
+  "admitted_cohorts": 0,
+  "arms": [
+    "M",
+    "MG",
+    "B",
+    "F",
+    "U",
+    "R",
+    "O1",
+    "O2",
+    "O3",
+    "O4",
+    "O5"
+  ],
+  "audit": {
+    "absent_dates": [
+      "2015-07-21",
+      "2015-10-30",
+      "2016-01-01",
+      "2016-02-08",
+      "2016-05-19",
+      "2016-12-07",
+      "2017-06-27",
+      "2017-10-06",
+      "2018-01-15",
+      "2018-04-26",
+      "2018-11-14",
+      "2019-06-04",
+      "2019-09-13",
+      "2019-12-23",
+      "2020-10-21",
+      "2021-05-11",
+      "2021-08-20",
+      "2021-11-29"
+    ],
+    "action_presence": {
+      "announced_controls": 4,
+      "both_dates_present": 4,
+      "both_grids_valid": 4
+    },
+    "control_probes": {
+      "post": {
+        "complete": 3,
+        "price_raw_scale": 3,
+        "price_tested": 3,
+        "probes": 3,
+        "volume_exact": 0,
+        "volume_raw_scale": 2,
+        "volume_tested": 2
+      },
+      "pre": {
+        "complete": 4,
+        "price_half_scale": 4,
+        "price_raw_scale": 0,
+        "price_tested": 4,
+        "probes": 4,
+        "value_half_scale": 0,
+        "value_raw_scale": 2,
+        "value_tested": 2,
+        "volume_double_scale": 4,
+        "volume_exact": 0,
+        "volume_raw_scale": 0,
+        "volume_tested": 4
+      }
+    },
+    "counts": {
+      "atr14_positive": 444193,
+      "complete_grid": 610397,
+      "complete_ohlc": 609641,
+      "day72": 536118,
+      "invalid": 29163,
+      "label_days": 643232,
+      "lag_grid_support_only": 550551,
+      "moving_zero": 38996,
+      "no_retained_rows": 51,
+      "positive_final_closes": 639698,
+      "positive_opens": 623089,
+      "prelisting": 17235,
+      "resets": 47,
+      "retained_labels": 446,
+      "rows": 47913984,
+      "stock_screen_54": 404880,
+      "stock_screen_58": 398111,
+      "stock_screen_60": 191503,
+      "valid_zero": 1828179
+    },
+    "resumed_labels": 21,
+    "stock_screen_signals": {
+      "54": 221,
+      "58": 221,
+      "60": 114
+    },
+    "verified_inr_days": null,
+    "verified_keys": 0
+  },
+  "causes": [
+    "NO_DATED_EQ_ISIN_STATUS",
+    "UNVERIFIED_ACTION_AND_PRICE_BASIS",
+    "NO_VERIFIED_INR_TURNOVER_OR_SHARE_UNITS",
+    "NO_FORMAL_PRIOR_REFERENCE",
+    "NO_EXECUTABLE_OPEN_EVIDENCE",
+    "NO_EXECUTABLE_DELAYED_EVIDENCE"
+  ],
+  "config_sha256": "11aff9d5e82d9692efad5017a876a9188da5f717df28438c5f862b7584e007bd",
+  "delayed": "UNSUPPORTED",
+  "eligible": 0,
+  "live": 1713,
+  "performance": null,
+  "post_warmup_live": 1338,
+  "post_warmup_months": 65,
+  "regular": 1698,
+  "runs": [
+    [
+      60,
+      20,
+      "BLOCKED_INPUTS"
+    ],
+    [
+      60,
+      40,
+      "BLOCKED_INPUTS"
+    ],
+    [
+      58,
+      20,
+      "BLOCKED_INPUTS"
+    ],
+    [
+      58,
+      40,
+      "BLOCKED_INPUTS"
+    ]
+  ],
+  "scheduled": 267,
+  "schema": "fortitude.c3b.readiness.v1",
+  "source": "guarded_development",
+  "status": "BLOCKED_INPUTS",
+  "within_boundary": 266
+}
