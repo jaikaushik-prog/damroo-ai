@@ -17,3 +17,4 @@ Complete each line before the relevant experiment. Preserve earlier decisions an
 
 | Time IST | Previous choice | Evidence | New choice | Owner |
 |---|---|---|---|---|
+| 27 Dec 2026 23:34 (time recorded; approval given in the A3C assignment) | AS1–AS6 open. The A3A fixtures used provisional assumptions. | [Fortitude-DECISIONS-AS1-AS6.md](Fortitude-DECISIONS-AS1-AS6.md); A3C fixtures at ed81a6f | Adopt the AS1–AS6 event and market-gate conventions. AS3 amended: an observed move above −0.0020 cannot qualify as a shock, even without Q05. | Jai |

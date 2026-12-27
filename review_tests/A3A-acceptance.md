@@ -1,6 +1,6 @@
 # A3A · Independent factor and event acceptance fixtures
 
-Claude Code · 27 Dec 2026 · Checks [P03 revision 1.1](../Fortitude-P03-Five-Factor-Protocol.md), the [P03 review](../Fortitude-P03-Review.md) clarifications and Jai's approved AS1–AS6 conventions (A3C)
+Claude Code · 27 Dec 2026 · Checks [P03 revision 1.1](../Fortitude-P03-Five-Factor-Protocol.md), the [P03 review](../Fortitude-P03-Review.md) clarifications and Jai's [approved AS1–AS6 conventions](../Fortitude-DECISIONS-AS1-AS6.md) (A3C)
 
 These are synthetic fixtures with independently derived expected values for F1–F5, joint event feasibility and portfolio arithmetic. A later engine should load [a3a_fixtures.json](a3a_fixtures.json), build each input, and compare its outputs with `expected`. Any `wrong` field records a plausible mistaken result that a test should reject. Fixture expectations never come from implementation code.
 
@@ -12,7 +12,7 @@ python -B -m unittest discover -s review_tests -p "test_a3a*.py" -v
 
 ## Approved conventions (A3C)
 
-Jai approved these on 27 Dec 2026. They replace the A3A assumptions. AS3 changed the meaning of F3-07.
+Jai approved these on 27 Dec 2026 ([decision record](../Fortitude-DECISIONS-AS1-AS6.md); adoption logged in [DECISIONS.md](../DECISIONS.md)). They replace the A3A assumptions. AS3 changed the meaning of F3-07.
 
 | ID | Convention |
 |---|---|
