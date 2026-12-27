@@ -1,0 +1,215 @@
+import { useState } from 'react'
+import { CircleAlert, ShieldCheck } from 'lucide-react'
+import type { Fee } from '../engine/contract'
+import { caps, halt, loss, reverse } from '../math/stress'
+import { inr, pct } from '../math/format'
+import { Fees, Head, Metric, Row, Segments, Slider } from '../ui/base'
+
+const modes = ['Single position', 'Reverse portfolio stress'] as const
+export function Risk() {
+  const [mode, change] = useState<(typeof modes)[number]>(modes[0])
+  const [price, setPrice] = useState(92),
+    [late, setLate] = useState(85),
+    [count, setCount] = useState(1)
+  const [fee, setFee] = useState<Fee>(20)
+  const [stale, setStale] = useState(false)
+  const portfolio = mode === modes[1],
+    limits = caps(fee),
+    quantity = Math.min(...limits)
+  const { series, first } = reverse(late, fee)
+  const values = portfolio ? series : Array.from({ length: 31 }, (_, i) => loss(95 - i / 2, fee))
+  const index = portfolio ? count : (95 - price) * 2
+  const now = values[index],
+    nav = 100_000_000 - now
+  const boundary = portfolio ? 8_000_000 : 500_000
+  const scale = Math.max(...values, boundary) * 1.14
+  const status = portfolio
+    ? stale
+      ? 'Unconfirmed'
+      : halt(nav, false)
+        ? 'Halt triggered'
+        : 'Below halt'
+    : now > boundary
+      ? 'Over budget'
+      : 'Within budget'
+  return (
+    <>
+      <Head
+        title="Risk cockpit"
+        sub="Independent stress sandbox · ₹10,00,000 peak · ₹100 assumed entry · ₹95 stop."
+      >
+        <Fees fee={fee} set={setFee} />
+      </Head>
+      <div className="layout">
+        <section className="panel pad stack">
+          <div className="row">
+            <Segments label="Stress mode" items={modes} value={mode} set={change} />
+            <span
+              className={'status ' + (portfolio && stale ? 'amber' : now >= boundary ? 'loss' : 'gain')}
+            >
+              {status}
+            </span>
+          </div>
+          <div className="row">
+            <Metric
+              label={
+                portfolio
+                  ? stale
+                    ? 'Indicative drawdown'
+                    : 'Confirmed closing drawdown'
+                  : 'Net loss · both fees'
+              }
+              cls="loss"
+            >
+              {portfolio ? pct(-now / 100_000_000, 3) : inr(-now / 100)}
+            </Metric>
+            <Metric
+              label={portfolio ? (stale ? 'Estimated NAV' : 'Closing NAV') : 'Stop overshoot per share'}
+            >
+              {portfolio ? inr(nav / 100) : inr(95 - price)}
+            </Metric>
+            <Metric label={portfolio ? 'Min. delayed for 8%' : 'Risk budget'}>
+              {portfolio ? (first < 0 ? 'Never' : first + ' of 10') : inr(5000, 0)}
+            </Metric>
+          </div>
+          <div>
+            <div className="stress" role="group" aria-label="Loss sensitivity">
+              {values.map((v, i) => {
+                const label = portfolio
+                  ? i + ' late · ' + pct(-v / 100_000_000, 3)
+                  : inr(95 - i / 2) + ' sale · ' + inr(-v / 100)
+                return (
+                  <button
+                    key={i}
+                    className={(v >= boundary ? 'breach ' : '') + (index === i ? 'current' : '')}
+                    aria-pressed={index === i}
+                    onClick={() => (portfolio ? setCount(i) : setPrice(95 - i / 2))}
+                    title={label}
+                    aria-label={label}
+                  >
+                    <span style={{ height: (100 * v) / scale + '%' }} />
+                  </button>
+                )
+              })}
+              <div className="boundary" style={{ bottom: (100 * boundary) / scale + '%' }}>
+                <b>{portfolio ? '8% halt' : '₹5,000 budget'}</b>
+              </div>
+            </div>
+            <div className="row mono">
+              <span>{portfolio ? '0 delayed' : '₹95 sale'}</span>
+              <span>{portfolio ? '10 delayed' : '₹80 sale'}</span>
+            </div>
+          </div>
+          {portfolio ? (
+            <>
+              <div className="split">
+                <Slider
+                  label="Delayed exits"
+                  min={0}
+                  max={10}
+                  value={count}
+                  display={count + ' / 10'}
+                  set={setCount}
+                />
+                <Slider
+                  label="Delayed sale price"
+                  min={75}
+                  max={92}
+                  step={0.5}
+                  value={late}
+                  display={inr(late)}
+                  set={setLate}
+                />
+              </div>
+              <label className="inline">
+                <input type="checkbox" checked={stale} onChange={(e) => setStale(e.target.checked)} />{' '}
+                Illustrate an unconfirmed close
+              </label>
+              <p>
+                Immediate exits at ₹92 · {10 - count}. Delayed exits at {inr(late)} · {count}. The
+                threshold assumes all sales complete and the close is confirmed.
+              </p>
+              {stale && (
+                <p className="amber">
+                  Illustrative stale mark override. This estimate cannot confirm a halt, update the peak
+                  or admit new risk.
+                </p>
+              )}
+            </>
+          ) : (
+            <>
+              <Slider
+                label="First executable price"
+                min={80}
+                max={95}
+                step={0.5}
+                value={price}
+                display={inr(price)}
+                set={setPrice}
+              />
+              <div className="callout">
+                <h3>Gap through stop</h3>
+                <p>
+                  The stop triggers an exit. If the first tradable quote is {inr(price)}, the extra loss
+                  is {inr((95 - price) * quantity)} before fees. A blocked exit stays queued across bars
+                  and sessions.
+                </p>
+              </div>
+            </>
+          )}
+        </section>
+        <aside className="panel pad stack">
+          <div className="row">
+            <h2>Position constraints</h2>
+            <ShieldCheck className="gain" />
+          </div>
+          <p>
+            At the signal close, freeze the lowest whole-share ceiling. Fee stress changes the risk
+            ceiling.
+          </p>
+          <div>
+            {limits.map((n, i) => (
+              <div key={i} className={'constraint ' + (n === quantity ? 'gain' : '')}>
+                <Row
+                  label={['0.5% risk · including fees', '10% capital cap', '0.5% median turnover'][i]}
+                >
+                  {n} shares
+                </Row>
+                <div className="track">
+                  <i style={{ width: (100 * n) / Math.max(...limits) + '%' }} />
+                </div>
+              </div>
+            ))}
+          </div>
+          <Metric label="Sandbox size" cls="gain">
+            {quantity} shares
+          </Metric>
+          <div>
+            <Row label="ATR14 · stop distance">₹2.50 · ₹5.00</Row>
+            <Row label="Limit · 102% of close">₹102.00</Row>
+            <Row label="Median traded value">₹1,83,60,000</Row>
+          </div>
+          <small>
+            Risk ceiling = ₹5,000 ÷ (₹5 + two fees at the ₹102 limit). Gap losses can exceed that budget.
+          </small>
+        </aside>
+      </div>
+      <div className="layout">
+        <section className="panel pad">
+          <h3>
+            <CircleAlert /> Confirmed closing halt
+          </h3>
+          <p>
+            At or below 92% of the confirmed peak, cancel buys and queue liquidation at the next tradable
+            opens. No restart within the block. A stale mark freezes new risk and peak updates. Prior
+            exit obligations remain.
+          </p>
+        </section>
+        <section className="panel pad">
+          <h3>HMM regime · Unavailable</h3>
+          <p>No filtered state history or stress forecast has been supplied.</p>
+        </section>
+      </div>
+    </>
+  )
+}
