@@ -90,8 +90,14 @@ def checks():
           ("T6 D5 NAV", nav(D("89.30")), D("919420.00")),
           ("T6 D5 halted", halted(nav(D("89.30")), START), True),
           ("T6 boundary halts", halted(D(920000), START), True),
-          ("T6 charge", charge(9400 * D("88.60")), D("1665.68")),
-          ("T6 cash", sell(D(80000), 9400, D("88.60")), D("911174.32"))]
+          # Ten separate fills, each rounded: 940 x 88.60 x 0.002 = 166.568 -> 166.57.
+          # (The first version priced one 9,400-share fill: 1,665.68 / 911,174.32.)
+          ("T6 per-fill charge", charge(940 * D("88.60")), D("166.57")),
+          ("T6 charges", 10 * charge(940 * D("88.60")), D("1665.70"))]
+    cash = D(80000)
+    for _ in range(10):
+        cash = sell(cash, 940, D("88.60"))
+    c += [("T6 cash", cash, D("911174.30"))]
     # T7 same-open exits then entries
     cash = D(20000)
     for _ in range(8):  # E1, E2, E4-E9, one fill each
