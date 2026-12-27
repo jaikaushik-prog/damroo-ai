@@ -1,0 +1,215 @@
+{
+  "period": [
+    "2015-02-02",
+    "2021-12-31"
+  ],
+  "calendar": {
+    "day_one": "2015-01-01",
+    "period_days": 101,
+    "scheduled": 1713,
+    "observed": 1695,
+    "missing": [
+      {
+        "day": "2015-07-21",
+        "one_based": 202,
+        "remainder": 0,
+        "both_neighbor_prints": 301
+      },
+      {
+        "day": "2015-10-30",
+        "one_based": 303,
+        "remainder": 0,
+        "both_neighbor_prints": 304
+      },
+      {
+        "day": "2016-01-01",
+        "one_based": 366,
+        "remainder": 63,
+        "both_neighbor_prints": 332
+      },
+      {
+        "day": "2016-02-08",
+        "one_based": 404,
+        "remainder": 0,
+        "both_neighbor_prints": 326
+      },
+      {
+        "day": "2016-05-19",
+        "one_based": 505,
+        "remainder": 0,
+        "both_neighbor_prints": 325
+      },
+      {
+        "day": "2016-12-07",
+        "one_based": 707,
+        "remainder": 0,
+        "both_neighbor_prints": 334
+      },
+      {
+        "day": "2017-06-27",
+        "one_based": 909,
+        "remainder": 0,
+        "both_neighbor_prints": 346
+      },
+      {
+        "day": "2017-10-06",
+        "one_based": 1010,
+        "remainder": 0,
+        "both_neighbor_prints": 352
+      },
+      {
+        "day": "2018-01-15",
+        "one_based": 1111,
+        "remainder": 0,
+        "both_neighbor_prints": 368
+      },
+      {
+        "day": "2018-04-26",
+        "one_based": 1212,
+        "remainder": 0,
+        "both_neighbor_prints": 371
+      },
+      {
+        "day": "2018-11-14",
+        "one_based": 1414,
+        "remainder": 0,
+        "both_neighbor_prints": 380
+      },
+      {
+        "day": "2019-06-04",
+        "one_based": 1616,
+        "remainder": 0,
+        "both_neighbor_prints": 383
+      },
+      {
+        "day": "2019-09-13",
+        "one_based": 1717,
+        "remainder": 0,
+        "both_neighbor_prints": 383
+      },
+      {
+        "day": "2019-12-23",
+        "one_based": 1818,
+        "remainder": 0,
+        "both_neighbor_prints": 387
+      },
+      {
+        "day": "2020-10-21",
+        "one_based": 2121,
+        "remainder": 0,
+        "both_neighbor_prints": 408
+      },
+      {
+        "day": "2021-05-11",
+        "one_based": 2323,
+        "remainder": 0,
+        "both_neighbor_prints": 420
+      },
+      {
+        "day": "2021-08-20",
+        "one_based": 2424,
+        "remainder": 0,
+        "both_neighbor_prints": 426
+      },
+      {
+        "day": "2021-11-29",
+        "one_based": 2525,
+        "remainder": 0,
+        "both_neighbor_prints": 435
+      }
+    ],
+    "unexpected": 0,
+    "calendar_multiples": 25,
+    "weekends_skipped": 7,
+    "weekend_closures": [
+      "2015-04-11",
+      "2016-08-28",
+      "2017-03-18",
+      "2018-08-05",
+      "2019-02-23",
+      "2020-07-12",
+      "2021-01-30"
+    ],
+    "weekday_closures": [
+      "2020-04-02"
+    ],
+    "scheduled_multiples": 17,
+    "missing_on_cycle": 17,
+    "observed_on_cycle": [],
+    "off_cycle_scheduled": 1696,
+    "off_cycle_missing": [
+      "2016-01-01"
+    ]
+  },
+  "regular_steps": 1698,
+  "development_files_verified": 497,
+  "date_union_matches_masks": true,
+  "labels_with_masks": 446,
+  "adjacent_market_pair_dates_lost": 36,
+  "after_warmup_regular_steps": 1515,
+  "blocked_by_market_absences_alone_after_warmup": {
+    "60": 937,
+    "58": 85,
+    "54": 34
+  },
+  "blocked_by_cycle_dates_alone": {
+    "60": 931,
+    "58": 32,
+    "54": 32
+  },
+  "blocked_by_other_dates_alone": {
+    "60": 61,
+    "58": 2,
+    "54": 2
+  },
+  "coverage": {
+    "daily_only": {
+      "60": {
+        "dates_ge60": 578,
+        "pct_ge60": 34.04,
+        "median_labels": 0.0,
+        "label_dates": 210159,
+        "zero_dates": 1120
+      },
+      "58": {
+        "dates_ge60": 1430,
+        "pct_ge60": 84.22,
+        "median_labels": 350.0,
+        "label_dates": 518611,
+        "zero_dates": 268
+      },
+      "54": {
+        "dates_ge60": 1481,
+        "pct_ge60": 87.22,
+        "median_labels": 354.5,
+        "label_dates": 540424,
+        "zero_dates": 217
+      }
+    },
+    "joint": {
+      "60": {
+        "dates_ge60": 578,
+        "pct_ge60": 34.04,
+        "median_labels": 0.0,
+        "label_dates": 164633,
+        "zero_dates": 1120
+      },
+      "58": {
+        "dates_ge60": 1430,
+        "pct_ge60": 84.22,
+        "median_labels": 257.0,
+        "label_dates": 396843,
+        "zero_dates": 268
+      },
+      "54": {
+        "dates_ge60": 1481,
+        "pct_ge60": 87.22,
+        "median_labels": 257.0,
+        "label_dates": 406922,
+        "zero_dates": 217
+      }
+    }
+  },
+  "method": "60 scheduled live sessions through today after 126 preceding sessions. A potential input requires adjacent positive-volume final prints and 110 of 126 prior pairs. Today must qualify. Joint retains C1B intraday and prior grid checks. No external index or INR ranking applied.",
+  "verified_eligibility": null
+}

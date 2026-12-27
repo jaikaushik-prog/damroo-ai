@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+.env.*
+data/
+raw/
+holdout/
+private/
+outputs/
+*.parquet
+*.feather
+*.xlsx
+*.csv
+*.log
+*.zip
+.DS_Store
