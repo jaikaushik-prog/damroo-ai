@@ -15,3 +15,24 @@ outputs/
 *.log
 *.zip
 .DS_Store
+
+# Private market files, partitions and local diagnostics
+nifty_500_5min/
+Fortitude-P02-C1B/
+vault/
+validation/
+reserved/
+sealed/
+private_exports/
+*.csv.gz
+*.csv.zip
+*.parquet.*
+*.arrow
+*.duckdb
+*.sqlite
+*.pkl
+*.npz
+*.npy
+*.pem
+*.key
+**/c1b-audit*.json

@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Fortitude · Decision replay</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112f32;--muted:#53676b;--green:#006f5b;--pine:#103c3b;--amber:#ae5115;--line:#dbe3e1;--warm:#f6f7f4;--soft:#e6f4ee;--rust:#a3392b}
+body{margin:0;color:var(--ink);font:15px/1.45 'Segoe UI',Inter,Arial,sans-serif;background:var(--warm);font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}button,select,summary,input[type=range]{cursor:pointer}
+button{border:0;background:transparent;padding:0;font-weight:600}
+a,button,select,input,summary,[tabindex]{outline-offset:4px}*:focus-visible{outline:3px solid #1291da}
+[hidden]{display:none!important}.inner{width:min(1190px,93%);margin:auto}header{background:#0d302f;color:white}.top{min-height:70px;display:flex;align-items:stretch;gap:40px}
+.brand{font-size:23px;font-weight:720;letter-spacing:-.9px;display:flex;gap:10px;align-items:center}
+.brand svg{height:31px;width:32px}
+nav,.tools,.flex,.key,.meta,.stat,.field label,.legend,.foot,.switch{display:flex;align-items:center;gap:16px}
+nav{gap:26px}nav button{font-size:14px;align-self:stretch;border-bottom:3px solid transparent;color:#bfd0ce;padding-top:3px}
+nav button.active{border-bottom-color:#98e6c6;color:white}nav button:hover{color:white}
+.tools{margin-left:auto;gap:18px}.data{font-size:12px;color:#ffdea0;font-weight:600;display:inline-flex;align-items:center;gap:7px}.data:before{content:'';width:7px;height:7px;border-radius:50%;background:#ffcb6e}
+#load{display:flex;gap:7px;align-items:center;color:white;padding:8px 13px;border:1px solid #648784;border-radius:7px;font-size:13px}#load:hover{background:#315654}
+#reset{color:#c3e8da;text-decoration:underline;font-size:13px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,3vw,39px);line-height:1.16;letter-spacing:-1.45px;font-weight:650}h2{font-size:20px;letter-spacing:-.55px;line-height:1.3}
+h3{font-size:16px;letter-spacing:-.22px}.sub{color:var(--muted);font-size:14px;margin-top:6px;line-height:1.5}
+.eyebrow,.tiny{font:600 11px/1.5 'SFMono-Regular',Consolas,'Liberation Mono',monospace;text-transform:uppercase;letter-spacing:1.15px;color:var(--green)}
+.tiny{color:var(--muted);letter-spacing:.72px}
+.lead{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:29px 0 23px}.lead .eyebrow{margin-bottom:9px}
+.switch{border:1px solid #cdd9d7;border-radius:9px;gap:0;flex-shrink:0;background:#fff;overflow:hidden}
+.switch button{font-size:22px;line-height:1;padding:10px 15px}.switch button:hover{background:var(--soft)}.switch span{min-width:106px;max-width:180px;overflow-wrap:anywhere;text-align:center;font-size:13px;font-weight:650;letter-spacing:.2px}
+.grid{display:grid;grid-template-columns:1.24fr 1fr;gap:18px}
+.pane{background:white;border:1px solid var(--line);border-radius:14px;padding:22px 24px;min-width:0;box-shadow:0 2px 3px #072e2c03}
+.flex,.key,.field label,.stat,.foot{justify-content:space-between}
+.small{font-size:12.5px;color:var(--muted)}.mini{font-size:11.5px;color:var(--muted)}
+.legend{gap:20px;margin:13px 0 2px;flex-wrap:wrap}.legend strong{display:flex;gap:7px;align-items:center;font-size:13px}.legend i{width:17px;border-radius:5px;height:3px;background:var(--green)}.legend .two{background:var(--amber)}
+.chart{width:100%;height:auto;min-height:165px;display:block;touch-action:pan-y}.chart text{font-family:inherit;font-size:12px;fill:var(--muted)}.chart .pt{font-weight:600;font-size:12px}
+#chartbox{flex:1;display:grid;align-items:center;position:relative}.history{display:flex;flex-direction:column}
+.chart-note{display:flex;gap:8px;align-items:baseline;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:13px;margin-top:8px}
+.chart-note b{color:var(--ink)}.chart-note .tiny{white-space:nowrap;color:var(--green)}
+.scores{margin:13px 0 9px;width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:right;font-weight:600;padding:8px 0}th,td{border-bottom:1px solid #ebefee}
+td:first-child,th:first-child{text-align:left}th{font-size:12px;padding:5px 0;color:var(--muted)}.scores th{max-width:95px;overflow-wrap:anywhere}.scores td:nth-child(2),.scores td:nth-child(3){width:24%}
+td .f{font-family:Consolas,monospace;font-size:11px;color:#607874;font-weight:500;display:inline-block;width:25px}td button{text-align:left;font-weight:500}
+td button:hover{text-decoration:underline;text-underline-offset:3px}
+.meter{display:flex;align-items:center;justify-content:flex-end;gap:8px}.meter b{min-width:19px}
+.track{width:54%;height:6px;border-radius:6px;background:#edf1ef;display:block;overflow:hidden}.track i{display:block;height:100%;border-radius:5px;background:currentColor}
+td:nth-child(2),th:nth-child(2),.a{color:var(--green)}td:nth-child(3),th:nth-child(3),.b{color:var(--amber)}
+.total td{font-size:15px;padding:9px 0;border-bottom:0}
+.gate{background:#eef6f2;color:#176044;padding:12px 14px;border-radius:8px}.gate.off{background:#fff0df;color:#87410c}
+.gate .flex{font-size:13px;gap:5px}.gate p{font-size:12.5px;margin-top:3px;line-height:1.4}
+.cards{margin-top:17px;display:grid;grid-template-columns:1fr 1fr;gap:18px}.pick{padding:18px 22px}
+.pick.chosen{border-color:#9bbfb1;box-shadow:inset 4px 0 var(--green)}
+.pick .flex{gap:10px}.pick-name{display:flex;gap:11px;align-items:center;flex-wrap:wrap}
+.flag{font-size:11px;letter-spacing:.65px;padding:4px 9px;background:#eff1ef;border-radius:5px;color:#45565c;font-weight:700}
+.flag.buy{background:#d9f3e8;color:#006047}.flag.sell{background:#fff1e0;color:#944110}
+.place{font-size:13px;color:var(--muted);font-weight:550}.pick p{color:#455c60;font-size:14px;margin-top:9px}
+.action{margin-top:17px;background:#103b3b;color:white;display:flex;justify-content:space-between;align-items:center;gap:22px;padding:18px 24px;border-radius:12px}
+.action h3{font-size:16px;font-weight:600}.action .sub{font-size:13px;color:#c5ddda;margin-top:3px}
+.cta{padding:11px 16px;border-radius:8px;background:#a9f0cf;color:#0c3c33;font-size:14px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:18px}
+.cta:hover{background:#d0f9e5}.cta span{font-size:20px;line-height:15px}
+.foot{padding:19px 0 25px;align-items:flex-start;font-size:12.5px;color:var(--muted)}.foot button,.textbtn{color:var(--green);font-size:13px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+#error{background:#ffede5;padding:12px 18px;font-size:14px;color:#932d20;margin-top:15px;border-radius:8px}
+dialog{background:white;padding:25px;color:var(--ink);width:min(565px,94%);border:none;box-shadow:0 24px 80px #102f3450;border-radius:15px;max-height:91vh}
+dialog::backdrop{background:#06282588}dialog h2{font-size:25px}dialog .x{font-size:24px;width:33px;height:33px;color:#365856;border-radius:5px}dialog .x:hover{background:var(--warm)}
+dialog p{margin:12px 0;color:#425b60;line-height:1.55;font-size:14px}.receipt{border:1px solid var(--line);padding:16px;border-radius:9px;margin:14px 0}.receipt .sub{margin-top:6px}
+.receipt .tiny{margin:0 0 8px}.stat{font-size:14px;padding:7px 0}.totalstat{font-size:19px;border-top:1px solid var(--line);margin-top:5px;padding-top:15px;font-weight:650}
+.negative{color:var(--rust)}.details{margin-top:17px}details{margin-top:15px;font-size:14px}summary{color:var(--green);font-weight:600}dialog h3{margin-top:16px}
+.sgrid{display:grid;grid-template-columns:.75fr 1.4fr;gap:18px}.field{margin:18px 0}.field label{font-size:14px;font-weight:550}
+.field output{font-size:16px;color:var(--green);font-weight:650}input[type=range]{width:100%;accent-color:var(--green);margin:11px 0 1px}
+.bars{margin:26px 0 14px;position:relative}.lossbar{height:15px;background:#e6edeb;border-radius:3px;margin:8px 0 24px;overflow:hidden}.lossbar i{display:block;height:100%;border-radius:3px;background:var(--green)}.lossbar i.danger{background:#bf492f}
+.breakeven{background:#e8f4ee;border-radius:9px;padding:16px 18px;color:#075543}.breakeven.over{background:#fff0e8;color:#89331e}
+.breakeven p{font-size:14px;line-height:1.5;margin:5px 0 0}.big{font-size:34px;letter-spacing:-1px;line-height:1.18}
+.stress-legend{font-size:13px;color:var(--muted);margin:17px 0}#stressPage .pane{padding:25px}
+.screenread{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+@media(min-width:1450px){.lead{margin:42px 0 29px}.pane{padding:27px}.pick{padding:22px}.action{padding:21px 26px}}
+@media(max-width:980px){.grid{grid-template-columns:1fr 1fr}.pane{padding:18px}.top{gap:22px}nav{gap:18px}.tools{gap:11px}.track{width:40%}.meter{gap:4px}.lead{margin:22px 0}.pick .flex{flex-wrap:wrap}.tiny{font-size:10px}.action{padding:16px 19px}}
+@media(max-width:810px){.top{flex-wrap:wrap;min-height:0;gap:0;padding:13px 0 0}.brand{font-size:20px}nav{order:3;flex:0 0 100%;height:42px;gap:28px}.tools{margin-left:auto}.grid,.sgrid{grid-template-columns:1fr}.lead{align-items:flex-start;flex-direction:column;gap:14px}.switch{align-self:flex-start}.switch button{padding:6px 12px}.lead{margin:18px 0}.chart{max-height:290px}.legend{margin-top:14px}.history{order:0}.action{flex-wrap:wrap;gap:13px}.foot{flex-wrap:wrap;gap:8px}.track{width:60%}}
+@media(max-width:570px){.inner{width:92%}.tools{gap:9px}.brand{gap:5px;font-size:19px}.brand svg{width:24px;height:27px}.data{font-size:11px}.data:before{display:none}#load{font-size:11px;padding:6px 8px}#load svg{display:none}#reset{font-size:11px}.cards{grid-template-columns:1fr;gap:11px}.pane{padding:16px}.chart-note{flex-wrap:wrap;font-size:12px;gap:5px}h1{font-size:28px;letter-spacing:-.95px}h2{font-size:18px}.sub{font-size:13px}.legend{gap:11px}.chart{min-height:140px}.grid,.sgrid{gap:12px}.track{width:47%}.action{padding:16px}.cta{width:100%}.total td{font-size:14px}td .f{width:22px}.scores{font-size:13px}.place{font-size:12px}.pick p{font-size:13px}#stressPage .pane{padding:17px}.bars .flex{gap:7px;font-size:13px}.receipt .flex{flex-wrap:wrap}dialog{padding:19px}.gate .flex{flex-wrap:wrap}.top:has(#reset:not([hidden])) .tools{width:100%;margin-top:8px;justify-content:flex-end}.top:has(#reset:not([hidden])) .tools .data{margin-right:auto}}
+</style></head>
+<body>
+<header><div class="inner top">
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M2 5 18 1 34 5V18Q32 29 18 35Q4 29 2 18Z" fill="#a9f0cf"/><path d="M10 26V9H27L24 14H15V17H23L20 21H15V29Z" fill="#0d302f"/></svg>Fortitude</div>
+<nav aria-label="Views"><button id="decisionTab" class="active" aria-pressed="true">Decision replay</button><button id="stressTab" aria-pressed="false">Exit stress</button></nav>
+<div class="tools"><span class="data" id="source">Synthetic example</span><button id="reset" hidden>Reset</button><button id="load"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 11V2M4 6l4-4 4 4M2 10v4h12v-4"/></svg>Load JSON</button><input id="file" type="file" accept=".json,application/json" hidden></div></div></header>
+<main class="inner">
+<div id="error" role="alert" hidden></div>
+<section id="decisions" aria-labelledby="headline"><div class="lead">
+<div><div id="kicker" class="eyebrow"></div><h1 id="headline"></h1><p id="subtitle" class="sub"></p></div>
+<div class="switch" id="switch"><button id="prev" aria-label="Previous case">‹</button><span id="caseName" aria-live="polite"></span><button id="next" aria-label="Next case">›</button></div>
+</div>
+<div class="grid">
+<article class="pane history">
+<div class="flex"><h2>Price paths</h2><span class="small">Indexed to 100</span></div>
+<div class="legend"><strong class="a"><i></i><span id="legend0"></span></strong><strong class="b"><i class="two"></i><span id="legend1"></span></strong></div>
+<div id="chartbox"><svg id="chart" class="chart" viewBox="0 0 560 247" role="img"></svg></div>
+<div class="chart-note"><span class="tiny">At the close</span><span id="readout"></span></div>
+</article>
+<article class="pane"><div class="flex"><h2>Selection scores</h2><button class="textbtn" id="method">How it works</button></div>
+<p class="sub">Higher ranks are better. Each stock factor gets 25%.</p>
+<table aria-label="Oriented factor ranks" class="scores"><thead><tr><th>Factor</th><th id="ticker0"></th><th id="ticker1"></th></tr></thead><tbody id="rows"></tbody></table>
+<div id="gate" class="gate"></div>
+</article></div>
+<div id="cards" class="cards"></div>
+<div class="action"><div><h3 id="order"></h3><p class="sub" id="detail"></p></div><button id="reveal" class="cta"></button></div>
+<div class="foot"><span id="note"></span><button id="format">Export format</button></div></section>
+<section id="stressPage" aria-labelledby="stressTitle" hidden>
+<div class="lead"><div><div class="eyebrow">Synthetic scenario &nbsp; / &nbsp; Reverse stress test</div><h1 id="stressTitle">How many delayed exits trigger a halt?</h1>
+<p class="sub">Ten positions of 900 shares bought at ₹100. Each has a ₹95 stop. The portfolio starts at a ₹10 lakh peak.</p></div>
+<button class="textbtn" id="defaults">Restore assumptions</button></div>
+<div class="sgrid"><article class="pane"><h2>Stress assumptions</h2><div id="controls"></div><p class="small">Each delayed position sells at the later price by the same close. Costs apply to both sides. Position sizes stay fixed.</p></article>
+<article class="pane"><div class="flex"><h2>Loss after costs</h2><span class="tiny">8% closing halt</span></div>
+<div class="bars" id="bars"></div><div id="breach" role="status" class="breakeven"></div><p class="stress-legend" id="delta"></p>
+<details><summary>Show the arithmetic</summary><p class="sub" id="math"></p></details>
+</article></div>
+<div class="foot"><span>This hypothetical stress test is independent of every loaded replay. It estimates no historical frequency.</span><button id="back">Return to decisions</button></div>
+</section>
+</main>
+<dialog id="modal" aria-labelledby="title"><div class="flex"><h2 id="title"></h2><button id="shut" class="x" aria-label="Close dialog">×</button></div><div id="body"></div></dialog>
+<script>
+'use strict';
+const defaults={"schema": "fortitude.replay.v1", "source": "synthetic", "cases": [{"id": "Case 01", "asof": "Session T · 15:30 IST", "limits": {"equity": 1000000, "bps": 20, "nameLimit": 10, "complete": 100, "shortlist": 30}, "gate": {"rvPercentile": 58, "breadth": 61, "allowsEntry": true}, "symbols": [{"symbol": "ALTO", "path": [100.0, 100.45, 101.04, 100.97, 101.21, 101.31, 100.85, 101.59, 101.67, 102.0, 101.61, 101.65, 101.63, 101.1, 101.87, 102.28, 103.13, 103.22, 103.74, 104.09, 103.71, 104.37, 104.63, 105.35, 105.16, 105.36, 105.35, 104.56, 104.73, 104.72, 105.46, 105.43, 105.98, 105.89, 105.57, 106.01, 106.79, 107.81, 107.92, 108.52, 108.94, 108.42, 108.36, 108.03, 108.6, 108.34, 108.75, 109.18, 108.87, 108.95, 108.81, 109.73, 109.84, 110.64, 111.49, 111.57, 111.7, 111.35, 111.97, 111.66, 112.0], "scores": [92, 87, 83, 90], "rank": 3, "decision": "BUY", "why": "Consistent gains and strong recovery put ALTO inside the top ten."}, {"symbol": "BRIO", "path": [100.0, 101.02, 101.1, 101.01, 101.18, 101.22, 101.45, 101.78, 101.24, 100.36, 100.38, 100.81, 100.96, 101.18, 101.25, 101.0, 101.4, 102.37, 102.6, 102.16, 101.93, 101.71, 101.56, 101.88, 101.84, 101.06, 100.8, 101.42, 101.99, 102.46, 102.96, 102.96, 103.02, 103.91, 104.61, 104.35, 103.96, 103.75, 111.08, 111.28, 111.69, 111.31, 110.76, 111.11, 111.78, 112.2, 112.63, 112.65, 112.19, 111.43, 112.06, 111.93, 111.27, 110.87, 110.52, 110.49, 111.12, 111.42, 111.03, 111.16, 112.0], "scores": [94, 13, 54, 47], "rank": 19, "decision": "STAY OUT", "why": "One burst accounts for much of the gain. BRIO ranks outside the top ten."}], "ticket": {"symbol": "ALTO", "quantity": 900, "limit": 102, "stopDistance": 5, "fills": [{"side": "BUY", "qty": 900, "price": 100.0, "fee": 180.0, "time": "T+1 · 09:15", "reason": "Next open within the ₹102 limit", "cashAfter": 909820.0}, {"side": "SELL", "qty": 900, "price": 105.0, "fee": 189.0, "time": "T+6 · 09:15", "reason": "Scheduled exit after five sessions", "cashAfter": 1004131.0}], "net": 4131.0}}, {"id": "Case 02", "asof": "Session T · 15:30 IST", "limits": {"equity": 1000000, "bps": 20, "nameLimit": 10, "complete": 100, "shortlist": 30}, "gate": {"rvPercentile": 58, "breadth": 61, "allowsEntry": true}, "symbols": [{"symbol": "ALTO", "path": [100.0, 100.45, 101.04, 100.97, 101.21, 101.31, 100.85, 101.59, 101.67, 102.0, 101.61, 101.65, 101.63, 101.1, 101.87, 102.28, 103.13, 103.22, 103.74, 104.09, 103.71, 104.37, 104.63, 105.35, 105.16, 105.36, 105.35, 104.56, 104.73, 104.72, 105.46, 105.43, 105.98, 105.89, 105.57, 106.01, 106.79, 107.81, 107.92, 108.52, 108.94, 108.42, 108.36, 108.03, 108.6, 108.34, 108.75, 109.18, 108.87, 108.95, 108.81, 109.73, 109.84, 110.64, 111.49, 111.57, 111.7, 111.35, 111.97, 111.66, 112.0], "scores": [92, 87, 83, 90], "rank": 3, "decision": "BUY", "why": "Consistent gains and strong recovery put ALTO inside the top ten."}, {"symbol": "BRIO", "path": [100.0, 101.02, 101.1, 101.01, 101.18, 101.22, 101.45, 101.78, 101.24, 100.36, 100.38, 100.81, 100.96, 101.18, 101.25, 101.0, 101.4, 102.37, 102.6, 102.16, 101.93, 101.71, 101.56, 101.88, 101.84, 101.06, 100.8, 101.42, 101.99, 102.46, 102.96, 102.96, 103.02, 103.91, 104.61, 104.35, 103.96, 103.75, 111.08, 111.28, 111.69, 111.31, 110.76, 111.11, 111.78, 112.2, 112.63, 112.65, 112.19, 111.43, 112.06, 111.93, 111.27, 110.87, 110.52, 110.49, 111.12, 111.42, 111.03, 111.16, 112.0], "scores": [94, 13, 54, 47], "rank": 19, "decision": "STAY OUT", "why": "One burst accounts for much of the gain. BRIO ranks outside the top ten."}], "ticket": {"symbol": "ALTO", "quantity": 900, "limit": 102, "stopDistance": 5, "fills": [{"side": "BUY", "qty": 900, "price": 100.0, "fee": 180.0, "time": "T+1 · 09:15", "reason": "Next open within the ₹102 limit", "cashAfter": 909820.0}, {"side": "SELL", "qty": 900, "price": 92.0, "fee": 165.6, "time": "T+2 · 09:15", "reason": "Opening gap below the ₹95 stop", "cashAfter": 992454.4}], "net": -7545.6}}, {"id": "Case 03", "asof": "Session T · 15:30 IST", "limits": {"equity": 1000000, "bps": 20, "nameLimit": 10, "complete": 100, "shortlist": 30}, "gate": {"rvPercentile": 91, "breadth": 32, "allowsEntry": false}, "symbols": [{"symbol": "ALTO", "path": [100.0, 100.45, 101.04, 100.97, 101.21, 101.31, 100.85, 101.59, 101.67, 102.0, 101.61, 101.65, 101.63, 101.1, 101.87, 102.28, 103.13, 103.22, 103.74, 104.09, 103.71, 104.37, 104.63, 105.35, 105.16, 105.36, 105.35, 104.56, 104.73, 104.72, 105.46, 105.43, 105.98, 105.89, 105.57, 106.01, 106.79, 107.81, 107.92, 108.52, 108.94, 108.42, 108.36, 108.03, 108.6, 108.34, 108.75, 109.18, 108.87, 108.95, 108.81, 109.73, 109.84, 110.64, 111.49, 111.57, 111.7, 111.35, 111.97, 111.66, 112.0], "scores": [92, 87, 83, 90], "rank": 3, "decision": "STAY OUT", "why": "The market rule blocks new entries."}, {"symbol": "BRIO", "path": [100.0, 101.02, 101.1, 101.01, 101.18, 101.22, 101.45, 101.78, 101.24, 100.36, 100.38, 100.81, 100.96, 101.18, 101.25, 101.0, 101.4, 102.37, 102.6, 102.16, 101.93, 101.71, 101.56, 101.88, 101.84, 101.06, 100.8, 101.42, 101.99, 102.46, 102.96, 102.96, 103.02, 103.91, 104.61, 104.35, 103.96, 103.75, 111.08, 111.28, 111.69, 111.31, 110.76, 111.11, 111.78, 112.2, 112.63, 112.65, 112.19, 111.43, 112.06, 111.93, 111.27, 110.87, 110.52, 110.49, 111.12, 111.42, 111.03, 111.16, 112.0], "scores": [94, 13, 54, 47], "rank": 19, "decision": "STAY OUT", "why": "The market rule blocks new entries."}], "ticket": null}]};
+
+const el=id=>document.getElementById(id);
+const esc=x=>String(x).replace(/[&<>"']/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[v]));
+const num=(x,dp=0)=>x.toLocaleString('en-IN',{minimumFractionDigits:dp,maximumFractionDigits:dp});
+const money=(x,dp=0)=>(x<0?'−':'')+'₹'+num(Math.abs(x),dp);
+const pct=x=>(x>0?'+':'')+num(x,2)+'%';
+const score=a=>a.scores.reduce((s,n)=>s+n,0)/4;
+const txt=(id,s)=>{el(id).textContent=s};
+const check=(x,s)=>{if(!x)throw Error(s)};
+const okText=x=>typeof x==='string'&&x.trim().length>0&&x.length<=230;
+const valid=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b;
+const count=(v,max=1e7)=>Number.isInteger(v)&&v>0&&v<=max;
+const factors=[
+ ['Residual momentum','How much strength remains after accounting for the stock’s market exposure? Higher stock-specific momentum ranks better.'],
+ ['Jump independence','How dependent were the gains on a single 30-minute burst? Less dependence ranks better. Daily paths alone cannot establish this.'],
+ ['Shock defence','Did relative strength during earlier 15-minute market shocks survive the next 30 minutes?'],
+ ['Recovery strength','How well did the stock hold up when the market fell and returned near its prior high on the same day?']
+];
+let data=defaults,index=0,stressMode=false;
+function validate(input){
+ check(input?.schema==='fortitude.replay.v1','Expected fortitude.replay.v1.');
+ check(['synthetic','development'].includes(input.source),'Only synthetic or development exports are accepted.');
+ check(Array.isArray(input.cases)&&count(input.cases.length,100),'Supply 1 to 100 cases.');
+ for(const d of input.cases){
+  check(okText(d.id)&&d.id.length<=25&&okText(d.asof),'Case identifier or close label missing.');
+  const L=d.limits,g=d.gate;
+  check(L&&valid(L.equity,1,1e12)&&valid(L.bps,0,500)&&count(L.complete)&&L.complete>=60&&count(L.shortlist,L.complete)&&count(L.nameLimit,10),'Expected at least 60 complete names, valid limits and a shortlist.');
+  check(g&&valid(g.rvPercentile,0,100)&&valid(g.breadth,0,100)&&typeof g.allowsEntry==='boolean'&&g.allowsEntry===!(g.rvPercentile>80&&g.breadth<40),'The F5 rule does not match these inputs.');
+  check(Array.isArray(d.symbols)&&d.symbols.length===2&&d.symbols[0].symbol!==d.symbols[1].symbol,'Two different candidate labels required.');
+  for(const a of d.symbols){
+   check(okText(a.symbol)&&a.symbol.length<=16&&okText(a.why)&&count(a.rank,L.shortlist),'Check the symbol, reason and rank.');
+   check(a.path?.length===61&&Array.isArray(a.path)&&a.path[0]===100&&a.path.every(v=>valid(v,.01,1e5)),'Each path needs 61 positive indexed levels beginning at 100.');
+   check(Array.isArray(a.scores)&&a.scores.length===4&&a.scores.every(v=>valid(v,0,100)),'Supply four oriented scores from 0 to 100.');
+   check(['BUY','STAY OUT'].includes(a.decision),'Unknown decision.');
+   check(a.decision!=='BUY'||(g.allowsEntry&&a.rank<=L.nameLimit),'Market rule or position limit forbids this buy.');
+  }
+  const [a,b]=d.symbols;
+  check(a.rank!==b.rank&&(score(a)-score(b))*(a.rank-b.rank)<=0,'Displayed score order conflicts with ranks.');
+  const buys=d.symbols.filter(a=>a.decision==='BUY');
+  if(!buys.length){check(d.ticket===null,'No ticket is allowed without a buy.');continue}
+  const t=d.ticket;
+  check(buys.length===1&&t&&buys[0].symbol===t.symbol&&count(t.quantity)&&valid(t.limit,.01,1e8)&&valid(t.stopDistance,.01,1e8),'Expected one matching order ticket.');
+  check(Array.isArray(t.fills)&&t.fills.length===2&&Number.isFinite(t.net),'Provide one completed buy and sale.');
+  let cash=L.equity;
+  t.fills.forEach((f,i)=>{
+   check(f.side===(i?'SELL':'BUY')&&f.qty===t.quantity&&okText(f.time)&&okText(f.reason),'Check ticket side, quantity and time.');
+   check(valid(f.price,.01,1e8)&&valid(f.fee,0,1e12)&&valid(f.cashAfter,0,1e12),'Invalid price, fee or cash.');
+   check(i!==0||(f.price<=t.limit&&f.price>t.stopDistance),'Opening print conflicts with the order.');
+   check(Math.abs(f.fee-(f.price*f.qty*L.bps/10000))<=.005001,'Per-side fee disagrees with the cost rate.');
+   cash+=(i?1:-1)*t.quantity*f.price-f.fee;
+   check(Math.abs(cash-f.cashAfter)<.005&&cash>=-.000001,'Cash does not reconcile.');
+  });
+  check(Math.abs(cash-L.equity-t.net)<.005,'Net result does not reconcile.');
+ }
+ return input;
+}
+function chart(d){
+ const svg=el('chart'),p=d.symbols,all=p.flatMap(a=>a.path);
+ const sm=svg.parentNode.clientWidth<435,W=sm?400:560,H=sm?235:247;
+ svg.setAttribute('viewBox','0 0 '+W+' '+H);
+ const x0=42,R=W-20,T=14,B=H-33;
+ const base=Math.min(...all),high=Math.max(...all),span=Math.max(1,high-base);
+ const m=Math.pow(10,Math.floor(Math.log10(span/4)));
+ const unit=[1,1.5,2,2.5,3,4,5,6,8,10].map(v=>m*v).find(v=>v>=span/4);
+ const lo=Math.floor(base/unit)*unit,hi=Math.ceil(high/unit)*unit;
+ const Y=v=>T+(hi-v)/(hi-lo||1)*(B-T),X=i=>x0+(R-x0)*i/60;
+ let parts=[];
+ for(let v=lo;v<hi+.000001;v+=unit)parts.push('<path d="M'+x0+' '+Y(v)+'H'+R+'" stroke="#dce4e2" stroke-dasharray="'+(Math.abs(v-100)<.01?'0':'3 4')+'"/><text x="'+(x0-7)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+Number(v.toFixed(2))+'</text>');
+ for(const i of [0,15,30,45,60])parts.push('<text x="'+X(i)+'" y="'+(B+24)+'" text-anchor="'+(i===0?'start':i===60?'end':'middle')+'">'+(i===60?'Close':'T−'+(60-i))+'</text>');
+ const colors=['#006f5b','#b65616'];
+ for(const j of [1,0]){
+  const coords=p[j].path.map((v,i)=>X(i)+','+Y(v)).join(' ');
+  parts.push('<polyline points="'+coords+'" stroke="'+colors[j]+'" stroke-width="2.7" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="'+(j?'7 3':'0')+'"/>');
+  parts.push('<circle cx="'+X(60)+'" cy="'+Y(p[j].path[60])+'" r="'+(j?5:3)+'" fill="'+colors[j]+'"/>');
+ }
+ if(data===defaults){
+  const px=X(38),py=Y(107.1);
+  parts.push('<circle cx="'+px+'" cy="'+py+'" r="4" fill="#ae5115" stroke="white" stroke-width="1.5"/><path d="M'+px+' '+py+'l14 20h15" stroke="#ae5115" fill="none"/><text class="pt" x="'+(px+33)+'" y="'+(py+24)+'" style="fill:#a04a10">Sharp jump</text>');
+ }
+ parts.push('<g id="pointer"></g>');
+ svg.innerHTML=parts.join('');
+ svg.setAttribute('aria-label','Sixty-session indexed prices. '+p.map(a=>a.symbol+' ends at '+a.path[60]).join('. '));
+ function read(i){
+  txt('readout',p.map(a=>a.symbol+'  '+num(a.path[i],2)).join('   /   '));
+  document.querySelector('.chart-note .tiny').textContent=i===60?'At the close':'T−'+(60-i);
+  el('pointer').innerHTML=i===60?'':'<path d="M'+X(i)+' '+T+'V'+B+'" stroke="#53676b" stroke-dasharray="3 3"/>'+p.map((a,j)=>'<circle cx="'+X(i)+'" cy="'+Y(a.path[i])+'" r="4.3" fill="'+colors[j]+'" stroke="white" stroke-width="1.6"/>').join('');
+ }
+ read(60);
+ svg.onpointermove=e=>{let m=svg.getScreenCTM();if(m)read(Math.max(0,Math.min(60,Math.round(((e.clientX-m.e)/m.a-x0)/(R-x0)*60))))};
+ svg.onpointerleave=()=>read(60);
+}
+function render(){
+ const d=data.cases[index],p=d.symbols,g=d.gate,L=d.limits,t=d.ticket;
+ txt('caseName',d.id+' / '+String(data.cases.length).padStart(2,'0'));
+ el('switch').hidden=data.cases.length<2;
+ txt('source',stressMode||data.source==='synthetic'?'Synthetic example':'Development export · unverified');
+ el('reset').hidden=data===defaults;
+ txt('kicker','NSE equities    /    '+d.asof);
+ txt('headline',data===defaults?(g.allowsEntry?'Two stocks gained 12%. Which qualifies?':'What if the market turns risky?'):'Which candidate qualifies?');
+ txt('subtitle',L.complete+' stocks have complete scores. '+L.shortlist+' made the momentum shortlist. Up to '+L.nameLimit+' can enter.');
+ p.forEach((a,i)=>{txt('ticker'+i,a.symbol);txt('legend'+i,a.symbol+'  '+pct(a.path[60]-100))});
+ chart(d);
+ el('rows').innerHTML=factors.map((f,i)=>'<tr><td><button onclick="method('+i+')"><span class="f">F'+(i+1)+'</span>'+f[0]+'</button></td>'+p.map(a=>'<td><div class="meter"><span class="track"><i style="width:'+a.scores[i]+'%"></i></span><b>'+Math.round(a.scores[i])+'</b></div></td>').join('')+'</tr>').join('')+'<tr class="total"><td>Average score</td>'+p.map(a=>'<td>'+num(score(a),1)+'</td>').join('')+'</tr>';
+ el('gate').className='gate'+(g.allowsEntry?'':' off');
+ el('gate').innerHTML='<div class="flex"><b>F5 &nbsp; Market stability</b><strong>'+(g.allowsEntry?'Entries allowed':'Entries blocked')+'</strong></div><p>Volatility percentile '+num(g.rvPercentile)+' / 100 &nbsp; · &nbsp; Breadth '+num(g.breadth)+'%</p>';
+ el('cards').innerHTML=p.map(a=>'<article class="pane pick '+(a.decision==='BUY'?'chosen':'')+'"><div class="flex"><div class="pick-name"><h2>'+esc(a.symbol)+'</h2><span class="flag '+(a.decision==='BUY'?'buy':'')+'">'+a.decision+'</span></div><span class="place">Rank '+a.rank+' of '+L.shortlist+'</span></div><p>'+esc(a.why)+'</p></article>').join('');
+ txt('order',t?('Buy up to '+num(t.quantity)+' shares of '+t.symbol+' at the next open'):'No new order at the next open');
+ txt('detail',t?('Limit '+money(t.limit,2)+'   ·   Stop distance '+money(t.stopDistance,2)+'   ·   '+L.bps+' bps per side'):(g.allowsEntry?'Neither candidate was selected.':'Existing holdings keep their exit rules. F5 only blocks new positions.'));
+ el('reveal').innerHTML=(t?'Reveal fills &amp; P&amp;L':'Explain decision')+'<span aria-hidden="true">→</span>';
+ txt('note',data.source==='synthetic'?'Illustrative paths and ranks. No NSE prices, model estimates or historical results.':'Local development export. The viewer checks ticket arithmetic only. No verification of dates, data or signal formation.');
+}
+function popup(title,body){txt('title',title);el('body').innerHTML=body;el('modal').showModal();el('modal').scrollTop=0}
+function method(at=-1){
+ const info=factors.map((f,i)=>'<h3>F'+(i+1)+' · '+f[0]+'</h3><p>'+f[1]+'</p>');
+ if(at>=0){popup('Reading the score',info[at]+'<p>Ranks are expressed on a 0–100 scale. Each rank counts for one quarter of the average.</p>');return}
+ popup('How selection works','<p>Only positive residual momentum in the top 30% makes the shortlist. The four stock ranks are oriented so higher is better. Their average sets the order. The table rounds ranks for display.</p>'+info.join('')+'<h3>F5 · Market stability</h3><p>Block new entries if realised volatility exceeds its trailing 80th percentile and fewer than 40% of stocks are above their 50-session moving averages. Existing exits remain active.</p><p>Ranks and market inputs are supplied by the export. The chart shows daily levels only. It cannot produce intraday scores by itself.</p>')
+}
+function receipt(){
+ const d=data.cases[index],t=d.ticket;
+ if(!t){
+ const g=d.gate;
+ popup('Why stay out?',g.allowsEntry?'<p>'+d.symbols.map(a=>esc(a.why)).join(' ')+'</p>':'<p>Volatility is at percentile '+num(g.rvPercentile,2)+' (above 80). Breadth is '+num(g.breadth,2)+'% (below 40%). Both conditions hold, so the system blocks new buys even when a stock ranks highly.</p><p>F5 does not cancel an existing stop or sell an existing position. No new capital is committed to either candidate.</p>');return;
+ }
+ const [a,b]=t.fills;const gross=(b.price-a.price)*t.quantity,cost=a.fee+b.fee,stop=a.price-t.stopDistance;
+ const label=(title,x,c='')=>'<div class="stat '+c+'"><span>'+title+'</span><b>'+x+'</b></div>';
+ let html='<p>One isolated order from the close decision. Starting cash '+money(d.limits.equity)+'.</p>';
+ html+=t.fills.map((f,i)=>'<div class="receipt"><div class="tiny">'+esc(f.time)+' IST</div><div class="flex"><div><span class="flag '+(i?'sell':'buy')+'">'+f.side+'</span> &nbsp; <b>'+num(f.qty)+' × '+money(f.price,2)+'</b></div><b>'+money(f.fee,2)+' costs</b></div><p class="sub">'+esc(f.reason)+'</p><p class="sub">Cash after fill '+money(f.cashAfter,2)+'</p></div>').join('');
+ html+=label('Gross P&L',money(gross,2))+label('Both charges',money(-cost,2))+label('Net P&L',money(t.net,2),'totalstat '+(t.net<0?'negative':'a'));
+ if(b.price<stop)html+='<p class="negative">The sale was '+money(stop-b.price,2)+' below the '+money(stop,2)+' stop. That added '+money((stop-b.price)*t.quantity,2)+' to the gross loss.</p>';
+ html+='<p class="small">This is a single completed position. Portfolio cash, other holdings and monthly target attainment require the full backtest.</p>';
+ popup(t.symbol+' execution',html);
+}
+function switchPage(stress){
+ stressMode=stress;
+ el('decisions').hidden=stress;el('stressPage').hidden=!stress;
+ for(const [id,active] of [['stressTab',stress],['decisionTab',!stress]]){
+ el(id).classList.toggle('active',active);el(id).setAttribute('aria-pressed',String(active));}
+ if(stress){txt('source','Synthetic example');drawStress()}else render();
+ window.scrollTo(0,0);
+}
+function move(step){index=(index+step+data.cases.length)%data.cases.length;render()}
+el('decisionTab').onclick=el('back').onclick=()=>switchPage(false);
+el('stressTab').onclick=()=>switchPage(true);
+el('next').onclick=()=>move(1);el('prev').onclick=()=>move(-1);
+el('reveal').onclick=receipt;
+el('method').onclick=()=>method();
+el('format').onclick=()=>popup('Load a local replay','<p>Choose an aggregate fortitude.replay.v1 JSON export. The file stays in this browser session. Only synthetic examples and development replays are supported.</p><p>One case contains two named candidates, 61 indexed chart levels each, four oriented scores, shortlist ranks, an F5 decision and at most one round trip. The included example.json documents the format.</p><p>Use a separate report for unfilled or partial orders, open positions, daily equity, full performance and reserved data. Supply no raw CSVs or credentials.</p>');
+el('shut').onclick=()=>el('modal').close();
+el('reset').onclick=()=>{data=defaults;index=0;el('error').hidden=true;switchPage(false)};
+el('load').onclick=()=>el('file').click();
+el('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{check(f.size<2000000,'Maximum file size is 2 MB.');const incoming=validate(JSON.parse(await f.text()));
+ data=incoming;index=0;el('error').hidden=true;switchPage(false)}
+ catch(err){el('error').hidden=false;txt('error','Replay not loaded. '+(err instanceof SyntaxError?'Invalid JSON.':err.message))}finally{e.target.value=''}
+};
+window.addEventListener('resize',()=>{if(!stressMode)chart(data.cases[index])});
+const settings=[['first','First exit price',86,95,92,1],['late','Delayed exit price',70,92,85,1],['delay','Delayed positions',0,10,1,1],['bps','Cost per side',20,60,20,20]];
+el('controls').innerHTML=settings.map(([id,label,min,max,val,step])=>'<div class="field"><label for="'+id+'">'+label+'<output id="'+id+'Out"></output></label><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"></div>').join('');
+const readN=id=>Number(el(id).value);
+function stressResult(first,late,n,bps){
+ check(valid(first,86,95)&&valid(late,70,first)&&Number.isInteger(n)&&valid(n,0,10)&&[20,40,60].includes(bps),'Invalid stress assumptions.');
+ const rate=bps/10000;
+ const loss=(k,price=first)=>{const proceeds=900*((10-k)*price+k*late);return Math.round((900000-proceeds+(900000+proceeds)*rate)*100)/100};
+ const stop=loss(0,95),gap=loss(0),final=loss(n),max=Math.max(100000,Math.ceil(final/20000)*20000);
+ const k=Array.from({length:11},(_,i)=>i).find(i=>loss(i)>=80000);
+ return {stop,gap,final,max,k};
+}
+function drawStress(){
+ const first=readN('first');el('late').max=first;const late=readN('late'),n=readN('delay'),bps=readN('bps'),rate=bps/10000;
+ txt('firstOut',money(first));txt('lateOut',money(late));txt('delayOut',n+' / 10');txt('bpsOut',bps+' bps');
+ const {stop,gap,final,max,k}=stressResult(first,late,n,bps);
+ const values=[['All sell at the stop',stop],['All sell at '+money(first),gap],[n+' delayed at '+money(late),final]];
+ el('bars').innerHTML=values.map(([s,x])=>'<div class="flex"><span>'+s+'</span><b>'+money(x,2)+' &nbsp; '+num(x/10000,2)+'%</b></div><div style="position:relative"><div class="lossbar"><i class="'+(x>=80000?'danger':'')+'" style="width:'+(x/max*100)+'%"></i></div><div style="position:absolute;left:'+(80000/max*100)+'%;top:-3px;height:21px;border-left:2px solid #163635"></div></div>').join('');
+ const message=k===undefined?'Even ten delays stay below 8% here.':k===0?'The first price alone reaches 8%.':k===1?'One delayed exit reaches 8%.':k+' delayed exits reach 8%.';
+ const over=final>=80000;
+ el('breach').className='breakeven'+(over?' over':'');
+ el('breach').innerHTML='<b class="big">'+num(final/10000,2)+'%</b><h3>'+(over?'Halt new entries at the close':'Below the closing halt threshold')+'</h3><p>'+message+' The delay adds '+money(final-gap,2)+' to the net loss.</p>';
+ txt('delta','The vertical marks show the 8% threshold. A halt can stop new entries after a breach. It cannot reverse a loss.'+(stop>50000?' At this cost the fixed holdings exceed the planned risk per name.':''));
+ const proceeds=(10-n)*900*first+n*900*late;
+ txt('math','Entry value ₹9,00,000. Exit value '+money(proceeds)+'. Gross loss '+money(900000-proceeds)+'. Charges equal '+num(rate*100,2)+'% of both values, or '+money((900000+proceeds)*rate,2)+'. Net loss divided by ₹10,00,000 gives drawdown from peak.');
+}
+el('controls').oninput=drawStress;
+el('defaults').onclick=()=>{el('late').max=95;for(const [id,,,v] of settings)el(id).value=v;drawStress()};
+validate(defaults);render();
+</script></body></html>

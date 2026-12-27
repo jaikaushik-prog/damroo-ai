@@ -1,8 +1,22 @@
-# FORTITUDE · C1 development audit
+# Fortitude
+
+An NSE equities research project for the Dumroo five-factor decision challenge. We are testing whether the intraday path can distinguish stocks with similar momentum. No live orders.
+
+## Start here
+
+- [Latest commits](https://github.com/jaikaushik-prog/damroo-ai/commits/main/) and [AI log](AI_LOG.md) record what has landed and which checks have run.
+- [Task queue](TASKS.md) and [working agreement](AGENTS.md) coordinate the engineering, research and review sessions. Claude Code also reads [CLAUDE.md](CLAUDE.md).
+- [Data availability findings](outputs/C1C.md) describe gaps and provisional coverage. [Research decisions](DECISIONS.md) are owned by Jai.
+
+### Try the synthetic replay
+
+Open `demo/fortitude_replay/Fortitude-Replay.html` in a browser after cloning or downloading the repo. No installation, server or market files are needed. Compare the three fictional decisions, reveal the fills, and change the delayed exit price under **Exit stress**. The [replay README](demo/fortitude_replay/README.md) explains the JSON interface and test commands. These examples exercise execution arithmetic. Historical factor performance remains untested at this checkpoint.
+
+## C1 development audit
 
 Local diagnostics for five-minute NSE equity files. The audit reads the CSVs without changing them. It emits aggregate counts and review dates. It produces no trades, returns, adjusted bars or filled values.
 
-## Reproduce in PowerShell
+### Reproduce C1 in PowerShell
 
 Use Python 3.13 with the standard library. The current workspace has a local environment. On a fresh checkout, create it once with `py -3.13 -m venv .venv`. From the project root, set the path locally and run the audit.
 
@@ -18,7 +32,7 @@ Append `--json` for every counter and the dates requiring calendar review. Add `
 
 Use one UTF-8 comma-separated file per security with exactly `date,open,high,low,close,volume` in any order. Headers are case-insensitive. Use ISO dates with a time and UTC offset. The uppercase filename stem supplies a provisional ticker, with common suffixes such as `_5min`, `.NS` and `-EQ` removed. An unexpected schema stops the run. Malformed rows are counted.
 
-## How to interpret the output
+### How to interpret the output
 
 - **Time.** The [NSE normal equity session](https://www.nseindia.com/static/market-data/market-timings) gives 75 five-minute intervals. An exact weekday grid from 09:15 through 15:25 supports start labels. A grid from 09:20 through 15:30 supports end labels. The audit converts explicit offsets to UTC+05:30 and shifts end labels back one interval for matching. Offsets alone cannot identify a named time zone. Files with naive times, conflicting full grids or no full grid stay out of alignment.
 - **Integrity.** Raw counters precede quarantine and can overlap. Zero volume is counted separately. Valid rows require finite positive prices, low ≤ open and close ≤ high, and finite nonnegative volume. Equal numerical repeats occupy one slot. A conflict or invalid repeat invalidates the slot. Neither zero volume nor an invalid price qualifies for the positive-volume mask.
@@ -31,6 +45,6 @@ Use one UTF-8 comma-separated file per security with exactly `date,open,high,low
 
 The 20-session, price-move and ratio cutoffs are C1 diagnostics. They have no effect on eligibility or trading decisions. The session grid and first/last dates use the development sample for diagnosis only. Future research needs a dated calendar, point-in-time listings and universe membership including exits, an event ledger for adjustments, a benchmark and separate evaluation boundaries.
 
-## Recommended storage for repeated research
+### Recommended storage for repeated research
 
 Keep immutable source files with a private manifest of checksums and vendor metadata. After confirming identifiers and timestamps, write compressed Parquet by year and month, sorted by security ID and interval start within each partition. Keep source labels, quality flags, raw prices and volume, with adjustment factors and effective dates in separate tables. Use [DuckDB partition filters](https://duckdb.org/docs/current/data/partitioning/hive_partitioning) and [column selection](https://duckdb.org/docs/data/parquet/overview) to scan only needed periods and fields. Cache daily quality summaries separately. This design is a recommendation. C1 uses the supplied CSV format directly.

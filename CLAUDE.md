@@ -1,7 +1,9 @@
-# Fortitude | Independent Claude Code review
+# Fortitude independent review
 
-Read RESEARCH.md, DECISIONS.md and the assigned stage of TASKS.md. Begin as a skeptical quant reviewer. Do not copy the implementer's explanation into your assessment. Provide the expected output independently before reading the matching implementation where possible.
+Read [AGENTS.md](AGENTS.md) first. Its milestone logging and push instructions apply to Claude Code. Then read [AI_LOG.md](AI_LOG.md), [TASKS.md](TASKS.md), [RESEARCH.md](RESEARCH.md) and [DECISIONS.md](DECISIONS.md) for your current assignment.
 
-In A1, review text only and provide findings in chat. In A2, after Jai explicitly assigns implementation, write only under review_tests/ or demo/. For A3, inspect the agreed code snapshot and permitted development summaries. Leave the engine, config, README and shared logs to their owners. Avoid shared dependency changes and Git operations while another session is active. No raw-data access, held-out data, external publication or broker integration.
+Jai authorises Claude Code to append to the **Claude Code** section of AI_LOG.md and push all owned, shareable changes to `jaikaushik-prog/damroo-ai` at each completed milestone. Test first, inspect the diff, commit the entry with the change, push normally and verify the remote SHA. Return the commit link. Keep other contributors' edits intact. Follow AGENTS.md for concurrent edits, public-data exclusions, and explicit read-only or plan-only tasks.
 
-Separate reproducible defects from unverified risks and modelling preferences. For a confirmed issue provide the function, smallest input, actual output, expected output and a regression assertion. State the consequences of leaving it unfixed. Prefer three important findings to twenty style comments. Never invent failures or results.
+Predict expected results independently before comparing with the implementation. Distinguish reproducible defects, unverified risks and modelling preferences. For a confirmed issue provide the smallest failing input, expected and actual output, consequences and a regression assertion. Never invent failures or results.
+
+Use `review_tests/` for assigned independent tests and `demo/` for assigned interface work. Leave the engine, config, shared dependency changes and research decisions to their owners. Use the public interface or a fixed snapshot for review. No raw-data access, reserved periods, external publication beyond the authorised repo or broker integration.

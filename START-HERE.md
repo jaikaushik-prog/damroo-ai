@@ -4,15 +4,15 @@ Dumroo Problem 1 · 27–28 December 2026 · All times IST
 
 One research question drives this project. When two NSE stocks show similar momentum, can information in their five-minute histories identify the more fragile trade?
 
-This folder contains the working agreement and prompts. It has no trading code, raw data or backtest results. Use it as a fresh project or copy the instructions into an existing project after checking for conflicting files. The earlier Reclaim prototype represents a different set of factors.
+The shared project is [jaikaushik-prog/damroo-ai](https://github.com/jaikaushik-prog/damroo-ai). Read [AGENTS.md](AGENTS.md) and [AI_LOG.md](AI_LOG.md) before working. The latest handoff and stage assignments are in [TASKS.md](TASKS.md). The earlier Reclaim prototype represents a different set of factors.
 
 ## First 10 minutes
 
 1. Confirm Problem 1 is selected on the event portal. Check the submission requirements and timer. Confirm which Git remote you will use.
-2. Extract the entire folder and open Fortitude in VS Code. For a fresh repository open PowerShell in that folder and run `git init`. Skip this step if you already have the event repository. Only Jai stages and pushes from the shared workspace.
+2. Use the existing checkout of the project or clone it into a fresh directory. Confirm the remote. Every assistant updates its own AI_LOG.md section and pushes its scoped work at each completed milestone under AGENTS.md.
 3. Keep the master raw-data directory outside the repo. For the first pass, prepare a small local folder with just early development history for a few liquid shares and a market proxy. Keep the unseen evaluation interval separate. Record the date boundaries before looking at returns. If you have no physical split yet, start with the schema and synthetic fixtures, then use a local date-only splitter before analysing prices.
-4. Open two PowerShell terminals in the same project folder. Use subscription sign-in. No API integration is required. With two simultaneous sessions, keep file ownership separate. Run Git commits and shared environment changes one at a time.
-5. Keep the current ChatGPT conversation as the place to resolve research decisions. The terminals and this conversation do not automatically share their findings.
+4. For simultaneous writers use separate checkouts or worktrees. Use subscription sign-in. No API integration is required. With two simultaneous sessions, keep file ownership separate. Run Git commits and shared environment changes one at a time.
+5. Keep the current ChatGPT conversation as the place to resolve research decisions. Use the verified GitHub commits and AI_LOG.md to share progress across sessions.
 
 ### Terminal 1 | Codex
 
@@ -30,7 +30,7 @@ Run `claude --permission-mode plan` and sign in using the Claude subscription. U
 
 > Here are the C1 audit summary and A1 critique. Resolve disagreements on evidence. Write one agreed research protocol with exact factor formulas, cutoffs, event windows, eligibility, timing, costs, exits and risk limits. Separate choices I need to make from implementation details. Call out anything our data cannot measure. Return the next Codex and Claude tasks.
 
-Paste the summaries plus the actual date coverage and available benchmark. Leave the raw bars on your machine. Save the decisions in DECISIONS.md before requesting C2. When disagreement persists, ask for a tiny numerical example that distinguishes the two proposals.
+Read the latest pushed summaries and share only missing, non-sensitive context. Leave the raw bars on your machine. Save the decisions in DECISIONS.md before requesting C2. When disagreement persists, ask for a tiny numerical example that distinguishes the two proposals.
 
 ## Time budget
 

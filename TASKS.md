@@ -2,6 +2,19 @@
 
 Use one stage per prompt. For example, “Read the agreed decisions and execute C2 only. Give me the handoff.” No agent runs the final test while doing research.
 
+## Shared handoff
+
+For each assignment follow [AGENTS.md](AGENTS.md). Update your own section of [AI_LOG.md](AI_LOG.md), test, push and verify the commit before handing off. Report read-only findings in chat when a task explicitly prohibits edits. Pull the latest authorised changes before relying on an older local copy.
+
+### Current build checkpoint · 27 Dec 2026 IST
+
+The data audits through [C1C](outputs/C1C.md) are in the repository. The replay in [demo/fortitude_replay](demo/fortitude_replay/README.md) uses fictional examples. The next engineering milestone is a synthetic simulator. Scope and release remain with Jai. Earlier prompts below are a roadmap.
+
+- **Codex 1 · C2A.** On assignment, use predetermined signals and synthetic prints only. Build the stateful cash and positions ledger, precommitted size and limits, earliest next-session execution, costs per fill, explicit blocked exits, gap stops, unresolved marks and an 8% closing halt. Test future-data mutation. No market data or model fitting. Expose one reproducible CLI and a JSON trace. See the [replay interface](demo/fortitude_replay/README.md) and [independent examples](review_tests/A2B-ledger.md). A separate display trace may isolate a single trade. The portfolio ledger remains authoritative.
+- **Codex 2 · R1B.** Finish the assigned availability comparison. Preserve the 60/60 reference, report the 58/60 and 54/60 alternatives and the intersection with provisional market support. Leave model, event and performance work for a separate decision. Follow the active task's data and write restrictions.
+- **Claude Code · independent checks.** A2B supplied written cases. Once an implementation interface is assigned for testing, turn the six examples into executable checks under review_tests/. Include the exact halt boundary and mutation of future bar fields. Do not write a second engine.
+- **ChatGPT · integration.** Compare verified remote commits and logged evidence before choosing the next milestone. Separate work proposed in chat from code that has actually landed. Keep the synthetic replay separate from any historical claims.
+
 ## Round 1 | Work independently
 
 ### C1 · Codex builds a data audit
@@ -20,11 +33,11 @@ Paste the two summaries into the research chat. Decide the candidate universe, c
 
 ### C2 · Codex builds the basic simulator
 
-Implement the smallest complete pipeline using the agreed definitions. First make an ordinary momentum baseline work end to end. Build the public interface for scoring, next-session execution, stateful cash, quantities, fees, cancellations, stops, gap exits, drawdown halt, end-of-sample handling and net reporting. Verify one known trade by hand. Add tests for future-data mutation, both sides of costs and cash reconciliation. Publish the exact CLI, data types and a tiny synthetic trace in a stable format before asking another agent to consume it. Do not create a frontend yet.
+Implement the smallest complete pipeline using the agreed definitions. After explicit historical release, make an ordinary momentum baseline work end to end. C2A uses synthetic inputs only. Build the public interface for scoring, next-session execution, stateful cash, quantities, fees, cancellations, stops, gap exits, drawdown halt, end-of-sample handling and net reporting. Verify one known trade by hand. Add tests for future-data mutation, both sides of costs and cash reconciliation. Publish the exact CLI, data types and a tiny synthetic trace in a stable format before asking another agent to consume it. Do not create a frontend yet.
 
 ### A2 · Claude writes independent checks after Jai assigns edit access
 
-Exit plan mode only for explicitly assigned work. Use the public interface and agreed rules. Create black-box fixtures in review_tests/ only. Predict expected fills and fees independently before running. For a test with ten shares bought at 100 and sold at 110 at 10 basis points on each side, net profit must be 97.90 in the same currency before any other charges. Also test a stop gapped through, Friday close to next tradable open, an unfinished round trip, tied rankings, stale bars and a date with no eligible stocks. Do not edit the engine. Return minimal failing examples. If the interface is pending, write plain-language test cases first.
+Exit plan mode only for explicitly assigned work. Use the public interface and agreed rules. Create black-box fixtures in review_tests/ only. Append the AI log as described above. Predict expected fills and fees independently before running. For a test with ten shares bought at 100 and sold at 110 at 10 basis points on each side, net profit must be 97.90 in the same currency before any other charges. Also test a stop gapped through, Friday close to next tradable open, an unfinished round trip, tied rankings, stale bars and a date with no eligible stocks. Do not edit the engine. Return minimal failing examples. If the interface is pending, write plain-language test cases first.
 
 ## Round 3 | Test the research
 
