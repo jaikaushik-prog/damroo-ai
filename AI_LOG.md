@@ -18,6 +18,7 @@ Record work beneath the correct session heading. Use **IST · task · contributi
 ## Codex 2 · Research
 
 - **27 Dec 2026 · R1, reported in chat.** Measured joint intraday availability using development masks. F3 with the provisional market reference reached 60 names in 35,804 of 39,054 windows. The 120-minute F4 check reached 60 in 78,228 of 88,296 windows. An unranked pool cannot establish the formal top 100, event frequency or predictive performance. See the [R1 protocol](Fortitude-R1.md). The window intersections have not been independently rerun here.
+- **27 Dec 2026 21:47 IST · R1 verification.** Extended the [R1](Fortitude-R1.md) check from 64 to all 1,698 regular development dates. I counted complete paths per label and separately intersected the labels available at each interval. All 2,129,292 count comparisons agreed. To clarify my earlier report, both methods used the same [C1B masks](c1b/coverage.py) and the windows overlap. Synthetic boundary and leave-one-out tests passed. With one interior gap in each of 41 names, all 100 passed the daily screen and only 59 had complete paths. The market reference remains provisional. No returns, events or models were tested.
 
 ## Claude Code · Review
 
