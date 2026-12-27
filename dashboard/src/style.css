@@ -1422,7 +1422,7 @@ input[type='range'] {
     content: 'B pts';
   }
   .factor > b::before {
-    content: 'B − A';
+    content: 'Edge';
   }
   .tablewrap:has(table) {
     scrollbar-width: thin;

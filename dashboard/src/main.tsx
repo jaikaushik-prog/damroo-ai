@@ -2,6 +2,11 @@ import { createRoot } from 'react-dom/client'
 import { useRef, useState } from 'react'
 import {
   Activity,
+  ArrowLeft,
+  ArrowRight,
+  FileText,
+  Printer,
+  Route,
   ArrowLeftRight,
   BookOpen,
   ChartNoAxesCombined,
@@ -17,69 +22,112 @@ import { desk, reveal } from './engine/load'
 import type { Result } from './engine/load'
 import { ids } from './engine/keys'
 import type { Id, Fee } from './engine/keys'
-import { dateLabel } from './math/format'
+import { dateLabel, inr } from './math/format'
 import type { Example } from './math/paths'
 import { Segments, Modal, Fees, Row } from './ui/base'
 import { Terminal } from './screens/Terminal'
 import { Compare } from './screens/Compare'
 import { Inspector } from './screens/Inspector'
-import { ResearchLab } from './screens/ResearchLab'
+import { Review, CommitteePrint } from './screens/Review'
+import { Memo } from './ui/Memo'
+import { stock, type Pick } from './math/decision'
 import { Risk } from './screens/Risk'
 import './style.css'
+import './workflow.css'
+import './print.css'
 
 const tabs = [
-  ['Decision', LayoutDashboard],
-  ['Compare', ArrowLeftRight],
-  ['Paths', Activity],
-  ['Research', ChartNoAxesCombined],
-  ['Risk', ShieldCheck],
+  ['Desk', LayoutDashboard, 'Portfolio Desk', 'Check ranking'],
+  ['Stocks', ArrowLeftRight, 'Stock Intelligence', 'Inspect paths'],
+  ['Evidence', Activity, 'Intraday Evidence', 'Assess risk'],
+  ['Risk', ShieldCheck, 'Risk Management', 'Review decision'],
+  ['Review', ChartNoAxesCombined, 'Decision Review', 'Return to desk'],
 ] as const
 type Tab = (typeof tabs)[number][0]
-export type Pick = 'A' | 'B' | 'Cash'
 function App() {
-  const [page, show] = useState<Tab>('Decision')
+  const [page, show] = useState<Tab>('Desk')
+  const [guided, guide] = useState(true)
   const [id, caseId] = useState<Id>('01')
   const [fee, fees] = useState<Fee>(20)
+  const [labFee, labFees] = useState<Fee>(20)
+  const [stressFee, stressFees] = useState<Fee>(20)
   const [pick, choose] = useState<Pick | null>(null)
   const [receipt, open] = useState<Result | null>(null)
   const request = useRef(0)
   const [failed, fail] = useState(false)
-  const [dialog, modal] = useState<'guide' | 'gate' | null>(null)
+  const [dialog, modal] = useState<'guide' | 'gate' | 'memo' | null>(null)
   const [example, setExample] = useState<Example>('Burst')
   const data = desk[id][fee]
   const result = pick && receipt?.id === id && receipt.fee === fee ? receipt : null
+  const step = tabs.findIndex(([name]) => name === page)
   function go(tab: Tab) {
     show(tab)
     window.scrollTo({ top: 0 })
   }
-  function reset() {
+  function hide() {
     request.current++
-    choose(null)
     open(null)
     fail(false)
   }
+  function select(p: Pick | null) {
+    hide()
+    choose(p)
+  }
+  function changeCase(v: Id) {
+    caseId(v)
+    select(null)
+    go('Desk')
+  }
+  function reset() {
+    changeCase('01')
+    fees(20)
+    labFees(20)
+    stressFees(20)
+    guide(true)
+    setExample('Burst')
+  }
+  async function loadReceipt(cost: Fee) {
+    if (!pick) return
+    const key = ++request.current
+    try {
+      const value = await reveal(id, cost)
+      if (key === request.current) {
+        open(value)
+        fail(false)
+      }
+    } catch {
+      if (key === request.current) fail(true)
+    }
+  }
   function inspect(v: Example) {
     setExample(v)
-    go('Paths')
+    go('Evidence')
   }
-  const active = page === 'Decision' || page === 'Compare'
+  const back = () => go('Desk')
+  const unlock = () => loadReceipt(fee)
+  const memo = () => modal('memo')
   return (
     <>
       <header>
         <div className="shell row">
-          <button className="brand" onClick={() => go('Decision')}>
+          <button className="brand" onClick={back}>
             <img alt="" src="./fortitude.svg" />
-            FORTITUDE
+            <span>
+              FORTITUDE<small>Portfolio Intelligence</small>
+            </span>
           </button>
           <nav aria-label="Workspace">
-            {tabs.map(([name, Icon]) => (
+            {tabs.map(([name, Icon, title], i) => (
               <button
                 key={name}
+                aria-label={title}
+                title={title}
                 aria-current={page === name ? 'page' : undefined}
                 onClick={() => go(name)}
               >
                 <Icon />
-                {name}
+                <span>{name}</span>
+                <small>0{i + 1}</small>
               </button>
             ))}
           </nav>
@@ -95,13 +143,7 @@ function App() {
               className="secondary icon"
               aria-label="Reset demo"
               title="Reset demo"
-              onClick={() => {
-                caseId('01')
-                fees(20)
-                reset()
-                setExample('Burst')
-                go('Decision')
-              }}
+              onClick={reset}
             >
               <RotateCcw />
             </button>
@@ -109,116 +151,166 @@ function App() {
         </div>
       </header>
       <main className="shell">
-        {active && (
-          <div className="row controls">
-            <div className="inline">
-              <Segments
-                label="Decision case"
-                value={id}
-                items={ids}
-                set={(v) => {
-                  if (id !== v) {
-                    caseId(v)
-                    reset()
-                  }
-                }}
-                render={(v) => 'Case ' + v}
-              />
-              <span className="clock">
-                <Clock3 /> {dateLabel(data.date, true)} · 15:30 IST
-              </span>
-            </div>
-            <div className="inline">
-              <Fees
-                fee={fee}
-                set={(v) => {
-                  if (v !== fee) {
-                    fees(v)
-                    reset()
-                  }
-                }}
-              />
-              <span className="lock">
-                {result ? <LockKeyholeOpen /> : <LockKeyhole />} {result ? 'Revealed' : 'Outcome hidden'}
-              </span>
-            </div>
+        <div className="row controls">
+          <div className="inline">
+            <Segments
+              label="Decision case"
+              value={id}
+              items={ids}
+              set={(v) => {
+                if (v !== id) changeCase(v)
+              }}
+              render={(v) => 'Case ' + v}
+            />
+            <span className="clock">
+              <Clock3 /> {dateLabel(data.date, true)} · 15:30 IST
+            </span>
           </div>
+          <div className="inline context">
+            <span className="mono">{inr(data.initial, 0)}</span>
+            {pick ? (
+              <button className="link" onClick={memo} aria-label="Open investment memo">
+                <FileText /> {stock(pick)} · Memo
+              </button>
+            ) : (
+              <span className="muted">Pick pending</span>
+            )}
+            <Fees
+              fee={fee}
+              set={(v) => {
+                if (v === fee) return
+                hide()
+                fees(v)
+                if (result) void loadReceipt(v)
+              }}
+            />
+            <span className="lock">
+              {result ? <LockKeyholeOpen /> : <LockKeyhole />} {result ? 'Revealed' : 'Outcome hidden'}
+            </span>
+          </div>
+          <div className="inline journey">
+            <button
+              className="link"
+              aria-label="Guided mode"
+              title="Toggle guided mode"
+              aria-pressed={guided}
+              onClick={() => guide(!guided)}
+            >
+              <Route />
+              {guided ? 'Guided · 0' + (step + 1) + '/05' : 'Free navigation'}
+            </button>
+            {guided && (
+              <>
+                <button
+                  className="secondary icon"
+                  disabled={step === 0}
+                  aria-label="Previous step"
+                  onClick={() => go(tabs[step - 1][0])}
+                >
+                  <ArrowLeft />
+                </button>
+                <button
+                  className="secondary forward"
+                  onClick={() => go(tabs[(step + 1) % tabs.length][0])}
+                >
+                  {tabs[step][3]} <ArrowRight />
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+        {failed && (
+          <p className="loss" role="alert">
+            Execution unavailable. Regenerate the synthetic fixtures and rebuild.
+          </p>
         )}
-        {page === 'Decision' && (
+        {page === 'Desk' && (
           <Terminal
             key={id + fee}
             data={data}
             pick={pick}
             result={result}
-            choose={(p) => {
-              reset()
-              choose(p)
-            }}
+            choose={select}
             gate={() => modal('gate')}
             inspect={inspect}
-            compare={() => go('Compare')}
-            hide={() => open(null)}
-            reveal={async () => {
-              const key = ++request.current
-              try {
-                const value = await reveal(id, fee)
-                if (key === request.current) {
-                  open(value)
-                  fail(false)
-                }
-              } catch {
-                if (key === request.current) fail(true)
-              }
-            }}
-            next={() => {
-              caseId(ids[(ids.indexOf(id) + 1) % ids.length])
-              reset()
-              window.scrollTo({ top: 0 })
-            }}
+            compare={() => go('Stocks')}
+            review={() => go('Review')}
+            hide={hide}
+            reveal={unlock}
+            next={() => changeCase(ids[(ids.indexOf(id) + 1) % ids.length])}
           />
         )}
-        {page === 'Compare' && (
-          <Compare
-            key={id + fee}
+        {page === 'Stocks' && (
+          <Compare key={id + fee} data={data} result={result} back={back} inspect={inspect} />
+        )}
+        {page === 'Evidence' && <Inspector initial={example} back={back} onExample={setExample} />}
+        {page === 'Risk' && <Risk data={data} fee={stressFee} setFee={stressFees} />}
+        {page === 'Review' && (
+          <Review
             data={data}
+            pick={pick}
             result={result}
-            back={() => go('Decision')}
-            inspect={inspect}
+            reveal={unlock}
+            hide={hide}
+            back={back}
+            labFee={labFee}
+            labFees={labFees}
           />
-        )}
-        {page === 'Paths' && <Inspector initial={example} back={() => go('Decision')} />}
-        {page === 'Research' && <ResearchLab />}
-        {page === 'Risk' && <Risk />}
-        {failed && active && (
-          <p className="loss" role="alert">
-            Execution unavailable. Regenerate the synthetic fixtures and rebuild.
-          </p>
         )}
         <footer className="row">
-          <span>Fortitude · Dumroo research desk</span>
-          <span>Synthetic only · Historical evidence unavailable</span>
+          <span>Fortitude · Portfolio Intelligence</span>
+          <span>Synthetic simulations · Historical performance pending</span>
         </footer>
       </main>
+      {pick && <CommitteePrint id={id} data={data} pick={pick} result={result} />}
       {dialog && (
-        <Modal close={() => modal(null)} title={dialog === 'guide' ? 'Desk guide' : 'F5 · Entry gate'}>
-          {dialog === 'guide' ? (
+        <Modal
+          close={() => modal(null)}
+          title={
+            dialog === 'memo'
+              ? 'Investment Decision Memo'
+              : dialog === 'guide'
+                ? 'Portfolio workflow'
+                : 'F5 · Entry gate'
+          }
+        >
+          {dialog === 'memo' && pick ? (
+            <>
+              <Memo data={data} pick={pick} />
+              <div className="row print-tools">
+                <small>
+                  {result
+                    ? 'Includes revealed fills and matched books.'
+                    : 'Signal only · Execution stays hidden.'}
+                </small>
+                <button className="primary" onClick={() => window.print()}>
+                  <Printer /> Print memo
+                </button>
+              </div>
+            </>
+          ) : dialog === 'guide' ? (
             <>
               <p>
-                Choose A, B or cash on the Decision screen. Your choice opens the strategy’s frozen
-                ticket. Reveal the receipt to see what happened in the Python simulation.
+                Understand what drives momentum. Decide where to allocate capital. Measure what your
+                decisions actually delivered.
               </p>
               <p>
-                <strong>Compare</strong> changes the weights in a local illustration.{' '}
-                <strong>Paths</strong> walks through separate five-minute examples. Use the arrow keys on
-                a chart to inspect a point.
+                <strong>Desk</strong> · Record the committee vote for the tenth slot. The Python strategy
+                keeps its own orders. Open the memo to compare your vote with its rationale.
               </p>
               <p>
-                <strong>Research</strong> uses the longer C2B fixture. <strong>Risk</strong> has its own
-                stress controls. These screens never change your case.
+                <strong>Stocks</strong> · Challenge the ranking. <strong>Evidence</strong> · Inspect
+                independent five-minute examples with the arrow keys. <strong>Risk</strong> · Test a gap
+                and check admission.
               </p>
               <p>
-                All data are fictional. No historical imports, model estimates or live orders. One basis
-                point (bp) is 0.01 percentage points. Amounts are in Indian rupees.
+                <strong>Review</strong> · Explicitly reveal the execution from the desk or review.
+                Reconcile the ticket to the whole book. Changing case starts a new blind vote.
+              </p>
+              <p>
+                Each fee setting uses a separate report. The stress simulator and 31-session lab have
+                separate fee controls. One basis point is 0.01 percentage points. No live orders or
+                historical imports.
               </p>
             </>
           ) : (

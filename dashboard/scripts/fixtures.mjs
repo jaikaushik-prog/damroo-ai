@@ -1,4 +1,4 @@
-// Only the repository's two deterministic synthetic generators can feed the desk.
+// Only allowlisted, deterministic synthetic inputs feed the desk.
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -37,4 +37,27 @@ for (const id of ['01', '02', '03', 'lab']) {
     writeFileSync(target + `${id}-${fee}.json`, report)
     console.log(`Generated ${id} · ${fee} bp per side`)
   }
+}
+
+// Independent R3A examples. Only use copies in memory. No probability is
+// estimated, and no R3A field is passed to the C2B portfolio simulator.
+const sample = JSON.parse(readFileSync(root + 'r3a/example.in.json', 'utf8'))
+if (sample.source !== 'synthetic' || sample.schema !== 'fortitude.r3a.input.v1')
+  throw Error('Expected synthetic gate input')
+const unsupported = { ...sample, candidates: [], stress_by_seed: {} }
+const gateExamples = {
+  supplied: sample,
+  missing: { ...unsupported, today: { ...sample.today, intervals: null } },
+  short: unsupported,
+  veto: {
+    ...unsupported,
+    prior_regular_rv: Array(126).fill(0),
+    prior_members: Object.fromEntries(
+      Object.entries(sample.prior_members).map(([name, closes]) => [name, closes.map(() => 100)]),
+    ),
+  },
+}
+for (const [key, input] of Object.entries(gateExamples)) {
+  const trace = run(['-m', 'r3a'], JSON.stringify(input))
+  writeFileSync(target + 'gate-' + key + '.json', trace)
 }

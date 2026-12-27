@@ -2,16 +2,22 @@ import type { Fee } from '../engine/contract'
 
 // Standalone hypothetical sandbox. Assume the same ₹100 entry for all
 // positions and a ₹10 lakh confirmed peak. All cash arithmetic is in paise.
+const limit = 10_200,
+  distance = 500,
+  capital = 100_000_000,
+  traded = 1_836_000_000
+const riskScaled = (fee: Fee) => distance * 10_000 + 2 * fee * limit
 export function caps(fee: Fee) {
-  const limit = 102,
-    distance = 5,
-    capital = 1_000_000,
-    traded = 18_360_000
   return [
-    Math.floor((0.005 * capital) / (distance + ((2 * fee) / 10000) * limit)),
-    Math.floor((0.1 * capital) / limit),
-    Math.floor((0.005 * traded) / limit),
+    Math.floor((50 * capital) / riskScaled(fee)),
+    Math.floor(capital / (10 * limit)),
+    Math.floor(traded / (200 * limit)),
   ]
+}
+// P03 planned loss uses the limit for both fee estimates. Round only the
+// estimate for the entire position. Actual sandbox fees use each fill price.
+export function plannedRisk(fee: Fee) {
+  return Math.floor((Math.min(...caps(fee)) * riskScaled(fee) + 5_000) / 10_000)
 }
 export function loss(price: number, fee: Fee) {
   const quantity = Math.min(...caps(fee))

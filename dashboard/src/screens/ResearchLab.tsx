@@ -4,7 +4,7 @@ import { lab } from '../engine/load'
 import { armKeys, type Arm, type Fee } from '../engine/keys'
 import { dateLabel, inr, num, pct, signed, tone } from '../math/format'
 import { Chart } from '../ui/Chart'
-import { colors, Fees, Head, Legend, Metric, Row, Segments } from '../ui/base'
+import { colors, Fees, Legend, Metric, Row, Segments } from '../ui/base'
 
 const names: Record<Arm, string> = {
   M: 'Momentum',
@@ -20,8 +20,7 @@ const names: Record<Arm, string> = {
   O5: 'Omit F5',
 }
 const views = ['Portfolios', 'Omissions', 'Coverage', 'Evidence'] as const
-export function ResearchLab() {
-  const [fee, set] = useState<Fee>(20)
+export function ResearchLab({ fee, set }: { fee: Fee; set: (v: Fee) => void }) {
   const [tab, switchTo] = useState<(typeof views)[number]>('Portfolios')
   const [ref, select] = useState<Arm>('B')
   const [cursor, move] = useState(30)
@@ -44,22 +43,59 @@ export function ResearchLab() {
   const missing = tab === 'Evidence'
   return (
     <>
-      <Head
-        title="Research lab"
-        sub="Independent C2B fixture · 31 synthetic sessions · Eleven matched books."
-      >
-        <Fees fee={fee} set={set} />
-      </Head>
       <div className="row options">
         <Segments label="Research section" items={views} value={tab} set={switchTo} />
         <span className="clock">
-          <LockKeyhole /> Historical evaluation unavailable
+          <LockKeyhole /> Independent lab fee
+          <Fees fee={fee} set={set} />
         </span>
       </div>
       {missing ? (
         <div className="layout">
           <section className="panel pad stack">
-            <h2>Empirical evidence · Unavailable</h2>
+            <div className="development">
+              <span className="eyebrow">Provisional historical inputs · Fortitude-R3A.md</span>
+              <h2>Development coverage</h2>
+              <p>
+                Scheduled signals with at least 60 names meeting all four stock inputs, then each
+                additional market requirement.
+              </p>
+              <div className="tablewrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Cumulative requirement</th>
+                      <th scope="col">60/60 reference</th>
+                      <th scope="col">58/60 sensitivity</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[
+                      ['Four stock inputs', 117, 263],
+                      ['+ Current market vector', 115, 139],
+                      ['+ Simple gate history', 100, 121],
+                    ].map(([label, ...counts]) => (
+                      <tr key={label}>
+                        <th scope="row">{label}</th>
+                        {counts.map((n, j) => (
+                          <td key={j}>
+                            {n} / 267
+                            <div className="track">
+                              <i style={{ width: (Number(n) / 267) * 100 + '%' }} />
+                            </div>
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <small>
+                Input availability only. These counts measure neither trades nor returns and contain no
+                model predictions.
+              </small>
+            </div>
+            <h2>Historical strategy performance · Pending</h2>
             <p>
               The examples test portfolio accounting. They cannot establish alpha, statistical
               significance or predictive accuracy.
@@ -85,8 +121,8 @@ export function ResearchLab() {
               Preserve matched session spacing and report exposure, costs and losses.
             </p>
             <p>
-              Security identity, benchmark alignment, trading assumptions and release decisions remain
-              unresolved. No historical imports are enabled.
+              C3A and R3A are separately tested synthetic modules. Neither generated the C2C case
+              tickets. Historical imports remain disabled.
             </p>
           </section>
           <aside className="panel pad stack">
@@ -146,9 +182,9 @@ export function ResearchLab() {
             <Row label="Jointly complete">{r.coverage.joint_complete}</Row>
             <Row label="Stale closes · F">{s.stale_dates.length}</Row>
             <p>
-              Historical joint eligibility is unavailable. The same 60 or more names must each have 12
-              valid shocks and eight completed recoveries in 126 regular sessions. Other input and gate
-              checks still apply.
+              See Evidence for provisional development coverage. The same 60 or more names must each have
+              12 valid shocks and eight completed recoveries in 126 regular sessions. Other input and
+              gate checks still apply.
             </p>
           </aside>
         </div>

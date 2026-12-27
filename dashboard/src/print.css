@@ -1,0 +1,109 @@
+.print-sheet {
+  display: none;
+}
+.print-tools {
+  flex-wrap: wrap;
+}
+@page {
+  size: A4 portrait;
+  margin: 14mm;
+}
+@media print {
+  html:has(.print-sheet),
+  body:has(.print-sheet) {
+    background: #fff;
+    color: #171e24;
+    color-scheme: light;
+  }
+  #root:has(.print-sheet) > :not(.print-sheet),
+  dialog::backdrop {
+    display: none !important;
+  }
+  .print-sheet {
+    display: block;
+    margin: 0 auto;
+    max-width: 182mm;
+    font:
+      10pt/1.4 DM,
+      Arial,
+      sans-serif;
+    --ink: #171e24;
+    --soft: #33434f;
+    --dim: #405361;
+    --stroke: #becbd4;
+    --lime: #215725;
+    --a: #154580;
+    --b: #804600;
+    --red: #9b2423;
+    --panel: #fff;
+  }
+  .print-sheet * {
+    text-wrap: wrap;
+    background: none !important;
+  }
+  .print-head,
+  .print-end {
+    padding: 3mm 0;
+    border-block: 1pt solid #233442;
+    font-size: 9pt;
+  }
+  .print-head strong {
+    font: 700 12pt var(--heading);
+  }
+  .print-sheet h1 {
+    font-size: 22pt;
+    margin: 5mm 0 2mm;
+  }
+  .print-sheet h2 {
+    font-size: 14pt;
+    margin: 6mm 0 2mm;
+    border-top: 1pt solid #233442;
+    padding-top: 4mm;
+  }
+  .print-sheet h3 {
+    font-size: 13pt;
+  }
+  .print-sheet .eyebrow {
+    font-size: 8.5pt;
+  }
+  .print-sheet .memo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7mm;
+    margin-top: 6mm;
+  }
+  .print-sheet p {
+    max-width: none;
+  }
+  .print-sheet .detail {
+    padding: 1.7mm 0;
+    font-size: 9.5pt;
+    gap: 1mm;
+  }
+  .print-sheet .detail b {
+    font-size: 9pt;
+  }
+  .print-sheet small {
+    font-size: 9pt;
+  }
+  .print-sheet .matched {
+    margin: 4mm 0;
+    overflow: visible;
+  }
+  .print-sheet .matched caption {
+    font-size: 13pt;
+  }
+  .print-sheet .matched :is(th, td) {
+    position: static;
+    font-size: 9pt;
+    padding: 1.7mm 1mm;
+    min-width: 0;
+  }
+  .print-sheet .matched tbody tr:last-child th {
+    border-bottom: 0;
+  }
+  .print-end {
+    margin-top: 6mm;
+    color: var(--dim);
+  }
+}

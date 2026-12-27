@@ -4,6 +4,7 @@ An NSE equities research project for the Dumroo five-factor decision challenge. 
 
 ## Start here
 
+- [Launch the local Portfolio Intelligence dashboard](dashboard/README.md#run-from-a-fresh-checkout) for the five-screen synthetic rebalance demo.
 - [Latest commits](https://github.com/jaikaushik-prog/damroo-ai/commits/main/) and [AI log](AI_LOG.md) record what has landed and which checks have run.
 - [Task queue](TASKS.md) and [working agreement](AGENTS.md) coordinate the engineering, research and review sessions. Claude Code also reads [CLAUDE.md](CLAUDE.md).
 - [Data availability findings](outputs/C1C.md) describe gaps and provisional coverage. [Research decisions](DECISIONS.md) are owned by Jai.

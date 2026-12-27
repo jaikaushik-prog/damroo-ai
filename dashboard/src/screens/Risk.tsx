@@ -1,17 +1,19 @@
 import { useState } from 'react'
+import type { Decision } from '../engine/views'
+import { gates } from '../engine/load'
 import { CircleAlert, ShieldCheck } from 'lucide-react'
 import type { Fee } from '../engine/contract'
-import { caps, halt, loss, reverse } from '../math/stress'
+import { caps, halt, loss, plannedRisk, reverse } from '../math/stress'
 import { inr, pct } from '../math/format'
 import { Fees, Head, Metric, Row, Segments, Slider } from '../ui/base'
 
 const modes = ['Single position', 'Reverse portfolio stress'] as const
-export function Risk() {
+export function Risk({ data, fee, setFee }: { data: Decision; fee: Fee; setFee: (fee: Fee) => void }) {
   const [mode, change] = useState<(typeof modes)[number]>(modes[0])
-  const [price, setPrice] = useState(92),
+  const [price, setPrice] = useState(94),
     [late, setLate] = useState(85),
     [count, setCount] = useState(1)
-  const [fee, setFee] = useState<Fee>(20)
+
   const [stale, setStale] = useState(false)
   const portfolio = mode === modes[1],
     limits = caps(fee),
@@ -21,6 +23,7 @@ export function Risk() {
   const index = portfolio ? count : (95 - price) * 2
   const now = values[index],
     nav = 100_000_000 - now
+  const planned = plannedRisk(fee)
   const boundary = portfolio ? 8_000_000 : 500_000
   const scale = Math.max(...values, boundary) * 1.14
   const status = portfolio
@@ -35,13 +38,55 @@ export function Risk() {
   return (
     <>
       <Head
-        title="Risk cockpit"
+        title="Risk Management"
         sub="Independent stress sandbox · ₹10,00,000 peak · ₹100 assumed entry · ₹95 stop."
       >
-        <Fees fee={fee} set={setFee} />
+        <div className="inline">
+          <small>Sandbox fees</small>
+          <Fees fee={fee} set={setFee} />
+        </div>
       </Head>
-      <div className="layout">
+      <div className="layout exposure">
+        <aside className="panel pad stack">
+          <div className="row">
+            <h2>01 · Allocation limits</h2>
+            <ShieldCheck className="gain" />
+          </div>
+          <p>
+            How much capital can we allocate? The smallest whole-share ceiling binds at the signal close.
+          </p>
+          <div>
+            {limits.map((n, i) => (
+              <div key={i} className={'constraint ' + (n === quantity ? 'gain' : '')}>
+                <Row
+                  label={['0.5% risk · including fees', '10% capital cap', '0.5% median turnover'][i]}
+                >
+                  {n === quantity ? 'Binding · ' : ''}
+                  {n} shares
+                </Row>
+                <div className="track">
+                  <i style={{ width: (100 * n) / Math.max(...limits) + '%' }} />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="scoreline row">
+            <Metric label="Sandbox size" cls="gain">
+              {quantity} shares
+            </Metric>
+            <Metric label="At limit">{inr(quantity * 102, 0)}</Metric>
+          </div>
+          <div>
+            <Row label="ATR14 · stop distance">₹2.50 · ₹5.00</Row>
+            <Row label="Limit · 102% of close">₹102.00</Row>
+            <Row label="Median traded value">₹1,83,60,000</Row>
+          </div>
+          <small>
+            Risk ceiling = ₹5,000 ÷ (₹5 + two fees at the ₹102 limit). Gap losses can exceed that budget.
+          </small>
+        </aside>
         <section className="panel pad stack">
+          <h2>02 · What if the stop is exceeded?</h2>
           <div className="row">
             <Segments label="Stress mode" items={modes} value={mode} set={change} />
             <span
@@ -149,6 +194,18 @@ export function Risk() {
               />
               <div className="callout">
                 <h3>Gap through stop</h3>
+                <div className="row vs">
+                  <span>
+                    Planned risk <strong>{inr(-planned / 100)}</strong>
+                  </span>
+                  <span>
+                    Simulated <strong className="loss">{inr(-now / 100)}</strong>
+                  </span>
+                  <span>
+                    {now >= planned ? 'Above plan' : 'Below plan'}{' '}
+                    <strong>{inr(Math.abs(now - planned) / 100)}</strong>
+                  </span>
+                </div>
                 <p>
                   The stop triggers an exit. If the first tradable quote is {inr(price)}, the extra loss
                   is {inr((95 - price) * quantity)} before fees. A blocked exit stays queued across bars
@@ -158,43 +215,9 @@ export function Risk() {
             </>
           )}
         </section>
-        <aside className="panel pad stack">
-          <div className="row">
-            <h2>Position constraints</h2>
-            <ShieldCheck className="gain" />
-          </div>
-          <p>
-            At the signal close, freeze the lowest whole-share ceiling. Fee stress changes the risk
-            ceiling.
-          </p>
-          <div>
-            {limits.map((n, i) => (
-              <div key={i} className={'constraint ' + (n === quantity ? 'gain' : '')}>
-                <Row
-                  label={['0.5% risk · including fees', '10% capital cap', '0.5% median turnover'][i]}
-                >
-                  {n} shares
-                </Row>
-                <div className="track">
-                  <i style={{ width: (100 * n) / Math.max(...limits) + '%' }} />
-                </div>
-              </div>
-            ))}
-          </div>
-          <Metric label="Sandbox size" cls="gain">
-            {quantity} shares
-          </Metric>
-          <div>
-            <Row label="ATR14 · stop distance">₹2.50 · ₹5.00</Row>
-            <Row label="Limit · 102% of close">₹102.00</Row>
-            <Row label="Median traded value">₹1,83,60,000</Row>
-          </div>
-          <small>
-            Risk ceiling = ₹5,000 ÷ (₹5 + two fees at the ₹102 limit). Gap losses can exceed that budget.
-          </small>
-        </aside>
       </div>
-      <div className="layout">
+      <GatePanel data={data} />
+      <div className="layout notes">
         <section className="panel pad">
           <h3>
             <CircleAlert /> Confirmed closing halt
@@ -207,9 +230,63 @@ export function Risk() {
         </section>
         <section className="panel pad">
           <h3>HMM regime · Unavailable</h3>
-          <p>No filtered state history or stress forecast has been supplied.</p>
+          <p>C2C uses presets. A fitted regime series and stress forecast remain unavailable.</p>
         </section>
       </div>
     </>
+  )
+}
+
+const choices = {
+  preset: 'Case preset',
+  supplied: 'Admission',
+  veto: 'Simple veto',
+  missing: 'No current data',
+  short: 'Short history',
+}
+type Example = keyof typeof choices
+const description = {
+  preset:
+    'The C2C case supplies a market flag after selection. No model estimate or fallback is inferred.',
+  supplied:
+    'The supplied synthetic HMM gate admits. The simple comparator lacks history and abstains. The trace cannot be represented by C2B v1.',
+  veto: 'The simple rule takes over. Variance exceeds its prior 80th percentile and breadth is below 40%. This is a deliberate veto.',
+  missing:
+    'The current market vector is unavailable. All books abstain from new exposure, including the ungated comparator.',
+  short:
+    'The current vector exists. With no HMM and fewer than 100 usable prior grids in 126, F5 abstains. The ungated comparator can still enter.',
+}
+function GatePanel({ data }: { data: Decision }) {
+  const [key, set] = useState<Example>('preset')
+  const trace = key === 'preset' ? null : gates[key]
+  const state = trace?.decision ?? (data.gate ? 'ADMIT' : 'DISCRETIONARY_BLOCK')
+  return (
+    <section className="panel pad stack admission">
+      <div className="row">
+        <h2>03 · Should new exposure be admitted?</h2>
+        <Segments
+          label="Market gate example"
+          items={Object.keys(choices) as Example[]}
+          value={key}
+          set={set}
+          render={(k) => choices[k]}
+        />
+      </div>
+      <div className="layout" aria-live="polite">
+        <div>
+          <span className="eyebrow">
+            {trace ? 'R3A · Separate synthetic gate example' : 'F5 · Current C2C case'}
+          </span>
+          <h3 className={state === 'ADMIT' ? 'gain' : state === 'ABSTAIN' ? '' : 'amber'}>{state}</h3>
+          <p>{description[key]} Ranking and existing exits are unchanged.</p>
+        </div>
+        <div>
+          <Row label="Source">{trace?.source ?? 'C2C preset'}</Row>
+          <Row label="Fallback">{trace?.fallback ?? 'None'}</Row>
+          <Row label="Missing reason">{trace?.missing_reason ?? 'None'}</Row>
+          <Row label="Current market">{trace?.market_available === false ? 'Missing' : 'Available'}</Row>
+        </div>
+      </div>
+    </section>
   )
 }

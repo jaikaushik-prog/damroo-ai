@@ -2,14 +2,14 @@ import { useState } from 'react'
 import {
   ArrowRight,
   ArrowUpRight,
-  Clock3,
   Check,
   CircleHelp,
   LockKeyhole,
   ReceiptText,
   Wallet,
 } from 'lucide-react'
-import type { Pick } from '../main'
+import { budget, type Pick } from '../math/decision'
+import { Memo } from '../ui/Memo'
 import { paths, type Result } from '../engine/load'
 import type { Decision } from '../engine/views'
 import { examples, illustration, syntheticDay, type Example } from '../math/paths'
@@ -26,6 +26,7 @@ type Props = {
   reveal: () => void
   hide: () => void
   next: () => void
+  review: () => void
   gate: () => void
   inspect: (v: Example) => void
 }
@@ -71,7 +72,7 @@ function PriceChart() {
   )
 }
 
-function Ticket({ data: d, pick, result, choose, compare, reveal, hide, next }: Props) {
+function Ticket({ data: d, pick, result, choose, compare, reveal, hide, next, review }: Props) {
   const { order: o } = d
   const ticket = result?.ticket
   if (result)
@@ -132,9 +133,14 @@ function Ticket({ data: d, pick, result, choose, compare, reveal, hide, next }: 
             <p>Market inputs are preset. A fitted stress probability is unavailable.</p>
           </>
         )}
-        <button className="primary" onClick={next}>
-          Next case <ArrowRight />
-        </button>
+        <div className="row">
+          <button className="secondary" onClick={next}>
+            Next case
+          </button>
+          <button className="primary" onClick={review}>
+            View attribution <ArrowRight />
+          </button>
+        </div>
       </div>
     )
   if (pick)
@@ -162,10 +168,10 @@ function Ticket({ data: d, pick, result, choose, compare, reveal, hide, next }: 
           {o ? (
             <>
               <Row label="Frozen size · limit">
-                {o.quantity} shares ≤ {inr(o.limit, 0)}
+                {o.quantity} shares · ≤ {inr(o.limit, 0)}
               </Row>
               <Row label="Stop · 2 × ATR">{inr(o.distance)} below fill</Row>
-              <Row label="Planned risk budget">{inr(Number(d.initial) * 0.005, 0)} · 0.5%</Row>
+              <Row label="Planned risk budget">{inr(budget(d), 0)} · 0.5%</Row>
             </>
           ) : (
             <>
@@ -180,7 +186,7 @@ function Ticket({ data: d, pick, result, choose, compare, reveal, hide, next }: 
           </button>
           <button className="primary" onClick={reveal}>
             <ReceiptText />
-            {o ? 'Reveal execution' : 'Inspect veto'}
+            {o ? 'Reveal execution' : 'Reveal gate impact'}
           </button>
         </div>
       </div>
@@ -188,12 +194,14 @@ function Ticket({ data: d, pick, result, choose, compare, reveal, hide, next }: 
   return (
     <div className="ticket blind stage">
       <div className="row">
-        <span className="eyebrow">Your decision</span>
-        <span className="mono">Slot 10 / 10</span>
+        <span className="eyebrow">Investment committee</span>
+        <span className="mono">
+          Slot {d.selections.F.length} / {d.selections.F.length}
+        </span>
       </div>
       <div>
         <h2>Who gets the last slot?</h2>
-        <p>The two rankings agree on nine names. Choose the tenth before seeing the outcome.</p>
+        <p>Nine names are agreed. Allocate the last slot for the next five sessions.</p>
       </div>
       <div>
         <div className="slots">
@@ -271,7 +279,7 @@ function Portfolio({ result, data: d }: { result: Result | null; data: Decision 
   const intent = day?.actions.find((a) => a.id === 'B')
   return (
     <>
-      <div className="panel account">
+      <div className={'panel account ' + (result ? '' : 'mandate')} aria-label="Portfolio Desk mandate">
         <Metric label="Portfolio NAV">{inr(day ? day.confirmed_nav : d.initial, day ? 2 : 0)}</Metric>
         <Metric label="Cash">{inr(day ? day.cash : d.initial, day ? 2 : 0)}</Metric>
         <Metric label="Exposure">{pct(day ? day.exposure : 0)}</Metric>
@@ -287,9 +295,12 @@ function Portfolio({ result, data: d }: { result: Result | null; data: Decision 
             render={(v) => 'D' + (v + 1)}
           />
         ) : (
-          <span className="clock">
-            <Clock3 /> Signal close · Cash start
-          </span>
+          <>
+            <Metric label="Risk per name">{inr(budget(d), 0)} · 0.5%</Metric>
+            <Metric label="Capital cap">10%</Metric>
+            <Metric label="Rebalance">5 sessions</Metric>
+            <Metric label="Halt at close">8% DD</Metric>
+          </>
         )}
       </div>
       {result && day && (
@@ -361,14 +372,14 @@ export function Terminal(props: Props) {
           <h1>
             Two stocks. Both up <em>{pct(d.momentum, 0)}.</em>
           </h1>
-          <p>Same return over 60 sessions. Which one deserves our capital?</p>
+          <p>Same return over 60 sessions. Which deserves the final allocation?</p>
         </div>
         <div className="funnel">
           <Metric label="Eligible">{d.breadth}</Metric>
           <Metric label="Shortlist">{d.ranking.length}</Metric>
-          <Metric label="Slots">{d.selections.F.length}</Metric>
+          <Metric label="Position limit">{d.selections.F.length}</Metric>
           <button onClick={props.gate}>
-            <Metric label="F5 · Entry rule" cls={d.gate ? 'gain' : 'amber'}>
+            <Metric label="F5 · Admission" cls={d.gate ? 'gain' : 'amber'}>
               {d.gate ? 'Open' : 'Blocked'} <CircleHelp />
             </Metric>
           </button>
@@ -382,6 +393,12 @@ export function Terminal(props: Props) {
       </div>
       <Shortcuts inspect={inspect} />
       <Portfolio key={result ? 'open' : 'signal'} result={result} data={d} />
+      {pick && (
+        <section className="panel pad stack">
+          <h2>Investment Decision Memo</h2>
+          <Memo data={d} pick={pick} />
+        </section>
+      )}
       {pick && (
         <details className="panel ranks">
           <summary>Ranked decisions · {d.ranking.length} candidates</summary>

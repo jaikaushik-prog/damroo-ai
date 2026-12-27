@@ -1,0 +1,720 @@
+.controls {
+  white-space: nowrap;
+}
+.attribution .reconciled {
+  display: none;
+}
+.toggles {
+  gap: 18px;
+}
+.toggles .secondary {
+  font-size: 13px;
+  min-height: 33px;
+}
+.toggles .inline {
+  gap: 8px;
+}
+.attribution .matched tbody tr:last-child th {
+  border-bottom: 0;
+}
+.layout:has(.intraday) aside {
+  gap: 12px;
+}
+.layout:has(.intraday) aside :is(th, td, .detail) {
+  padding-block: 7px;
+}
+@media (max-width: 760px) {
+  .toggles {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .toggles .secondary {
+    padding-inline: 9px;
+  }
+}
+@media (min-width: 1001px) and (max-height: 815px) {
+  .attribution .bridge p {
+    margin-top: -6px;
+  }
+  .attribution .matched td,
+  .attribution .matched th {
+    padding-block: 6px;
+  }
+  .attribution .matched + small {
+    margin-top: 7px;
+  }
+  .attribution .panel.tight {
+    gap: 6px;
+  }
+  .attribution .indexbar {
+    min-height: 124px;
+  }
+  .attribution .waterfall {
+    margin-top: -5px;
+  }
+}
+@media (min-width: 1001px) and (max-width: 1100px) {
+  .controls .context .mono {
+    display: none;
+  }
+}
+/* Persistent rebalance context */
+.brand {
+  text-align: left;
+}
+.brand small {
+  display: block;
+  font:
+    500 11px DM,
+    sans-serif;
+  color: var(--dim);
+  letter-spacing: 0.035em;
+}
+nav button {
+  gap: 7px;
+  padding: 11px 14px;
+}
+nav small {
+  font: 11px var(--mono);
+  opacity: 0.78;
+  color: inherit;
+}
+.controls {
+  font-size: 13px;
+}
+.controls > .inline {
+  gap: 13px;
+}
+.controls .inline .inline {
+  gap: 7px;
+}
+.controls .segments button {
+  padding-inline: 11px;
+}
+.context .mono {
+  color: var(--ink);
+  font-size: 13px;
+}
+.context .muted {
+  color: var(--dim);
+}
+.controls .lock {
+  min-width: 130px;
+  padding-left: 13px;
+}
+.controls .context .link {
+  color: var(--lime);
+}
+.controls .journey {
+  gap: 6px;
+}
+.journey .link {
+  margin-right: 5px;
+  font-size: 12px;
+}
+.journey .link[aria-pressed='true'] {
+  color: var(--lime);
+}
+.journey .secondary {
+  min-height: 33px;
+  font-size: 13px;
+}
+.journey .forward {
+  color: var(--lime);
+  background: var(--green);
+  border-color: #405734;
+  padding: 0 11px;
+  min-width: 143px;
+}
+.journey .forward:hover {
+  background: #2b3a25;
+}
+.journey .icon {
+  min-width: 32px;
+}
+.mandate.account {
+  grid-template-columns: 1.15fr 1.15fr 1fr 1fr 1.25fr 1fr 1fr 1fr;
+  gap: 0;
+}
+.mandate.account .metric {
+  padding-inline: clamp(10px, 1.45vw, 24px);
+}
+.mandate.account .metric:last-child {
+  border: none;
+}
+.mandate.account strong {
+  font-size: 18px;
+}
+.funnel .metric {
+  padding-inline: 20px;
+}
+.memo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4%;
+}
+.memo h3,
+.admission h3,
+.development h2 {
+  margin-top: 7px;
+}
+.memo p {
+  margin-block: 8px;
+}
+.memo small,
+.facts small,
+.matched + small {
+  display: block;
+  margin-top: 12px;
+}
+dialog:has(.memo) {
+  width: min(940px, 94%);
+}
+.locked {
+  max-width: 1100px;
+  margin: 30px auto;
+}
+.locked .row,
+.ticket .row,
+.vs {
+  flex-wrap: wrap;
+}
+/* Ranking and intraday */
+.factor {
+  grid-template-columns: 2.25fr 1.3fr 0.65fr 0.55fr 0.55fr 0.83fr;
+  gap: 10px;
+  min-height: 79px;
+}
+.factor button {
+  padding-block: 6px;
+}
+.factor .check {
+  flex: none;
+}
+.factor button small {
+  font-weight: 400;
+  display: block;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.compare-body .callout {
+  padding: 11px 15px;
+}
+.compare-body .callout p {
+  margin: 0;
+}
+.reading {
+  padding-left: 14px;
+  border-left: 2px solid var(--lime);
+}
+.reading p {
+  margin-top: 5px;
+  font-size: 14px;
+}
+.reading b {
+  color: var(--ink);
+}
+/* Risk */
+.layout.exposure {
+  grid-template-columns: minmax(376px, 1fr) minmax(0, 1.86fr);
+}
+.exposure .stress {
+  height: clamp(148px, 21vh, 230px);
+}
+.exposure .constraint.gain {
+  background: #1a2b20;
+  padding: 6px 14px 15px;
+  margin: 0 -14px 12px;
+  border-radius: 8px;
+}
+.constraint.gain .detail {
+  color: var(--lime);
+}
+.exposure .constraint .detail {
+  border: 0;
+}
+.vs {
+  font-size: 13px;
+  color: var(--soft);
+  margin: 9px 0;
+}
+.vs strong {
+  display: block;
+  font: 16px var(--mono);
+  color: var(--ink);
+}
+.vs strong.loss {
+  color: var(--red);
+}
+.admission .layout {
+  grid-template-columns: 1.5fr minmax(396px, 1fr);
+  align-items: center;
+}
+.admission h3,
+.admission .detail b {
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.admission .detail,
+.facts .detail {
+  padding: 7px 0;
+}
+.notes {
+  margin-top: var(--gap);
+}
+/* Decision review */
+.layout.review-grid {
+  grid-template-columns: minmax(0, 1.75fr) minmax(386px, 1fr);
+}
+.attribution .panel p {
+  font-size: 14px;
+}
+.attribution .layout + .layout {
+  margin-top: 0;
+}
+.attribution .row {
+  flex-wrap: wrap;
+}
+.matched caption {
+  font: 600 20px var(--heading);
+  color: var(--ink);
+  padding-top: 0;
+  letter-spacing: -0.03em;
+}
+.matched td,
+.matched th {
+  padding: 12px 9px;
+}
+.matched th:first-child {
+  padding-left: 1px;
+}
+.matched th:last-child,
+.matched td:last-child {
+  padding-right: 1px;
+}
+.matched tbody th {
+  color: var(--ink);
+}
+.matched .selected th {
+  color: var(--lime);
+}
+
+.bridge {
+  background: #11191d;
+}
+.waterfall {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  flex: 1;
+  position: relative;
+  margin: 0;
+  padding-left: 22px;
+}
+.column {
+  display: grid;
+  grid-template-rows: 1fr 21px 24px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--soft);
+  align-items: stretch;
+}
+.column b {
+  font: 500 clamp(16px, 1.3vw, 21px) var(--mono);
+}
+.indexbar {
+  position: relative;
+  min-height: 168px;
+  margin-bottom: 10px;
+}
+.block,
+.connector,
+.waterfall .zero {
+  position: absolute;
+  display: block;
+}
+.block {
+  width: 56%;
+  left: 22%;
+  background: currentColor;
+  min-height: 2px;
+  border-radius: 3px;
+}
+.block:not(.total) {
+  opacity: 0.8;
+}
+.block.total {
+  border: 2px solid currentColor;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+.connector {
+  z-index: 1;
+  left: 78%;
+  width: 44%;
+  border-top: 1px dashed var(--dim);
+}
+.waterfall .axis {
+  position: absolute;
+  inset: 0 0 55px;
+  pointer-events: none;
+}
+.waterfall .zero {
+  left: 0;
+  right: 0;
+  line-height: 0;
+  pointer-events: none;
+  font: 12px/0 var(--mono);
+  color: var(--dim);
+}
+.waterfall .zero:after {
+  content: '';
+  border-top: 1px solid var(--border);
+  left: 22px;
+  right: 0;
+  position: absolute;
+}
+.development {
+  border-left: 3px solid var(--b);
+  padding: 0 0 0 var(--gap);
+}
+.development .eyebrow {
+  color: var(--b);
+}
+.development .track {
+  margin-top: 6px;
+  height: 4px;
+  color: var(--b);
+}
+.development .tablewrap {
+  margin: 8px auto;
+}
+.development tbody th {
+  color: var(--ink);
+}
+@media (min-width: 1001px) and (max-height: 815px) {
+  .factorlist .factor {
+    min-height: 66px;
+  }
+  .factor button small {
+    line-height: 1.15;
+  }
+  .exposure .stack,
+  .attribution .stack,
+  .layout:has(.intraday) aside {
+    gap: 10px;
+  }
+  .exposure .callout,
+  .layout:has(.intraday) aside .callout {
+    padding: 11px 15px;
+  }
+  .exposure .stress {
+    height: 142px;
+  }
+  .layout:has(.intraday) p,
+  .layout.exposure p {
+    font-size: 14px;
+  }
+  .exposure .detail {
+    padding-block: 6px;
+  }
+  .matched td,
+  .matched th {
+    padding-block: 9px;
+  }
+  .indexbar {
+    min-height: 145px;
+  }
+  .attribution .detail {
+    padding-block: 5px;
+  }
+  .attribution .panel {
+    padding-block: 15px;
+  }
+  .attribution .metric strong {
+    font-size: 21px;
+  }
+}
+@media (max-width: 1410px) {
+  .controls > .inline {
+    gap: 8px;
+  }
+  .controls .journey {
+    gap: 5px;
+  }
+  .controls .segments button {
+    padding-inline: 8px;
+  }
+  .controls .context small,
+  nav small {
+    display: none;
+  }
+  .controls .lock {
+    min-width: 0;
+    padding-left: 8px;
+  }
+  .mandate.account .metric {
+    padding-inline: 12px;
+  }
+  .mandate.account strong {
+    font-size: 16px;
+  }
+  .funnel .metric {
+    padding-inline: 14px;
+  }
+}
+@media (min-width: 1001px) and (max-width: 1200px) {
+  .controls .clock {
+    display: none;
+  }
+  .controls .inline {
+    font-size: 12px;
+  }
+  .controls .context .link {
+    gap: 4px;
+  }
+  .controls .journey .link svg {
+    display: none;
+  }
+  .controls .journey .forward {
+    min-width: 124px;
+    padding: 0 7px;
+    font-size: 12px;
+  }
+  .mandate.account .metric {
+    padding-inline: 9px;
+  }
+  .mandate.account strong {
+    font-size: 15px;
+  }
+  .funnel .metric {
+    padding-inline: 10px;
+  }
+  .funnel .metric small {
+    font-size: 12px;
+  }
+  .hero h1 {
+    font-size: 31px;
+  }
+  .hero p {
+    font-size: 14px;
+  }
+  .layout.review-grid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(330px, 1fr);
+  }
+}
+@media (max-width: 1000px) {
+  .layout.exposure,
+  .layout.review-grid,
+  .admission .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .controls .context {
+    margin-left: auto;
+  }
+  .controls .journey {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .journey .link {
+    margin-right: auto;
+  }
+  .mandate.account {
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 12px;
+  }
+  .controls > .inline:first-child {
+    flex: 1;
+    justify-content: space-between;
+  }
+  .controls {
+    gap: 8px;
+  }
+  .controls .context {
+    flex: 1;
+    justify-content: space-between;
+  }
+  .controls > .inline {
+    flex-shrink: 0;
+  }
+  .context,
+  .clock {
+    white-space: nowrap;
+  }
+  .admission .row {
+    flex-wrap: wrap;
+  }
+  .factor {
+    min-height: 78px;
+  }
+  .context .muted {
+    font-size: 12px;
+  }
+}
+@media (max-width: 880px) {
+  .controls .context,
+  .controls > .inline:first-child {
+    flex-basis: 100%;
+  }
+  .controls .context small {
+    display: inline;
+  }
+}
+@media (max-width: 760px) {
+  .memo {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .mandate.account {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .controls .context small,
+  .context .muted {
+    display: none;
+  }
+  .controls .context {
+    gap: 7px;
+  }
+  .controls .inline {
+    flex-wrap: wrap;
+  }
+  .controls .context .link {
+    gap: 3px;
+    font-size: 12px;
+  }
+  .controls .context .link svg {
+    display: none;
+  }
+  .journey .forward {
+    min-width: 126px;
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .factor button {
+    grid-column: 1/-1;
+  }
+  .factorlist .factor > div {
+    grid-column: 1/-1;
+  }
+  .factorlist .factor .bar {
+    font-size: 12px;
+  }
+  .admission .segments {
+    flex-wrap: wrap;
+  }
+  .mandate.account .metric {
+    padding-inline: 16px;
+  }
+  .funnel .metric {
+    padding-inline: 10px;
+  }
+  .funnel .metric small {
+    font-size: 11px;
+  }
+  .funnel .metric strong {
+    font-size: 17px;
+  }
+  .brand small {
+    font-size: 10px;
+  }
+  .ticket:not(.blind) .row .primary {
+    padding-inline: 8px;
+  }
+  .column {
+    grid-template-rows: 1fr 35px 22px;
+    font-size: 12px;
+  }
+  .column b {
+    font-size: clamp(11px, 3vw, 15px);
+  }
+  .waterfall .axis {
+    inset-block-end: 67px;
+  }
+  .waterfall {
+    padding-left: 12px;
+  }
+  .waterfall .zero:after {
+    left: 18px;
+  }
+  .matched th,
+  .matched td {
+    padding-inline: 6px;
+  }
+  .matched th:first-child,
+  .development th:first-child {
+    position: sticky;
+    left: 0;
+    white-space: normal;
+    background: var(--panel);
+    min-width: 104px;
+  }
+  .admission .detail {
+    align-items: flex-start;
+    flex-wrap: nowrap;
+  }
+  .admission .detail b {
+    max-width: 62%;
+  }
+}
+@media (max-width: 510px) {
+  .controls .context .mono {
+    font-size: 11px;
+  }
+  .controls .context .lock {
+    font-size: 11px;
+    gap: 3px;
+    padding-left: 4px;
+  }
+  .context .lock svg {
+    display: none;
+  }
+  .controls .segments button {
+    padding-inline: 6px;
+  }
+  .context .segments button {
+    padding-inline: 5px;
+  }
+  .funnel .metric {
+    padding-inline: 6px;
+  }
+  .context .inline,
+  .context .segments {
+    gap: 1px;
+  }
+  .controls .context {
+    gap: 4px;
+  }
+  .controls .context .link {
+    font-size: 11px;
+  }
+  .controls .clock {
+    font-size: 10px;
+  }
+  .controls > .inline:first-child {
+    gap: 3px;
+  }
+  .journey .link {
+    gap: 5px;
+  }
+  .controls .context .mono {
+    letter-spacing: -0.03em;
+  }
+  .hero .segments {
+    flex-wrap: wrap;
+  }
+  .locked .primary {
+    padding: 9px 12px;
+  }
+  .exposure .metric strong {
+    font-size: 16px;
+  }
+  .exposure .metric small {
+    font-size: 11px;
+  }
+  .review-grid .metric strong {
+    font-size: 18px;
+  }
+  .ticket .row .secondary {
+    padding-inline: 9px;
+  }
+}

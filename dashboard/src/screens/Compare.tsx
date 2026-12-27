@@ -6,9 +6,9 @@ import type { Result } from '../engine/load'
 import { explain } from '../math/compare'
 import { inr, num, pct, signed, tone } from '../math/format'
 import { examples, type Example } from '../math/paths'
-import { colors, Head, Legend, Metric, Row } from '../ui/base'
+import { Head, Metric, Row } from '../ui/base'
 
-const names = ['Residual momentum', 'Durability', 'Shock defence', 'Recovery']
+import { names, questions, rationale } from '../math/decision'
 export function Compare({
   data: d,
   result,
@@ -22,6 +22,8 @@ export function Compare({
 }) {
   const [active, set] = useState<Factor[]>([...factors])
   const { a, b, delta } = explain(d, active)
+  const omitted = explain(d, ['f1', 'f3', 'f4'])
+  const official = rationale(d)
   const together = d.selections.F.filter((id) => d.selections.B.includes(id))
   const changed = d.selections.F.filter((id) => !together.includes(id))
   const out = d.selections.B.filter((id) => !together.includes(id))
@@ -29,8 +31,8 @@ export function Compare({
   return (
     <>
       <Head
-        title="Where the ranking flips"
-        sub="Compare the last slot before the market gate, then isolate each factor’s contribution."
+        title="Stock Intelligence"
+        sub="Trace the last slot from conventional momentum to four-factor selection."
       >
         <button className="secondary" onClick={back}>
           <ArrowLeft /> Decision ticket
@@ -57,7 +59,7 @@ export function Compare({
           </div>
         ))}
         <div>
-          <small>F5 · Full strategy</small>
+          <small>F5 · Admission only · 0 pts</small>
           <h2 className={d.gate ? 'gain' : 'amber'}>{d.gate ? 'Entry allowed' : 'Veto · no entry'}</h2>
         </div>
       </div>
@@ -65,16 +67,23 @@ export function Compare({
         <section className="panel pad stack compare-body">
           <div className="row">
             <h2>Local percentile contributions</h2>
-            <Legend
-              items={[
-                ['Stock A', colors.a],
-                ['Stock B', colors.b],
-              ]}
-            />
+            <div className="row toggles">
+              <button className="link" onClick={() => set([...factors])}>
+                <RotateCcw /> Equal weights
+              </button>
+              <div className="inline">
+                <button className="secondary" onClick={() => set(['f1'])}>
+                  F1 only
+                </button>
+                <button className="secondary" onClick={() => set(['f1', 'f3', 'f4'])}>
+                  Omit F2
+                </button>
+              </div>
+            </div>
           </div>
           <p>
-            Percentiles use the {d.ranking.length} names on the positive F1 shortlist. Active weights
-            share 100% equally.
+            Active factors split 100% on a fixed shortlist of {d.ranking.length}. The edge shows which
+            stock gains points.
           </p>
           <div className="scoreline row" aria-live="polite">
             <Metric label="Stock A · points" cls="blue">
@@ -95,7 +104,7 @@ export function Compare({
                 <span>Weight</span>
                 <span>A pts</span>
                 <span>B pts</span>
-                <span>B − A</span>
+                <span>Edge</span>
               </div>
               {factors.map((key, i) => {
                 const checked = active.includes(key)
@@ -111,7 +120,10 @@ export function Compare({
                       onClick={() => set(checked ? active.filter((k) => k !== key) : [...active, key])}
                     >
                       <span className="check">{checked && <Check />}</span>
-                      {key.toUpperCase()} · {names[i]}
+                      <span>
+                        {key.toUpperCase()} · {names[i]}
+                        <small>{questions[i]}</small>
+                      </span>
                     </button>
                     <div>
                       {[va, vb].map((v, j) => (
@@ -126,34 +138,26 @@ export function Compare({
                     <span>{pct(weight, active.length === 3 ? 1 : 0)}</span>
                     <span className="blue">{num(va * weight)}</span>
                     <span className="amber">{num(vb * weight)}</span>
-                    <b>{signed((vb - va) * weight)}</b>
+                    <b className={checked ? (vb > va ? 'amber' : 'blue') : ''}>
+                      {checked ? (vb > va ? 'B ' : 'A ') : ''}
+                      {signed(Math.abs(vb - va) * weight)}
+                    </b>
                   </div>
                 )
               })}
             </div>
           </div>
-          <div className="row">
-            <button className="link" onClick={() => set([...factors])}>
-              <RotateCcw /> Equal weights
-            </button>
-            <div className="inline">
-              <button className="secondary" onClick={() => set(['f1'])}>
-                F1 only
-              </button>
-              <button className="secondary" onClick={() => set(['f1', 'f3', 'f4'])}>
-                Omit F2
-              </button>
-            </div>
-          </div>
           <div className="callout">
             <p>
-              F2 adds {num((b.ranks.f2 - a.ranks.f2) * 100 * d.weights.f2)} points to B’s lead at equal
-              weights. Without it, A wins the tenth slot in the engine’s O2 book.
+              <strong className="amber">B leads by {num(official.delta)} pts</strong> with all four
+              factors. F2 contributes {signed((b.ranks.f2 - a.ranks.f2) * 100 * d.weights.f2)} pts. Omit
+              F2 and <strong className="blue">A leads by {num(-omitted.delta)} pts</strong>, matching the
+              O2 selection.
             </p>
           </div>
           <small>
-            Toggles illustrate this pair on a fixed shortlist. O1 in Research also removes the F1 screen.
-            F5 only admits or blocks entries.
+            These controls reweight the pair locally. Official omission ledgers in the separate Synthetic
+            Research Lab use Python orders and fills. O1 also removes the F1 screen.
           </small>
         </section>
         <aside className="stack">
@@ -172,6 +176,14 @@ export function Compare({
               <Row label="Displaced" cls="blue">
                 {out.join(', ')}
               </Row>
+            </div>
+            <div className="callout">
+              <h3>F5 · Market gate</h3>
+              <p>
+                {questions[4]}{' '}
+                <strong className={d.gate ? 'gain' : 'amber'}>{d.gate ? 'Admit' : 'Block'}.</strong> F5
+                acts after selection and has zero ranking weight.
+              </p>
             </div>
             <button className="link" onClick={() => inspect(examples[0])}>
               Inspect the 30-minute burst <ArrowUpRight />
@@ -210,7 +222,7 @@ export function Compare({
                   fees, funding, stops and admission.
                 </p>
                 <button className="secondary" onClick={back}>
-                  <LockKeyhole /> Reveal on Decision
+                  <LockKeyhole /> Return to ticket
                 </button>
               </>
             )}

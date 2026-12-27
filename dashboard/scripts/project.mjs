@@ -1,3 +1,5 @@
+import { attribution } from '../src/engine/attribution.ts'
+import { gateExample } from '../src/engine/gates.ts'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { labels, parseReport, requireValid, ids } from '../src/engine/contract.ts'
 import { decision, execution, research } from '../src/engine/views.ts'
@@ -6,11 +8,16 @@ const folder = new URL('../.generated/', import.meta.url)
 const read = (key) => JSON.parse(readFileSync(new URL(key + '.json', folder), 'utf8'))
 const save = (key, view) => writeFileSync(new URL(key + '.json', folder), JSON.stringify(view))
 
+const gates = Object.fromEntries(
+  ['supplied', 'veto', 'missing', 'short'].map((key) => [key, gateExample(read('gate-' + key), key)]),
+)
+save('gates', gates)
 const meta = labels.parse(read('labels'))
 const desk = {}
 const lab = {}
 for (const fee of [20, 40]) {
   lab[fee] = research(parseReport(read('lab-' + fee), fee))
+  requireValid(lab[fee].arms.F.days.length === 31, 'Expected the separate 31-session research example')
   for (const id of ids) {
     const label = meta.cases.find((c) => c.id === id)
     const report = parseReport(read(id + '-' + fee), fee)
@@ -27,7 +34,13 @@ for (const fee of [20, 40]) {
     )
     desk[id] ??= {}
     desk[id][fee] = snapshot
-    save('open-' + id + '-' + fee, { ...result, title: label.title, id, fee })
+    save('open-' + id + '-' + fee, {
+      ...result,
+      attribution: attribution(report, result),
+      title: label.title,
+      id,
+      fee,
+    })
   }
 }
 requireValid(JSON.stringify(desk['01']) === JSON.stringify(desk['02']), 'Future leak at signal')

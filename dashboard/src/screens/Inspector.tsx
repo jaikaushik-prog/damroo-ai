@@ -40,7 +40,15 @@ const bp = (v: number | null) => (v == null ? 'Unavailable' : signed(v, 1) + ' b
 const time = (i: number) => (i < 0 ? '—' : clock(i))
 const ticks = [0, 12, 24, 36, 48, 60, 75]
 
-export function Inspector({ initial, back }: { initial: Example; back: () => void }) {
+export function Inspector({
+  initial,
+  back,
+  onExample,
+}: {
+  initial: Example
+  back: () => void
+  onExample: (v: Example) => void
+}) {
   const [kind, change] = useState(initial)
   const [variant, scenario] = useState<Variant>('Complete')
   const [through, cut] = useState(75)
@@ -124,11 +132,42 @@ export function Inspector({ initial, back }: { initial: Example; back: () => voi
     const later = complete ? residual(line, M, s.start + 3, s.start + 9) : null
     return [first, later, first == null || later == null ? null : first + Math.min(0, later)]
   })
+  const readout = status === 'Complete' ? investmentReading() : null
+  function investmentReading() {
+    if (idx === 0 && j.best !== null && k.best !== null)
+      return (
+        <>
+          A’s best half-hour gained <b>{bp(j.best)}</b> against the market versus B’s <b>{bp(k.best)}</b>
+          . A depends more on one burst. The 60-session risk scale is unknown.
+        </>
+      )
+    if (idx === 1) {
+      const [[a, , retainedA], [b, , retainedB]] = shockRows
+      if (a == null || b == null || retainedA == null || retainedB == null) return null
+      return (
+        <>
+          A led by <b>{(a - b).toFixed(1)} bp</b> at {clock(s.start + 3)}. After 30 minutes B led by{' '}
+          <b>{(retainedB - retainedA).toFixed(1)} bp</b>. A gave back more of its defence. Persistence
+          across shocks is unknown.
+        </>
+      )
+    }
+    if (idx === 2 && r.end >= 0)
+      return (
+        <>
+          The market recovered by {clock(r.end)}. A finished at{' '}
+          <b>{bp(residual(A, M, r.anchor, r.end))}</b> while B retained{' '}
+          <b>{bp(residual(B, M, r.anchor, r.end))}</b> of excess strength. One trip cannot establish a
+          pattern.
+        </>
+      )
+    return null
+  }
   return (
     <>
       <Head
-        title="Intraday path inspector"
-        sub="Synthetic five-minute paths · Independent of the Python tickets and factor ranks."
+        title="Intraday Evidence"
+        sub="Illustrative five-minute paths · These synthetic events did not produce the C2C scores or tickets."
       >
         <button className="secondary" onClick={back}>
           <ArrowLeft /> Decision ticket
@@ -140,6 +179,7 @@ export function Inspector({ initial, back }: { initial: Example; back: () => voi
           value={kind}
           set={(v) => {
             change(v)
+            onExample(v)
             scenario('Complete')
             advance(75)
             move([18, 30, 56][examples.indexOf(v)])
@@ -357,6 +397,12 @@ export function Inspector({ initial, back }: { initial: Example; back: () => voi
               ))}
             </div>
           )}
+          {readout && (
+            <div className="reading">
+              <span className="eyebrow">Investment interpretation</span>
+              <p>{readout}</p>
+            </div>
+          )}
           {variant === 'Missing bar' && through >= [15, 34, 41][idx] && (
             <p className="amber">
               {
@@ -378,8 +424,8 @@ export function Inspector({ initial, back }: { initial: Example; back: () => voi
             <p>{minima}</p>
           </div>
           <small>
-            Here β = 1. Subtract market moves in log bp from each stock. One illustrated day cannot
-            establish a factor score. Historical eligibility unavailable.
+            β = 1 · Residuals subtract market moves in log bp. This single day cannot establish a factor
+            score.
           </small>
         </aside>
       </div>
