@@ -1,0 +1,140 @@
+{
+  "closes": [
+    {
+      "buying_power": "1000000.00",
+      "cash": "1000000.00",
+      "charges_total": "0.00",
+      "confirmed_nav": "1000000.00",
+      "halted": false,
+      "holdings": {},
+      "instant": "2001-01-05T15:30:00+05:30",
+      "marks": {},
+      "nav": "1000000.00",
+      "orders": [
+        {
+          "cohort_date": "2001-01-05",
+          "delta": 196,
+          "limit": "510.00",
+          "priority": 1,
+          "reason": "ENTRY",
+          "stop": null,
+          "stop_distance": "20.00",
+          "symbol": "ALFA",
+          "target": 196
+        }
+      ],
+      "peak": "1000000.00",
+      "pending_exits": {},
+      "stale": false,
+      "stale_symbols": [],
+      "stops": {}
+    },
+    {
+      "buying_power": "900822.04",
+      "cash": "900822.04",
+      "charges_total": "197.96",
+      "confirmed_nav": "1000390.04",
+      "halted": false,
+      "holdings": {
+        "ALFA": 196
+      },
+      "instant": "2001-01-08T15:30:00+05:30",
+      "marks": {
+        "ALFA": "508.00"
+      },
+      "nav": "1000390.04",
+      "orders": [],
+      "peak": "1000390.04",
+      "pending_exits": {},
+      "stale": false,
+      "stale_symbols": [],
+      "stops": {
+        "ALFA": "485.00"
+      }
+    },
+    {
+      "buying_power": "994713.88",
+      "cash": "994713.88",
+      "charges_total": "386.12",
+      "confirmed_nav": "994713.88",
+      "halted": false,
+      "holdings": {},
+      "instant": "2001-01-09T15:30:00+05:30",
+      "marks": {},
+      "nav": "994713.88",
+      "orders": [],
+      "peak": "1000390.04",
+      "pending_exits": {},
+      "stale": false,
+      "stale_symbols": [],
+      "stops": {}
+    }
+  ],
+  "config": {
+    "entry_offset": 1,
+    "exit_offset": 6,
+    "fee_bps_per_side": 20,
+    "halt_mode": "block",
+    "initial_cash": "1000000.00",
+    "initial_peak": "1000000.00",
+    "intrabar_stop": "assumed_fill_at_stop",
+    "same_open_proceeds": false
+  },
+  "events": [
+    {
+      "action": "BUY",
+      "buying_power": "900822.04",
+      "cash": "900822.04",
+      "charge": "197.96",
+      "charges_total": "197.96",
+      "cohort_date": "2001-01-05",
+      "halted": false,
+      "holdings": {
+        "ALFA": 196
+      },
+      "instant": "2001-01-08T09:15:00+05:30",
+      "limit": "510.00",
+      "marks": {
+        "ALFA": "505.00"
+      },
+      "nav": "999802.04",
+      "peak": "1000000.00",
+      "price": "505.00",
+      "quantity": 196,
+      "reason": "OPEN_LIMIT",
+      "stale": false,
+      "stale_symbols": [],
+      "stops": {
+        "ALFA": "485.00"
+      },
+      "symbol": "ALFA",
+      "tradable": true
+    },
+    {
+      "action": "SELL",
+      "assumed_intrabar": false,
+      "buying_power": "900822.04",
+      "cash": "994713.88",
+      "charge": "188.16",
+      "charges_total": "386.12",
+      "cohort_date": null,
+      "halted": false,
+      "holdings": {},
+      "instant": "2001-01-09T09:15:00+05:30",
+      "marks": {},
+      "nav": "994713.88",
+      "overshoot": "5.00",
+      "peak": "1000390.04",
+      "price": "480.00",
+      "quantity": 196,
+      "reason": "STOP_OPEN",
+      "stale": false,
+      "stale_symbols": [],
+      "stops": {},
+      "symbol": "ALFA",
+      "tradable": true
+    }
+  ],
+  "schema": "fortitude.c2a.trace.v1",
+  "source": "synthetic"
+}

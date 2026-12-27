@@ -8,6 +8,10 @@ An NSE equities research project for the Dumroo five-factor decision challenge. 
 - [Task queue](TASKS.md) and [working agreement](AGENTS.md) coordinate the engineering, research and review sessions. Claude Code also reads [CLAUDE.md](CLAUDE.md).
 - [Data availability findings](outputs/C1C.md) describe gaps and provisional coverage. [Research decisions](DECISIONS.md) are owned by Jai.
 
+### Run the C2A synthetic simulator
+
+From the repository root with Python 3.13, run `python -B -m fortitude.c2a examples/c2a/scenario.json` for the portfolio trace. The [CLI and trace reference](examples/c2a/README.md) includes the accounting rules, a worked example and the T6 rounding discrepancy. Use `python -B -m unittest discover -s tests -p test_c2a.py -v` for the synthetic execution tests.
+
 ### Try the synthetic replay
 
 Open `demo/fortitude_replay/Fortitude-Replay.html` in a browser after cloning or downloading the repo. No installation, server or market files are needed. Compare the three fictional decisions, reveal the fills, and change the delayed exit price under **Exit stress**. The [replay README](demo/fortitude_replay/README.md) explains the JSON interface and test commands. These examples exercise execution arithmetic. Historical factor performance remains untested at this checkpoint.

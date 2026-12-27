@@ -1,0 +1,29 @@
+{
+  "schema": "fortitude.c2a.scenario.v1",
+  "source": "synthetic",
+  "config": {"initial_cash": "1000000.00", "same_open_proceeds": false, "halt_mode": "block"},
+  "sessions": [
+    {
+      "date": "2001-01-05",
+      "marks": {"ALFA": "500.00"},
+      "orders": [
+        {"symbol": "ALFA", "atr": "10.00", "traded_value": "50000000.00",
+         "priority": 1, "cohort_date": "2001-01-05", "limit": "510.00"}
+      ]
+    },
+    {
+      "date": "2001-01-08",
+      "prints": [
+        {"symbol": "ALFA", "instant": "09:15", "tradable": true, "open": "505.00",
+         "high": "507.00", "low": "504.00", "close": "506.00", "volume": 500}
+      ],
+      "marks": {"ALFA": "508.00"}
+    },
+    {
+      "date": "2001-01-09",
+      "prints": [
+        {"symbol": "ALFA", "instant": "09:15", "tradable": true, "open": "480.00"}
+      ]
+    }
+  ]
+}
