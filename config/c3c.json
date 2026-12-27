@@ -1,0 +1,60 @@
+{
+  "schema": "fortitude.c3c.protocol.v1",
+  "boundary": [
+    "2015-02-02",
+    "2021-12-31"
+  ],
+  "timezone": "Asia/Kolkata",
+  "first_nav": "2016-08-08",
+  "signals": "R2",
+  "archive": "0e71fac59953e9c1d968be37136e996e19ed6c9a",
+  "minimum": [
+    60,
+    58
+  ],
+  "entry_lag": 1,
+  "exit_lag": 6,
+  "execution": [
+    "09:20",
+    "09:25"
+  ],
+  "fee_bp": [
+    20,
+    40
+  ],
+  "slippage_bp": [
+    0,
+    5,
+    10
+  ],
+  "sizing": [
+    "ATR",
+    "EW"
+  ],
+  "arms": [
+    "M",
+    "MG",
+    "B",
+    "F",
+    "U",
+    "R",
+    "O1",
+    "O2",
+    "O3",
+    "O4",
+    "O5"
+  ],
+  "context": "BH10",
+  "starting_nav": 100,
+  "slots": 10,
+  "position_cap": 0.1,
+  "risk": 0.005,
+  "limit": 1.02,
+  "atr_period": 14,
+  "atr_multiple": 2,
+  "halt": 0.08,
+  "stop": "next_traded_close_after_touch",
+  "restart": false,
+  "reuse_simultaneous_sales": false,
+  "annualization": 252
+}
