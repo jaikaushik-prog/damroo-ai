@@ -99,7 +99,7 @@ class _History:
     def participation(self, position, minimum):
         return event_score([row[position].value for row in self.events], minimum)
 
-    def snapshot(self, key, tape, prior, value, policy, regular):
+    def snapshot(self, key, tape, prior, value, policy, regular, *, compact=False):
         formation = self.daily.scores(policy)
         scale = risk(self.bursts)
         f3 = self.participation(1, 12)
@@ -120,6 +120,8 @@ class _History:
         reasons.update({k: details.get(k) or "missing_input" for k in missing})
         row = dict(id=key, prior=prior, eligible=tape.eligible and regular and self.latest["day_ok"],
                    missing=missing, **inputs)
+        if compact:
+            return row, reasons
         records = [dict(date=d, beta=beta, shock=asdict(shock), trip=asdict(trip),
                         f3=asdict(h), f4=asdict(trip_score))
                    for d, h, trip_score, beta, shock, trip in self.events
@@ -151,7 +153,7 @@ class Engine:
         self.histories = {s: _History() for s in self.names}
         self.support = []
 
-    def advance(self, day, quotes, *, index_tape=None):
+    def advance(self, day, quotes, *, index_tape=None, resets=()):
         if self.index >= len(self.calendar) or self.calendar[self.index][0] != day:
             raise ValueError("advance exactly one scheduled live step, even on outages")
         if not quotes.keys() <= self.histories.keys():
@@ -159,6 +161,11 @@ class Engine:
         if self.external != (index_tape is not None):
             raise ValueError("keep one reference source, using an empty Tape on index outages")
         regular = self.calendar[self.index][1]
+        # Dated identity breaks invalidate all previous observations for that key.
+        for key in resets:
+            if key not in self.histories:
+                raise ValueError("unknown reset key")
+            self.histories[key] = _History()
         self.prior, self.values = prior_basket({s: h.traded for s, h in self.histories.items()})
         self.quotes = {s: quotes.get(s, ABSENT) for s in self.names}
         grids, paths = {}, {}
@@ -180,6 +187,7 @@ class Engine:
         else:
             common, refs = references(paths, self.prior)
 
+        self.common_intervals = common[2:] if regular else None
         self.market = dict(daily=common[0], overnight=common[1], reference=(
             "external" if self.external else "internal_equal_weight"))
         shock = trip = None
@@ -225,6 +233,17 @@ class Engine:
                     all_scores += 1
             self.support.append(dict(date=day, regular=regular, rebalance=self.index % 5 == 4,
                                      four_strict=all_scores, **joint(names3, names4)))
+
+    def panel_v2(self, gates, *, minimum=60):
+        """C3B consumes R3A Gates directly, including a supported vector with a null rule."""
+        from r3a.policy import Gates as MarketGates
+
+        if not self.index or minimum not in (60, 58) or not isinstance(gates, MarketGates):
+            raise ValueError("expected completed session, AS8 policy and R3A gates")
+        day, regular = self.calendar[self.index - 1]
+        rows = [h.snapshot(s, self.quotes[s], s in self.prior, self.values.get(s),
+                           minimum, regular, compact=True)[0] for s, h in self.histories.items()]
+        return dict(schema="fortitude.c2b.panel.v2", date=day, stocks=rows, **gates.panel_flags())
 
     def snapshot(self, gates: Gates, *, minimum=60):
         if minimum not in (60, 58):

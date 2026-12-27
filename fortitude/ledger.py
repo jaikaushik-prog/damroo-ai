@@ -129,7 +129,10 @@ def ticket(row, day, marks, equity, bps=20):
 
 
 class Ledger:
-    def __init__(self, config, positions, *, bps=20, max_positions=None):
+    def __init__(self, config, positions, *, bps=20, max_positions=None, delayed=False):
+        self.entry_minute = OPEN + (5 if delayed else 0)
+        self.index = -1
+        self.day = ""
         # C2B can request cost stress and a slot cap without changing the v1 CLI.
         require(type(bps) is int and bps in (20, 40), "unsupported fee")
         self.bps = bps
@@ -228,7 +231,7 @@ class Ledger:
             elif self.power * 10000 < gross * (10000 + self.bps):
                 reason = "INSUFFICIENT_POWER"
         if reason:
-            self.emit(OPEN, "CANCEL", reason, t.name, qty, cohort=t.cohort, limit=money(t.limit))
+            self.emit(self.entry_minute, "CANCEL", reason, t.name, qty, cohort=t.cohort, limit=money(t.limit))
             return
         require(bar.tradable and not self.halted and qty > 0 and
                 not any(h.stale for h in self.book.values()), "invalid or nontradable buy")
@@ -241,7 +244,7 @@ class Ledger:
             p.stop = max(p.stop or 0, stop or 0) or None
         else:
             self.book[t.name] = Position(qty, price, stop, self.index + 5)
-        self.emit(OPEN, "BUY", "OPEN_LIMIT", t.name, qty, price, cost, t.cohort,
+        self.emit(self.entry_minute, "BUY", "OPEN_LIMIT", t.name, qty, price, cost, t.cohort,
                   limit=money(t.limit), tradable=bar.tradable)
 
     def process_open(self, minute, bars):
@@ -259,15 +262,18 @@ class Ledger:
                     forced.add(s)
             if not order:
                 continue
+            if minute < self.entry_minute and order.reason in ("SCHEDULED", "REDUCE"):
+                continue
             if not bar or not bar.tradable:
-                if minute == OPEN or s in forced:
+                if minute == self.entry_minute or s in forced:
                     self.emit(minute, "DEFER", order.reason, s, order.qty, cohort=order.cohort)
                 continue
             forced.add(s)
             self.sell(s, minute, bar, order)
-        if minute == OPEN:
+        self.forced_today.update(forced)
+        if minute == self.entry_minute:
             for t, qty in self.entries:
-                self.buy(t, qty, bars.get(t.name), forced)
+                self.buy(t, qty, bars.get(t.name), self.forced_today)
             self.entries.clear()
 
     def process_touches(self, minute, bars):
@@ -276,6 +282,7 @@ class Ledger:
         for s in sorted(bars):
             p, bar = self.book.get(s), bars[s]
             if p and p.stop and bar.tradable and bar.low <= p.stop < bar.opening:
+                self.forced_today.add(s)
                 self.sell(s, minute + 5, bar, Exit(p.qty, "STOP_TOUCH_ASSUMED", None), touch=True)
 
     def plan(self, rows, marks, blocked):
@@ -342,21 +349,30 @@ class Ledger:
                             "pending_exits": {s: {"quantity": x.qty, "reason": x.reason}
                                               for s, x in sorted(self.exits.items())}})
 
+    def step(self, session, groups=None):
+        """Advance one live date. A streaming caller may consume and clear the two buffers."""
+        fields(session, "date prints marks orders")
+        day = session["date"]
+        require(isinstance(day, str) and date.fromisoformat(day).isoformat() == day
+                and day > self.day, "expected increasing YYYY-MM-DD dates")
+        self.day = day
+        self.index += 1
+        self.forced_today = set()
+        groups = prints(session.get("prints", [])) if groups is None else groups
+        if self.entry_minute != OPEN:
+            # Delayed sensitivity uses the 09:20 print for scheduled exits and buys.
+            # Stop and halt obligations still take precedence at the first executable instant.
+            groups = {**groups, self.entry_minute: groups.get(self.entry_minute, {})}
+        for minute in sorted(groups):
+            bars = groups[minute]
+            self.process_open(minute, bars)
+            self.process_touches(minute, bars)
+        self.close(session)
+
     def run(self, sessions):
         require(isinstance(sessions, list) and sessions, "expected a nonempty session list")
-        self.day = ""
-        for self.index, session in enumerate(sessions):
-            fields(session, "date prints marks orders")
-            day = session["date"]
-            require(isinstance(day, str) and date.fromisoformat(day).isoformat() == day
-                    and day > self.day, "expected increasing YYYY-MM-DD dates")
-            self.day = day
-            groups = prints(session.get("prints", []))
-            for minute in sorted(groups):
-                bars = groups[minute]
-                self.process_open(minute, bars)
-                self.process_touches(minute, bars)
-            self.close(session)
+        for session in sessions:
+            self.step(session)
         return {"schema": TRACE, "source": "synthetic", "config": self.config,
                 "events": self.events, "closes": self.closes}
 

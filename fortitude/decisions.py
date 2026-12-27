@@ -78,8 +78,11 @@ class Panel:
         reason = self.audit["reason"]
         if not reason and not selected:
             reason = "EMPTY_SHORTLIST"
-        if not reason and gate and not self.audit[gate]:
-            reason = gate.upper() + "_BLOCK"
+        if not reason and gate:
+            if self.audit[gate] is None:
+                reason = "ABSTAIN"
+            elif self.audit[gate] is False:
+                reason = gate.upper() + "_BLOCK"
         orders = [] if reason else [
             {"symbol": s, "priority": i, "cohort_date": self.audit["date"],
              "atr": self.stocks[s]["atr"], "traded_value": self.stocks[s]["traded_value"]}
@@ -89,7 +92,21 @@ class Panel:
 
 
 def freeze(day, data, marks, boundary):
-    """One common panel per decision, including all inputs even for omissions."""
+    """C2B v1 keeps the original boolean validation."""
+    return _freeze(day, data, marks, boundary, False)
+
+
+def freeze_v2(day, data, marks, boundary, gates):
+    """Consume a C3A v2 panel and the matching R3A companion record."""
+    from r3a.policy import Gates
+
+    require(isinstance(gates, Gates) and data.get("schema") == "fortitude.c2b.panel.v2"
+            and data["date"] == day, "expected matching v2 gates and panel")
+    require(all(data[k] is v for k, v in gates.panel_flags().items()), "gate flags disagree")
+    return _freeze(day, {k: v for k, v in data.items() if k != "schema"}, marks, boundary, True)
+
+
+def _freeze(day, data, marks, boundary, nullable):
     if data is None:
         data = dict(date=day, stocks=[], market_available=False, f5=None, simple=None)
         missing_day = True
@@ -99,7 +116,7 @@ def freeze(day, data, marks, boundary):
     available = data["market_available"]
     require(type(available) is bool and isinstance(data["stocks"], list), "invalid panel")
     for gate in ("f5", "simple"):
-        require(type(data[gate]) is bool or (not available and data[gate] is None),
+        require(type(data[gate]) is bool or ((nullable or not available) and data[gate] is None),
                 "expected predetermined gate decisions")
     stocks, values, excluded = {}, {}, {}
     prior = 0
