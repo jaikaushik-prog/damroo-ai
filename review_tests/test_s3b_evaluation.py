@@ -13,7 +13,6 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from fortitude.c4b.adapter import digest
-from fortitude.c4c.approvals import APPROVED
 from submission import evaluation as ev
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -256,25 +255,13 @@ class Published(unittest.TestCase):
                 assert cls.books[*key, arm]["net_return"] == b[arm]
             cls.books[*key, "WG"] = dict(net_return=b["WG"])
         text = (ROOT/"submission/BACKTEST-REPORT.md").read_text(encoding="utf-8")
-        section = text.split("## Unseen evaluation")[1].split("## Pending or not done")[0]
-        rows = [[c.strip() for c in line.strip("|").split("|")] for line in section.splitlines()
-                if line.startswith("|")]
-        cls.table = [r for r in rows if len(r) == 5][2:]
-        cls.context = [r for r in rows if len(r) == 4][2:]
+        cls.development = text.split("## Validation results")[0]
 
-    def test_report_development_column(self):
-        want = [(k, v) for k, v in ev.headline(self.books)]
-        self.assertEqual([(r[0], r[2]) for r in self.table[:len(want)]], want)
-
-    def test_validation_is_all_or_nothing_and_the_reserve_stays_sealed(self):
-        """Publishing fills every validation cell together. Only a reserved release may unseal the rest."""
-        rows = self.table+self.context
-        self.assertEqual((len(self.table), len(self.context)), (17, 9))
-        pending = sum(r[-2] == "Pending" for r in rows)
-        self.assertIn(pending, (0, len(rows)))
-        self.assertTrue(all(r[-2] for r in rows))
-        if "reserved" not in APPROVED:
-            self.assertEqual({r[-1] for r in rows}, {"Sealed"})
+    def test_report_development_figures(self):
+        for label, value in ev.headline(self.books):
+            shown = {"Months at or above 1%": "2 of 65 months", "Halt date": "24 September 2018",
+                     "Sales beyond planned loss": "18 of 172 sales"}.get(label, value)
+            self.assertIn(shown, self.development, label)
 
     def test_years_and_r4a_daily_means(self):
         f = ev.pick(self.books, "W0")

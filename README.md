@@ -1,22 +1,56 @@
 # Fortitude
 
-**Portfolio intelligence for evaluating momentum decisions in NSE equities.** Built for Dumroo Problem 1, the five-factor decision challenge. Historical simulation only, with no live orders.
+**Two stocks are both up 12%. Which gain is more likely to last?**
 
-> **Current finding.** The full system **lost 8.48% after costs** in its primary 2016–2021 development simulation, behind the F1-only baseline (−7.39%) and ordinary momentum (−7.06%). We claim no trading edge. **Validation on 2022–2023 has been run once, and its result is awaiting review.** The 2024–2025 test is still sealed. <!-- EVAL readme finding -->
+Fortitude helps a portfolio manager question a momentum trade before making it. It reads five-minute NSE prices to show *how* each gain was made, recommends BUY, HOLD, SELL or STAY OUT with reasons, and sets a loss budget for each trade. Then it tests its own advice against history and reports the answer, even when the answer is no.
 
-**For judges:** [One-page design note and AI log](submission/ONE-PAGER.md) · [Backtest report](submission/BACKTEST-REPORT.md) · [Demo script](submission/DEMO-SCRIPT.md) · [Questions and answers](submission/JUDGE-QA.md) · [Readiness](submission/READINESS.md)
+[![The Portfolio Desk: two stocks with the same 12% gain, one from a single jump and one from a steady climb](dashboard/docs/decision.png)](#quickstart)
 
-## The problem
+*The decision screen, with invented prices. You vote before seeing the system's choice.*
 
-Two stocks can show the same 60-session gain and carry very different risks. One may have jumped once and faded. The other may have climbed steadily and held up when the market fell. Fortitude tests whether five-minute price paths can tell them apart, and whether that improves decisions after costs.
+## The result in 30 seconds
+
+**Our original system lost money in both periods, and we say so.** It is called W0. WG is an experiment with different factor weights, designed after we saw W0 lose. WG made a small gain in validation, but the evidence is too weak to rely on.
+
+| Period | Data rule | W0, original | WG, experiment |
+|---|---|---:|---:|
+| **Development**, 2016–2021 | Strict (60/60) | **−8.48%** | +24.29% |
+| | Relaxed (58/60) | −8.69% | −9.17% |
+| **Validation**, 2022–2023 | Strict (60/60) | **−1.73%** | +2.65% |
+| | Relaxed (58/60) | −4.38% | +1.27% |
+| **Final test**, 2024–2025 | | Sealed | Sealed |
+
+*Simulated returns after costs of 20 bp per side, with assumed fills and unverified price data. The periods are separate and must not be added together.*
+
+- **We could have led with +24.29%.** Our own checks turned it into −9.17% with one small change to the data rule, so it stayed an experiment.
+- **Validation was run once, with the rules fixed first.** WG beat W0 in all 24 settings, but the main 95% interval includes zero, and at double the fee WG made money in only 1 of 12.
+- **The simplest version was hard to beat.** W0 trailed a one-factor version of itself in every validation setting.
+- **We claim no trading edge.**
+
+**For judges:** [One-page note and AI log](submission/ONE-PAGER.md) · [Backtest report](submission/BACKTEST-REPORT.md) · [Demo script](submission/DEMO-SCRIPT.md) · [Questions and answers](submission/JUDGE-QA.md) · [Project description](submission/PROJECT-DESCRIPTION.md) · [Readiness](submission/READINESS.md)
+
+Built for Dumroo Problem 1, the five-factor decision challenge. Simulation only, with no live orders.
 
 ## The product
 
-A local dashboard walks through one portfolio decision. You vote on the last slot before seeing the system's choice, check which factors drove the ranking, inspect the risk limits, then reveal what happened. Losses and vetoes are included. A ten-step, 90-second tour then moves to the historical simulation, explains the loss and gives the verdict. A separate [Weighting screen](dashboard/README.md#group-weighting-and-coverage) shows why our best-looking experiment is not a reliable result.
+A local dashboard walks through one portfolio decision. You vote on the last slot, check which factors drove the ranking, inspect the risk limits, then reveal what happened. Losses and blocked trades are included. A ten-step, 90-second tour then moves to the historical simulation, explains the loss and gives the verdict. A separate [Weighting screen](dashboard/README.md#group-weighting-and-coverage) shows why our best-looking experiment is not a reliable result.
 
-![Historical portfolio simulation showing the full system down 8.48% and halted in September 2018](dashboard/docs/simulation-laptop.png)
+![Historical portfolio simulation showing the original system down 8.48% and halted in September 2018](dashboard/docs/simulation-laptop.png)
 
-*Historical development simulation with as-stored prices and assumed fills.*
+*Historical development simulation with as-stored prices and assumed fills. The dashboard calls the original system F here.*
+
+## Where this could be used
+
+These are possible uses of the approach. None has been tried with real portfolios or money.
+
+| Who | Use |
+|---|---|
+| **Portfolio manager** | Compare two similar momentum candidates and see which gain came from a single jump |
+| **Risk team** | Check position size, planned loss and drawdown limits before a trade, and see how a price gap can break them |
+| **Investment committee** | Keep a record of each decision, its reasons and what would have changed it |
+| **Research team** | Test whether a new factor survives small changes in data rules, timing and costs before it gets capital |
+
+Real use would first need verified prices and corporate actions, historical index membership, measured trading costs and an edge that holds up on new data.
 
 ## Five factors
 
@@ -28,7 +62,7 @@ A local dashboard walks through one portfolio decision. You vote on the last slo
 | F4 Recovery strength | Holding a gain through a market round trip may show demand | Votes | Inconclusive, unstable |
 | F5 Market stability | New positions may fail in stressed markets | Admits or blocks entries | Inconclusive |
 
-F1–F4 have equal votes. That is the frozen baseline and the system we are submitting. F5 currently uses a simple rule, and the planned hidden Markov model was deferred. Exact definitions are in the [research protocol](Fortitude-P03-Five-Factor-Protocol.md), and the evidence is in the [report](submission/BACKTEST-REPORT.md#did-each-factor-help).
+F1–F4 have equal votes. That is W0, the original system and the one we are submitting. The development studies call it F. F5 currently uses a simple rule, and the planned hidden Markov model was deferred. Exact definitions are in the [research protocol](Fortitude-P03-Five-Factor-Protocol.md), and the evidence is in the [report](submission/BACKTEST-REPORT.md#did-each-factor-help).
 
 ## How it works
 
@@ -123,13 +157,46 @@ Giving F3 and F4 one shared vote is an experiment, designed after the results ab
 - On the same 82 decisions, WG beat F by 25.61 bp after fees, with a 95% interval of −0.32 to +51.54. It beat F1 alone by only 0.82 bp.
 - The risk-adjusted test did not pass. See the [Weighting screen](dashboard/docs/weighting.png) or the [full comparison](submission/BACKTEST-REPORT.md#experimental-challenger-group-balanced-weights)
 
+## Validation, 2022–2023
+
+Run once on 28 December 2026. Main setting: strict data rule, 09:20 entry, 20 bp per side.
+
+| Question | W0, original | WG, experiment |
+|---|---|---|
+| Did it make money? | No, −1.73%. It lost in all 24 settings | Yes, +2.65%. It made money in 11 of 24 settings |
+| Did it beat F1 alone (−0.36%)? | No, by 1.37 points | Yes, by 3.01 points |
+| Did it beat raw momentum (−2.10%)? | Yes, by 0.36 points | Yes, by 4.74 points |
+| Did it reach 1% a month? | In 3 of 24 months | In 3 of 24 months |
+| Worst fall | −8.16% | −8.25% |
+| When did it stop trading? | 30 January 2023 | 13 February 2023 |
+| At double the fee? | −4.18% | +0.39% |
+
+- **WG met the rule we set beforehand:** it made money and beat W0.
+- **That is not proof.** Its average daily lead was 0.93 bp, with a 95% interval of −0.32 to +2.19 bp.
+- **Its stock choices were not better than simpler ones.** On the same dates, WG's picks trailed F1 alone and raw momentum.
+
+[Full validation tables](submission/BACKTEST-REPORT.md#validation-results-20222023)
+
 ## Limitations
 
 - Historical membership, corporate actions, rupee units and executable liquidity are unverified. Survivorship bias is likely.
 - A [stricter study](Fortitude-C3B.md) requiring verified inputs could not admit a single trade.
 - Eighteen trading sessions are missing from the source data.
-- **The validation result is not published yet.** It was [run once](submission/BACKTEST-REPORT.md#unseen-evaluation) on 28 December 2026 and is awaiting review. It can describe what happened, but cannot prove an edge. <!-- EVAL readme limitation -->
+- **Validation is two years of one market, and cannot prove an edge.** Every portfolio in it hit its loss limit and stopped by February 2023.
 - **The 2024–2025 test is sealed and has not been run.** An early quality scan read those files, so they are not pristine.
+
+## Who did what
+
+Jai is the author and owner. AI assistants did most of the building, under Jai's direction.
+
+| Jai decided | AI assistants did |
+|---|---|
+| Which data to release, and when. Validation and the final test each need Jai's separate written approval | ChatGPT brainstormed factor ideas and drafted the research protocol |
+| The original system: equal factor votes, simple market rule, ATR sizing | Codex wrote the engine, ran the studies and built the dashboard |
+| The main comparisons, data rules and what counts as an improvement | Claude Code wrote independent tests, audits and these documents |
+| To keep losing results and leave W0 as the submitted system | AI also drafted several decisions, which Jai then accepted or changed |
+
+No AI model makes trading decisions in the product. [Decision record](DECISIONS.md) · [Full AI log, including mistakes](AI_LOG.md)
 
 ## Evidence
 
@@ -139,7 +206,7 @@ Giving F3 and F4 one shared vote is an experiment, designed after the results ab
 | Stock-choice studies | [R3B](Fortitude-R3B.md), [R3C](Fortitude-R3C.md) |
 | Diagnosis of the loss | [R4A](Fortitude-R4A.md) |
 | Weighting experiment | [R4C](Fortitude-R4C.md), [why coverage reverses it](Fortitude-R4D.md) |
-| Validation, 2022–2023, result pending | [Run record and review package](Fortitude-C5B.md), [rules fixed beforehand](Fortitude-R5A.md), [decisions D15–D18](DECISIONS.md#changes), [readiness audit](review_tests/A4F-readiness.md), [calendar sign-off](review_tests/A4G-signoff.md), [how figures are produced](submission/EVALUATION-REPORTING.md) |
+| Validation, 2022–2023 | [Results](submission/BACKTEST-REPORT.md#validation-results-20222023), [published export](examples/c5b/README.md), [run record](Fortitude-C5B.md), [rules fixed beforehand](Fortitude-R5A.md), [decisions D15–D18](DECISIONS.md#changes), [readiness audit](review_tests/A4F-readiness.md), [calendar sign-off](review_tests/A4G-signoff.md), [how figures are produced](submission/EVALUATION-REPORTING.md) |
 | Restart after a halt, invented prices only | [A4B](review_tests/A4B-recovery.md) |
 | Data quality | [C1](outputs/C1.md), [C1B](outputs/C1B.md), [C1C](outputs/C1C.md) |
 | Independent review | [Factors and gate](review_tests/A3D-verification.md), [portfolio simulation](review_tests/A3E-verification.md) |
@@ -183,8 +250,6 @@ $env:FORTITUDE_DEV_DIR = Read-Host "Approved development-only CSV directory"
 .\.venv\Scripts\python.exe -m fortitude.audit --dev-dir "$env:FORTITUDE_DEV_DIR" --jobs 3
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
-
-The full test command currently reports one failure, in `test_c4c.py`. That test expects no approved release, and [validation has since been approved](submission/READINESS.md#checks-run-for-this-package).
 
 Append `--json` for every counter and the dates requiring calendar review. Add `--benchmark TICKER` only for an explicitly designated reference CSV in that directory. The default worker count is one. Each worker groups one file at a time to detect non-adjacent duplicates. The coordinator combines per-session masks and counts. Tests create disposable synthetic bars, including both label conventions.
 

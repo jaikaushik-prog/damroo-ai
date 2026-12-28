@@ -2,7 +2,7 @@
 
 **Position.** Fortitude is portfolio intelligence for evaluating momentum decisions. It shows why a stock was chosen, what the risk rules did, and whether the method has held up historically. It is not presented as a profitable strategy.
 
-The brief asks for "a short demo" and sets no length. The script follows the dashboard's [ten-step, 90-second tour](../dashboard/README.md#90-second-presenter-guide), then adds the [Weighting screen](../dashboard/README.md#group-weighting-and-coverage) and ends just under two minutes. **The recording is pending.**
+The brief asks for "a short demo" and sets no length. The script follows the dashboard's [ten-step, 90-second tour](../dashboard/README.md#90-second-presenter-guide), then adds the [Weighting screen](../dashboard/README.md#group-weighting-and-coverage) and ends at just under two minutes. **The recording is pending.**
 
 ## Setup
 
@@ -26,15 +26,9 @@ The brief asks for "a short demo" and sets no length. The script follows the das
 | 70–83 s | 9 · **Explain loss** | "Falling prices and fees caused that loss. The halt then kept us in cash. Without it, returns improve, but drawdown gets deeper and we still trail simpler momentum." |
 | 83–90 s | 10 · **See verdict** | "Our system lost money in all forty-eight settings. We claim no trading edge." |
 | 90–105 s | 11 · **Weighting** tab. Point to the four returns | "Could different weights fix it? One experiment made twenty-four percent under strict data rules, and lost nine percent under slightly looser ones. The stock picks weren't clearly better either." |
-| 105–115 s | 12 · Stay here. Point to **Reserved evaluation: Sealed** | "So we kept equal weights. Validation on 2022 and 2023 has now run once, and its result is under review. The final test stays sealed." |
+| 105–119 s | 12 · Stay here. Point to **Reserved evaluation: Sealed** | "So we kept equal weights. In validation, our system lost one point seven percent. The experiment gained two point six, but that lead could still be chance. The final test stays sealed." |
 
-<!-- EVAL demo: change only the validation sentence in step 12 after Jai has reviewed the result. The "Reserved evaluation: Sealed" label stays correct until the reserve is run. -->
-
-**Why the Weighting screen comes last.** The tour asks whether the system worked. This screen shows how we treat a result that looks good: test it under both data rules, check the stock picks separately, and don't switch to it. On screen, **W0** is our submitted system, which other screens call **F**. **WG** is the experiment.
-
-**After the validation result is published**, replace the middle sentence of step 12 with this. Say both numbers, whichever way they go:
-
-> "Validation on 2022 and 2023 ran once. Our system returned [F at 60/60], and the experiment returned [WG at 60/60]."
+**Why the Weighting screen comes last.** The tour asks whether the system worked. This screen shows how we treat a result that looks good: test it under both data rules, check the stock picks separately, and don't switch to it. On screen, **W0** is our original, submitted system, which other development screens call **F**. **WG** is the experiment.
 
 If time is short, stop after step 10 and add the step 12 line there.
 
@@ -43,9 +37,10 @@ If time is short, stop after step 10 and add the step 12 line there.
 | Status | Item |
 |---|---|
 | Works now | Five dashboard screens, three synthetic cases, the ten-step tour, the historical stock-choice study, the historical portfolio simulation with all 48 settings, the loss diagnosis and the Weighting comparison |
-| Not in the dashboard | Validation results, and the recovery policy, which is marked as disabled |
+| Validation screen | **Research period → Validation 2022–2023** shows the status page until the approved figures are connected. Its synthetic preview uses invented numbers, so don't show it as a result |
+| Not in the dashboard | The recovery policy, which is marked as disabled |
 | Pending | The demo recording |
-| Pending review | Validation result (2022–2023), run once |
+| Published | [Validation results](BACKTEST-REPORT.md#validation-results-20222023) (2022–2023), run once |
 | Sealed | Reserved evaluation (2024–2025) |
 
 ## Lines to avoid
@@ -56,8 +51,9 @@ If time is short, stop after step 10 and add the step 12 line there.
 - "+24.29%" without "−9.17%" in the same sentence. Both belong to an experiment, not to our submitted system.
 - Any gain from removing F3 or F4 on its own. F3's omission reversed with the coverage rule, and F4's with a five-minute timing change.
 - "+7.78%" without the halt, as if it were a result. F1 alone did better in the same diagnostic.
-- Any hint about the validation result, good or bad, before it is published. "Validation passed" is also wrong: only the checks on the file passed.
+- "Validation passed" or "validated strategy". Our submitted system lost money. Only the experiment gained, and the main interval includes zero.
+- "+2.65%" without saying that it is the experiment and that W0 lost 1.73%.
 - "The halt caused the experiment's gain". The screen shows when the gap grew, not why.
 - Any claim that restarting after a halt would have helped. That policy has only been run on invented prices.
 
-**Sources.** Synthetic figures: [case guide](../examples/dashboard/README.md) and [dashboard guide](../dashboard/README.md). Historical figures: [R3B](../Fortitude-R3B.md), [C3C](../Fortitude-C3C.md), [R4A](../Fortitude-R4A.md), [R4C](../Fortitude-R4C.md) and [R4D](../Fortitude-R4D.md). The exact book loss is ₹10,785.60. The timing has not been rehearsed.
+**Sources.** Synthetic figures: [case guide](../examples/dashboard/README.md) and [dashboard guide](../dashboard/README.md). Validation figures: [published export](../examples/c5b/README.md). Development figures: [R3B](../Fortitude-R3B.md), [C3C](../Fortitude-C3C.md), [R4A](../Fortitude-R4A.md), [R4C](../Fortitude-R4C.md) and [R4D](../Fortitude-R4D.md). The exact book loss is ₹10,785.60. The timing has not been rehearsed.

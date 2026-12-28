@@ -1,14 +1,22 @@
-# Fortitude | Historical development report
+# Fortitude | Backtest report
 
-**The full five-factor system lost 8.48% after costs in its primary development simulation.** It trailed the F1-only baseline by 1.09 percentage points and ordinary momentum by 1.43. The separate test of stock choices was inconclusive. **Validation on 2022–2023 has been run once and its result is awaiting review.** The 2024–2025 test is sealed.
+**The original system, W0, lost 8.48% after costs in development, 2016–2021.** It trailed the F1-only baseline by 1.09 percentage points and ordinary momentum by 1.43. The separate test of stock choices was inconclusive.
+
+**In validation, 2022–2023, W0 lost 1.73%.** It trailed F1 alone by 1.37 points and beat raw momentum by 0.36. The experiment, **WG, gained 2.65%**, but the main 95% interval for its daily lead over W0 includes zero. Every portfolio hit its loss limit and stopped by February 2023.
+
+We claim no trading edge from either period. The 2024–2025 test is sealed.
+
+This report keeps the two periods apart: [development](#summary-for-the-brief) first, then [validation](#validation-results-20222023).
 
 These results use as-stored prices and assumed fills. Historical membership, corporate actions, rupee units and executable liquidity are unverified, so they do not measure investable performance.
 
 Evidence is taken from commit [`51b166a`](https://github.com/jaikaushik-prog/damroo-ai/commit/51b166a). Later studies have their own sections because they were designed after the results were known: the [R4A diagnosis](../Fortitude-R4A.md), the [R4C weighting experiment](../Fortitude-R4C.md) and its [R4D follow-up](../Fortitude-R4D.md).
 
-**Which system is which.** Every headline figure here is for **F, the frozen equal-weight system**. [R4C](#experimental-challenger-group-balanced-weights) calls it W0. **WG** is an experimental challenger with different factor weights. It is not our submitted system.
+**Which system is which.** Every development headline is for **the original equal-weight system**. The development studies call it **F**. [R4C](#experimental-challenger-group-balanced-weights) and validation call the same system **W0**. **WG** is an experimental challenger with different factor weights. It is not our submitted system.
 
 ## Summary for the brief
+
+Development period only.
 
 | Asked for | Result, primary setting |
 |---|---|
@@ -19,7 +27,7 @@ Evidence is taken from commit [`51b166a`](https://github.com/jaikaushik-prog/dam
 | Against the 0.5% planned loss per trade | Exceeded on 18 of 172 sales |
 | Against the 8% overall loss limit | Triggered on 24 September 2018. Trading stopped |
 | Trading costs | 20 bp per side in the primary run, stressed to 40 bp plus 10 bp slippage |
-| Unseen data | 2022–2023: run once, **result pending review**. 2024–2025: **sealed, not run**. [Results table](#unseen-evaluation) <!-- EVAL report summary --> |
+| Unseen data | 2022–2023: run once. W0 lost 1.73%. [Validation results](#validation-results-20222023). 2024–2025: **sealed, not run** |
 
 ## Data
 
@@ -30,7 +38,7 @@ Evidence is taken from commit [`51b166a`](https://github.com/jaikaushik-prog/dam
 | Portfolio period | 8 August 2016 to 31 December 2021, 1,338 trading dates |
 | Labels retained | 446, of which 407 had complete scores at some point |
 | Missing sessions | 18 scheduled dates, 17 of them on a repeating 101-day pattern. Never filled |
-| Validation, 2022–2023 | Run once on 28 December 2026. Result pending review <!-- EVAL report data --> |
+| Validation, 2022–2023 | Run once on 28 December 2026. [Results](#validation-results-20222023) |
 | Reserved, 1 January 2024 to 26 August 2025 | Sealed. Not opened for performance. An early quality scan read these files, so they are **not pristine** |
 
 Sources: [C1](../outputs/C1.md), [C1B](../outputs/C1B.md), [C1C](../outputs/C1C.md), [C3C](../Fortitude-C3C.md).
@@ -69,7 +77,14 @@ Settings: 60/60 coverage, 09:20 IST, 20 bp per side, no added slippage, ATR sizi
 | **F, full system** | **−8.48%** | **−8.67%** | **−0.35** | **4.77%** | **2/65** | **Sep 2018** |
 | U, F without gate | −5.52% | −8.62% | −0.13 | 8.80% | 4/65 | Sep 2018 |
 
-F was tested at 48 settings. **Every one lost money and halted.**
+F was tested at 48 settings. **Every one lost money and halted.** The main setting under both data rules:
+
+| Main setting | 60/60, strict | 58/60, relaxed |
+|---|---:|---:|
+| F net return | −8.48% | −8.69% |
+| F minus B | −1.09 pp | −1.75 pp |
+| F minus M | −1.43 pp | −3.25 pp |
+| WG minus F, experiment | +32.78 pp | −0.48 pp |
 
 **These returns cannot rank the arms.** They held different amounts of cash and halted on different dates. An [independent audit](../review_tests/A3E-verification.md) passed the accounting and execution but rejected any ranking of factors or stock selection from these totals. F against B shows why:
 
@@ -280,12 +295,33 @@ R4C also applied the protocol's risk-adjusted test to daily returns, WG minus F:
 
 [A4B](../review_tests/A4B-recovery.md) designed and tested a limited restart after an 8% drawdown. **It has only been run on invented prices.** It has no historical result, is not part of F or WG, and nothing in this report uses it. Its author warns that a historical run would be a case study, because we already know prices rose after the halts.
 
-## Unseen evaluation
+## Validation results, 2022–2023
 
-| Block | Status |
-|---|---|
-| **Validation, 2022–2023** | **Run once on 28 December 2026. Result pending Jai's review.** This report says nothing yet about whether it was good or bad |
-| **Reserved, 1 January 2024 to 26 August 2025** | **Sealed. Not run and not approved** |
+Validation was run once on 28 December 2026, with the rules fixed first. Read this section on its own. These returns must not be added to the development returns.
+
+### What validation showed
+
+All figures use the main setting unless stated: 60/60, 09:20 IST, 20 bp per side, no added slippage.
+
+**Profitability.** W0 lost 1.73% and lost money in all 24 settings. WG gained 2.65%, about 1.32% a year, and made money in 11 of 24. W0 earned 1.35 units before costs and paid 3.08 in fees, so costs turned a small gain into a loss.
+
+**Against simpler choices.** W0 trailed F1 alone in all 24 settings, so the extra factors with equal votes did not help. It beat raw momentum in 12 of 24. WG beat W0 and raw momentum in all 24, and F1 alone in 14, including all 12 at 60/60.
+
+**Monthly target.** Both W0 and WG reached 1% in 3 of 24 months. Most later months were cash, and we count them as misses.
+
+**Risk and the permanent halt.** All 120 portfolios lost 8% from their peak and stopped for good, between 21 December 2022 and 22 February 2023. W0 then sat in cash for 11 months and WG for 10. WG was not safer: its worst fall was 8.25%, against 8.16%. W0 exceeded its planned loss on 12 of 140 sales and WG on 13 of 144.
+
+**When WG's lead appeared.** WG was 4.83 points ahead when W0 halted and lost 0.45 of that afterwards. In development it was the other way round: about 80% of the lead came after the halt. The largest single month, August 2022, gave 2.22 of the 4.38 points.
+
+**Costs.** WG's gain depends on cheap trading. At 20 bp per side it made money in 10 of 12 settings. At 40 bp it made money in 1 of 12.
+
+**Statistical uncertainty.** WG's average lead over W0 was 0.93 bp a day, with a 95% interval of −0.32 to +2.19 bp. A second method gives −0.09 to +2.45. Both include zero. At 58/60 the methods disagree: −0.03 to +2.46 and +0.23 to +2.69. None of these is the protocol's formal test, which needs data the runner does not export.
+
+**Stock choice.** On the same 31 dates, WG's picks averaged 16.37 bp better than W0's after fees, but both averages were losses. WG's picks trailed F1 alone by 8.86 bp and raw momentum by 3.61. The portfolio result therefore does not show that WG chooses better stocks than simpler methods.
+
+**Our reading.** WG met the rule set beforehand: it made money and beat W0. It did so under both data rules, unlike in development. That is a reason to keep studying it. It is not a reason to trade it, and W0 stays our submitted system.
+
+**Data quality.** Five of 494 sessions had no data, and every portfolio had one or two closes without a confirmed value, so results are provisional. Prices, adjustments, survivorship and fills are unverified.
 
 ### How validation was run
 
@@ -295,76 +331,215 @@ R4C also applied the protocol's risk-adjusted test to daily returns, WG minus F:
 | Independent checks | [Readiness audit](../review_tests/A4F-readiness.md) of the runner, and a [calendar sign-off](../review_tests/A4G-signoff.md) using timestamps only |
 | Approval | Jai's written approval for one run, recorded as a [single registry line](https://github.com/jaikaushik-prog/damroo-ai/commit/65e8031) |
 | Run | [C4C](../Fortitude-C4C.md) ran once, with no retry or tuning. An earlier launch attempt stopped before the runner started |
-| Checks on the output | [C5A](https://github.com/jaikaushik-prog/damroo-ai/commit/4f96a99) records that the receipt, [reconciliation](EVALUATION-REPORTING.md) and [calendar checks](../r5b/README.md) passed. [C5B](../Fortitude-C5B.md) packaged the figures for review. They are private, and I have not seen them |
+| Checks on the output | [C5A](https://github.com/jaikaushik-prog/damroo-ai/commit/4f96a99) records that the receipt, [reconciliation](EVALUATION-REPORTING.md) and [calendar checks](../r5b/README.md) passed. Jai then approved the [published export](../examples/c5b/README.md), which is the source of every validation figure here |
 
-The run covers F (which C4C calls W0), F1 alone (B), raw momentum (M) and the experiment WG. It starts each portfolio at 100. [C4B](../Fortitude-C4B.md), which tests the factor removals, was **not** run, so validation cannot show whether each factor helped.
+The run covers W0, the experiment WG, F1 alone (B), raw momentum (M) and raw momentum with the F5 gate (MG). It starts each portfolio at 100. [C4B](../Fortitude-C4B.md), which tests the factor removals, was **not** run, so validation cannot show whether each factor helped.
 
-### How the result will be read
+### Rules for reading the result
 
 These rules were fixed before the run:
 
-- **The main comparison is WG minus F** after costs at 60/60 (D15). F stays our submitted system.
-- **WG counts as a profitable improvement only if it both makes money and beats F.** Beating F while losing money is only a smaller loss.
+- **The main comparison is WG minus W0** after costs at 60/60 (D15). W0 stays our submitted system.
+- **WG counts as a profitable improvement only if it both makes money and beats W0.** Beating W0 while losing money is only a smaller loss.
 - **Validation describes. It cannot prove an edge.** The formal test needs a daily market series that [neither runner outputs](EVALUATION-REPORTING.md#needs-something-neither-runner-has).
-- **A weak answer was expected.** Before the run, our audit [predicted](../review_tests/A4F-readiness.md#calendar-sign-off-for-r5d) that at most 35 of 98 decisions could pass the strict 60/60 rule, if the missing days in our data kept their earlier pattern.
+- **Limited evidence was expected, and that is what we got.** Before the run, our audit [predicted](../review_tests/A4F-readiness.md#calendar-sign-off-for-r5d) that at most 35 of 98 decisions could pass the strict 60/60 rule, if the missing days in our data kept their earlier pattern. The actual number was 35.
 
-### Headline results
+<!-- VALIDATION TABLES: START -->
+### Portfolio results
 
-"Pending" means the figure is waiting for review. "Sealed" means the test has not been run.
+Main setting: 09:20 IST, 20 bp per side, no added slippage, ATR sizing. Each portfolio starts again at 100. **60/60 is the primary rule.**
 
-<!-- EVAL report table: fill the validation column only from the C5B export after Jai approves it. Values must match submission/evaluation.py. Keep the development column unchanged. -->
+| Coverage | Portfolio | Net return | Largest drawdown | Sharpe | Average invested | Halt |
+|---|---|---|---|---|---|---|
+| 60/60 | **W0**, original system | −1.73% | −8.16% | −0.19 | 11.79% | 30 Jan 2023 |
+| 60/60 | WG, experiment | +2.65% | −8.25% | 0.23 | 11.69% | 13 Feb 2023 |
+| 60/60 | B, F1 only | −0.36% | −8.32% | −0.04 | 9.00% | 27 Jan 2023 |
+| 60/60 | M, raw momentum | −2.10% | −8.30% | −0.18 | 10.82% | 22 Feb 2023 |
+| 60/60 | MG, momentum with gate | −2.84% | −8.67% | −0.30 | 9.51% | 21 Feb 2023 |
+| 58/60 | **W0**, original system | −4.38% | −9.26% | −0.40 | 11.70% | 22 Dec 2022 |
+| 58/60 | WG, experiment | +1.27% | −8.82% | 0.10 | 11.68% | 22 Dec 2022 |
+| 58/60 | B, F1 only | +0.65% | −9.36% | 0.06 | 9.24% | 22 Dec 2022 |
+| 58/60 | M, raw momentum | −5.68% | −9.79% | −0.45 | 9.87% | 23 Dec 2022 |
+| 58/60 | MG, momentum with gate | −0.48% | −8.46% | −0.04 | 9.26% | 22 Dec 2022 |
 
-| Primary setting, 60/60 | C4C field | Development, 2016–2021 | Validation, 2022–2023 | Reserved, Jan 2024 – 26 Aug 2025 |
-|---|---|---:|---:|---:|
-| F net return | `net_return` | −8.48% | Pending | Sealed |
-| F minus B | Two `net_return` rows | −1.09 pp | Pending | Sealed |
-| F minus M | Two `net_return` rows | −1.43 pp | Pending | Sealed |
-| Largest drawdown | `max_drawdown` | −8.67% | Pending | Sealed |
-| Win rate of sales | `wins` / `sells` | 50.0% | Pending | Sealed |
-| Months at or above 1% | `target_months` / `measured_months` | 2/65 | Pending | Sealed |
-| Sales beyond planned loss | `loss_breaches` / `sells` | 18/172 | Pending | Sealed |
-| Fees, per 100 of starting value | `fees` | 3.84 | Pending | Sealed |
-| Halt date | `halt` | 24 Sep 2018 | Pending | Sealed |
-| F net return at 58/60 | `net_return` | −8.69% | Pending | Sealed |
-| F minus B at 58/60 | Two `net_return` rows | −1.75 pp | Pending | Sealed |
-| F minus M at 58/60 | Two `net_return` rows | −3.25 pp | Pending | Sealed |
-| *Experiment:* WG net return at 60/60 | `net_return` | +24.29% | Pending | Sealed |
-| *Experiment:* WG net return at 58/60 | `net_return` | −9.17% | Pending | Sealed |
-| *Experiment:* WG minus F at 60/60 | `differences` | +32.78 pp | Pending | Sealed |
-| *Experiment:* WG minus F at 58/60 | `differences` | −0.48 pp | Pending | Sealed |
-| Profit by month and year | `monthly`, `primary_nav` | [Above](#monthly-performance) | Pending | Sealed |
+### Against the benchmarks
 
-### Context to publish with it
+Differences in net return. Cash at zero interest would have returned 0%.
 
-A return on its own can mislead, as the [weighting experiment](#experimental-challenger-group-balanced-weights) showed. These figures must appear alongside it:
+| Comparison | 60/60 | 58/60 |
+|---|---|---|
+| WG minus W0, primary | +4.38 pp | +5.64 pp |
+| WG minus B | +3.01 pp | +0.62 pp |
+| WG minus M | +4.74 pp | +6.95 pp |
+| W0 minus B | −1.37 pp | −5.02 pp |
+| W0 minus M | +0.36 pp | +1.31 pp |
 
-| Context | Development, 2016–2021 | Validation, 2022–2023 | Reserved |
-|---|---:|---:|---:|
-| Complete same-date decisions, of those admitted, 60/60 | 82/89 | Pending | Sealed |
-| Complete same-date decisions, of those admitted, 58/60 | 101/108 | Pending | Sealed |
-| Same-date choices, WG minus F, 60/60 | +25.61 bp | Pending | Sealed |
-| Same-date choices, WG minus F, 58/60 | +17.55 bp | Pending | Sealed |
-| Same-date choices, WG minus B, 60/60 | +0.82 bp | Pending | Sealed |
-| Same-date choices, WG minus M, 60/60 | −9.00 bp | Pending | Sealed |
-| WG's lead over F at F's halt, 60/60 | +6.46 pp | Pending | Sealed |
-| Lead added after that halt | +26.32 pp | Pending | Sealed |
-| Sessions with no data | 18 | Pending | Sealed |
+### Profit by year
 
-**Rules for filling it in**
-- Use only the [C5B export](../Fortitude-C5B.md) after Jai approves it. Fill every row at once, whatever the sign.
-- If a return is unavailable, write "Unavailable" and say why. Never replace it with zero.
-- Show both coverage rules. WG stays an experiment even if it did well, and F stays the headline system even if it did badly.
-- Keep each period separate. Never add an evaluation return to the development return.
-- Do not change the system between validation and the reserved test.
-- Running C4B on 2022–2023 now would invite choosing between two sets of results. If it is ever run, label it exploratory.
-- Call the reserved block "outcome-unseen", not "pristine". An early quality scan read its files.
+| Coverage | Portfolio | 2022 | 2023 |
+|---|---|---|---|
+| 60/60 | **W0**, original system | +2.14% | −3.79% |
+| 60/60 | WG, experiment | +7.38% | −4.41% |
+| 60/60 | B, F1 only | +3.07% | −3.33% |
+| 60/60 | M, raw momentum | +2.36% | −4.36% |
+| 60/60 | MG, momentum with gate | +1.81% | −4.57% |
+| 58/60 | **W0**, original system | −4.38% | 0.00% |
+| 58/60 | WG, experiment | +1.27% | 0.00% |
+| 58/60 | B, F1 only | +0.65% | 0.00% |
+| 58/60 | M, raw momentum | −5.68% | 0.00% |
+| 58/60 | MG, momentum with gate | −0.48% | 0.00% |
+
+### Monthly target
+
+The target was 1% a month. Months in cash count as misses.
+
+| Coverage | Portfolio | Months ≥1% | Up | Down | Flat | Not measured |
+|---|---|---|---|---|---|---|
+| 60/60 | **W0**, original system | 3/24 | 4 | 4 | 16 | 0 |
+| 60/60 | WG, experiment | 3/24 | 4 | 5 | 15 | 0 |
+| 60/60 | B, F1 only | 3/24 | 5 | 3 | 16 | 0 |
+| 60/60 | M, raw momentum | 3/24 | 6 | 4 | 14 | 0 |
+| 60/60 | MG, momentum with gate | 3/24 | 5 | 4 | 15 | 0 |
+| 58/60 | **W0**, original system | 3/24 | 3 | 5 | 16 | 0 |
+| 58/60 | WG, experiment | 3/24 | 3 | 5 | 16 | 0 |
+| 58/60 | B, F1 only | 4/24 | 5 | 3 | 16 | 0 |
+| 58/60 | M, raw momentum | 3/24 | 5 | 4 | 15 | 0 |
+| 58/60 | MG, momentum with gate | 3/24 | 5 | 3 | 16 | 0 |
+
+### Risk and activity
+
+| Coverage | Portfolio | Winning sales | Stop sales | Sales beyond planned loss | Profit before costs | Fees | Closes not confirmed | Unresolved holdings |
+|---|---|---|---|---|---|---|---|---|
+| 60/60 | **W0**, original system | 72/140 | 35 | 12/140 | +1.35 | 3.08 | 1 | 0 |
+| 60/60 | WG, experiment | 79/144 | 33 | 13/144 | +5.71 | 3.07 | 1 | 0 |
+| 60/60 | B, F1 only | 71/125 | 31 | 7/125 | +1.73 | 2.10 | 1 | 0 |
+| 60/60 | M, raw momentum | 82/156 | 37 | 12/156 | +0.39 | 2.48 | 2 | 0 |
+| 60/60 | MG, momentum with gate | 74/137 | 33 | 9/137 | −0.58 | 2.26 | 1 | 0 |
+| 58/60 | **W0**, original system | 74/153 | 44 | 13/153 | −1.14 | 3.24 | 1 | 0 |
+| 58/60 | WG, experiment | 81/150 | 39 | 15/150 | +4.29 | 3.02 | 1 | 0 |
+| 58/60 | B, F1 only | 80/145 | 36 | 10/145 | +2.96 | 2.31 | 1 | 0 |
+| 58/60 | M, raw momentum | 76/164 | 47 | 15/164 | −3.32 | 2.36 | 2 | 0 |
+| 58/60 | MG, momentum with gate | 78/144 | 38 | 11/144 | +1.76 | 2.24 | 1 | 0 |
+
+Profit before costs and fees are in units per 100 of starting value.
+
+### Costs, timing and coverage
+
+Net return at every fee, slippage and entry time.
+
+| W0: fee + slippage | 60/60, 09:20 | 60/60, 09:25 | 58/60, 09:20 | 58/60, 09:25 |
+|---|---|---|---|---|
+| 20 + 0 bp | −1.73% | −2.35% | −4.38% | −4.31% |
+| 20 + 5 bp | −3.19% | −2.38% | −5.36% | −5.03% |
+| 20 + 10 bp | −3.08% | −2.98% | −5.22% | −5.58% |
+| 40 + 0 bp | −4.18% | −4.00% | −6.81% | −6.92% |
+| 40 + 5 bp | −5.50% | −4.64% | −7.70% | −7.48% |
+| 40 + 10 bp | −5.34% | −5.19% | −7.51% | −7.98% |
+
+| WG: fee + slippage | 60/60, 09:20 | 60/60, 09:25 | 58/60, 09:20 | 58/60, 09:25 |
+|---|---|---|---|---|
+| 20 + 0 bp | +2.65% | +2.64% | +1.27% | +1.02% |
+| 20 + 5 bp | +1.78% | +2.19% | +0.14% | +0.49% |
+| 20 + 10 bp | +1.10% | +1.60% | −0.04% | −0.17% |
+| 40 + 0 bp | +0.39% | −0.23% | −1.52% | −1.85% |
+| 40 + 5 bp | −0.82% | −0.01% | −2.56% | −2.68% |
+| 40 + 10 bp | −0.91% | −0.50% | −2.71% | −3.31% |
+
+| Settings | W0 made money | WG made money | WG beat W0 | WG did both | W0 halted | WG halted |
+|---|---|---|---|---|---|---|
+| 60/60 | 0/12 | 7/12 | 12/12 | 7/12 | 12/12 | 12/12 |
+| 58/60 | 0/12 | 4/12 | 12/12 | 4/12 | 12/12 | 12/12 |
+| All | 0/24 | 11/24 | 24/24 | 11/24 | 24/24 | 24/24 |
+
+These settings share one history, so they are not independent tests.
+
+### When the difference arose
+
+| Coverage | Pair | First halt | Gap at that halt | Change afterwards | Largest single month | Which month |
+|---|---|---|---|---|---|---|
+| 60/60 | WG minus W0 | 30 Jan 2023 | +4.83 pp | −0.45 pp | +2.22 pp | 2022-08 |
+| 60/60 | WG minus B | 27 Jan 2023 | +3.74 pp | −0.73 pp | −2.50 pp | 2022-03 |
+| 60/60 | WG minus M | 13 Feb 2023 | +2.94 pp | +1.80 pp | −3.56 pp | 2023-01 |
+| 60/60 | W0 minus B | 27 Jan 2023 | −1.24 pp | −0.13 pp | −1.95 pp | 2022-03 |
+| 60/60 | W0 minus M | 30 Jan 2023 | −1.45 pp | +1.82 pp | +3.74 pp | 2023-02 |
+| 58/60 | WG minus W0 | 22 Dec 2022 | +5.90 pp | −0.26 pp | +2.23 pp | 2022-08 |
+| 58/60 | WG minus B | 22 Dec 2022 | +1.03 pp | −0.41 pp | −2.47 pp | 2022-03 |
+| 58/60 | WG minus M | 22 Dec 2022 | +5.86 pp | +1.09 pp | +3.68 pp | 2022-02 |
+| 58/60 | W0 minus B | 22 Dec 2022 | −4.87 pp | −0.15 pp | −1.92 pp | 2022-03 |
+| 58/60 | W0 minus M | 22 Dec 2022 | −0.04 pp | +1.35 pp | +3.40 pp | 2022-02 |
+
+### Statistical uncertainty
+
+Average difference in daily return, with two kinds of 95% interval. A range that includes zero cannot tell the two portfolios apart.
+
+| Coverage | Pair | Days (days that differ) | Mean a day | 95% HAC | 95% bootstrap |
+|---|---|---|---|---|---|
+| 60/60 | WG minus W0 | 491 (103) | +0.93 bp | −0.32 to +2.19 bp | −0.09 to +2.45 bp |
+| 60/60 | WG minus B | 491 (103) | +0.58 bp | −1.19 to +2.34 bp | −1.09 to +2.55 bp |
+| 60/60 | WG minus M | 489 (122) | +0.88 bp | −1.13 to +2.89 bp | −1.07 to +3.04 bp |
+| 60/60 | W0 minus B | 491 (101) | −0.35 bp | −1.77 to +1.07 bp | −1.93 to +1.14 bp |
+| 60/60 | W0 minus M | 489 (122) | −0.06 bp | −1.65 to +1.54 bp | −1.66 to +1.62 bp |
+| 58/60 | WG minus W0 | 491 (107) | +1.22 bp | −0.03 to +2.46 bp | +0.23 to +2.69 bp |
+| 58/60 | WG minus B | 491 (107) | +0.10 bp | −1.98 to +2.17 bp | −1.93 to +2.40 bp |
+| 58/60 | WG minus M | 489 (115) | +1.36 bp | −0.88 to +3.60 bp | −0.75 to +3.77 bp |
+| 58/60 | W0 minus B | 491 (107) | −1.12 bp | −2.92 to +0.68 bp | −3.15 to +0.72 bp |
+| 58/60 | W0 minus M | 489 (115) | +0.14 bp | −1.83 to +2.11 bp | −1.87 to +2.20 bp |
+
+### How much evidence there is
+
+| Coverage | Decisions with enough data | Admitted by F5 | Blocked by F5 | W0 invested | WG invested |
+|---|---|---|---|---|---|
+| 60/60 | 35/98 | 31 | 4 | 20 | 21 |
+| 58/60 | 95/98 | 41 | 5 | 21 | 21 |
+
+### Did it choose better stocks?
+
+Average five-session result on the same dates, after limits and 20 bp fees, without stops or halts. The export has no interval for these.
+
+| Coverage | Complete dates | W0 | WG | B | M | WG minus W0 | WG minus B | WG minus M |
+|---|---|---|---|---|---|---|---|---|
+| 60/60 | 31/31 | −21.24 bp | −4.87 bp | +3.99 bp | −1.26 bp | +16.37 bp | −8.86 bp | −3.61 bp |
+| 58/60 | 41/41 | −25.55 bp | −8.42 bp | +13.46 bp | +22.99 bp | +17.13 bp | −21.88 bp | −31.41 bp |
+
+### Month by month, 60/60
+
+| Month | W0 | WG | B | M | MG |
+|---|---|---|---|---|---|
+| 2022-01 | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
+| 2022-02 | +2.12% | +2.22% | +0.75% | +1.17% | +1.17% |
+| 2022-03 | −0.51% | −1.05% | +1.42% | +0.97% | +0.97% |
+| 2022-04 | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
+| 2022-05 | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
+| 2022-06 | −1.31% | −0.27% | −2.63% | −2.11% | −2.11% |
+| 2022-07 | +1.81% | +3.18% | +2.59% | +2.03% | +2.03% |
+| 2022-08 | +2.63% | +4.71% | +4.20% | +2.98% | +2.98% |
+| 2022-09 | −2.75% | −1.80% | −3.50% | −2.93% | −3.45% |
+| 2022-10 | 0.00% | 0.00% | 0.00% | +0.01% | 0.00% |
+| 2022-11 | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
+| 2022-12 | +0.24% | +0.33% | +0.44% | +0.35% | +0.35% |
+| 2023-01 | −3.79% | −3.99% | −3.33% | −0.71% | −3.25% |
+| 2023-02 | 0.00% | −0.43% | 0.00% | −3.68% | −1.36% |
+| 2023-03 | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
+| 2023-04 | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
+| 2023-05 | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
+| 2023-06 | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
+| 2023-07 | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
+| 2023-08 | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
+| 2023-09 | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
+| 2023-10 | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
+| 2023-11 | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
+| 2023-12 | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
+<!-- VALIDATION TABLES: END -->
+
+## Final test, 2024–2025
+
+**Sealed. Not run and not approved.** It covers 1 January 2024 to 26 August 2025. An early quality scan read these files, so we call the period "outcome-unseen", not "pristine". Opening it needs a reviewed validation, a final freeze and Jai's separate approval.
 
 ## Pending or not done
 
 | Item | Status |
 |---|---|
-| Validation, 2022–2023 | **Run once. Result pending review and publication** |
-| Reserved evaluation, 2024–2025 | **Sealed.** Needs a reviewed validation, a final freeze and a separate approval |
+| Reserved evaluation, 2024–2025 | **Sealed.** See [above](#final-test-20242025) |
 | Factor removals on unseen data (C4B) | **Not run** |
 | Verified identity, corporate actions, units and liquidity | **Unavailable** |
 | Protocol's primary adjusted-return test (P03 §11C) | **Done on development data. Not passed.** See R4A above. For unseen data it is unavailable, because [neither runner outputs what it needs](EVALUATION-REPORTING.md#needs-something-neither-runner-has) |
@@ -374,4 +549,4 @@ A return on its own can mislead, as the [weighting experiment](#experimental-cha
 
 ## Verification
 
-For this report I recomputed the table values above from the [published aggregate](../examples/c3c/aggregate.json), including F's volatility, Sharpe ratio, drawdown and compounded months. The historical simulation itself needs private data and **was not rerun here**. C3C reports two identical full runs, and R4A reports reproducing the aggregate exactly. The [A3E audit](../review_tests/A3E-verification.md) independently checked C3C's code and published figures, but could not rerun the private data. R4A, R4C and R4D figures are taken from their reports. None has an independent review on `main`. I recomputed WG's yearly returns from R4C's published months, and they reproduce both final returns. Test results are in [READINESS.md](READINESS.md#checks-run-for-this-package).
+For this report I recomputed the table values above from the [published aggregate](../examples/c3c/aggregate.json), including F's volatility, Sharpe ratio, drawdown and compounded months. The historical simulation itself needs private data and **was not rerun here**. C3C reports two identical full runs, and R4A reports reproducing the aggregate exactly. The [A3E audit](../review_tests/A3E-verification.md) independently checked C3C's code and published figures, but could not rerun the private data. R4A, R4C and R4D figures are taken from their reports. None has an independent review on `main`. I recomputed WG's yearly returns from R4C's published months, and they reproduce both final returns. The validation tables are generated from the [published export](../examples/c5b/dashboard.json) by [`validation.py`](validation.py), which first recomputes returns, months, win rates and differences. A test fails if any table differs from the export. Test results are in [READINESS.md](READINESS.md#checks-run-for-this-package).

@@ -2,7 +2,7 @@
 
 **C4C alone can fill every headline figure for the 2022–2023 validation and the 2024–2025 reserved test.** It includes the submitted system, which it calls W0 and we call F. C4B is needed only for the factor-removal, ungated and equal-sizing results. **Neither runner can produce the protocol's formal test.**
 
-**Status:** C4C ran the 2022–2023 validation once, on 28 December 2026. Its result is [packaged for review](../Fortitude-C5B.md), and no figure from it appears here. The 2024–2025 test is sealed. C4B has not been run on either period.
+**Status:** This guide covers the [C4C adapter](evaluation.py). The published tables come from [`validation.py`](validation.py), which reads the approved [C5B export](../Fortitude-C5B.md). C4C ran the 2022–2023 validation once, on 28 December 2026. Its [results are published](BACKTEST-REPORT.md#validation-results-20222023). The 2024–2025 test is sealed. C4B has not been run on either period.
 
 ## Headline figures, all from C4C
 
@@ -68,13 +68,13 @@ In Windows PowerShell 5.1, `>` writes a format the adapter refuses. Use Git Bash
 - **It does not check the trading calendar.** The [R5D check](../r5b/README.md) does, against an independently signed list.
 - **It has not changed since validation was run.**
 
-To cross-check the approved validation figures, run this on the machine that holds the private output. Do not commit the input:
+To cross-check the published validation figures, run this on the machine that holds the private output. Do not commit the input:
 
 ```sh
 python -B -m submission.evaluation <private-aggregate.json> --receipt <aggregate_sha256 from the receipt>
 ```
 
-Then follow the [publication steps](READINESS.md#adding-the-validation-result).
+The published figures have [their own check](READINESS.md#how-the-validation-figures-are-checked).
 
 ## How it was checked
 
