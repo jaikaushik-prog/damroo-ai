@@ -1,10 +1,13 @@
 """Fixed WG. All observations below are invented. No development installation needed."""
 from copy import deepcopy
 from datetime import date
+import os
 from pathlib import Path
+from runpy import run_module
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from types import MappingProxyType
 import unittest
 from unittest.mock import patch
 
@@ -14,7 +17,7 @@ from fortitude.c4a.formation import select
 from fortitude.c4b.adapter import digest
 from fortitude.c4b.engine import Portfolio
 from fortitude.c4b.fixture import save
-from fortitude.c4c import adapter, core
+from fortitude.c4c import adapter, approvals, core
 from fortitude.c4c.report import contrast, coverage
 from r3b.choices import shortlist
 from r4c.checks import rational
@@ -82,20 +85,53 @@ class Ranking(unittest.TestCase):
         self.assertIsNone(contrast(["a", "b"], x, y)[0])
 
 
+def closed_cli():
+    """Child process only. The CLI imports its own binding from approvals."""
+    closed = MappingProxyType({})
+    with (patch.object(approvals, "APPROVED", closed),
+          patch.object(adapter, "APPROVED", closed),
+          patch.object(adapter, "historical", side_effect=AssertionError("unexpected dispatch"))):
+        run_module("fortitude.c4c", run_name="__main__", alter_sys=True)
+
+
 class Release(unittest.TestCase):
     def test_closed_before_lookup(self):
-        self.assertFalse(adapter.APPROVED)
-        with patch.object(adapter, "direct", side_effect=AssertionError):
+        original = adapter.APPROVED
+        with (patch.object(adapter, "APPROVED", MappingProxyType({})),
+              patch.object(adapter, "direct", side_effect=AssertionError) as lookup):
             for target in ("validation", "reserved"):
-                with self.assertRaises(BoundaryError):
+                with self.subTest(target=target), self.assertRaises(BoundaryError):
                     adapter.historical(target)
-        for args, code in ((["run", "--block", "validation"], 3),
-                           (["run", "--block", "reserved"], 3),
-                           (["synthetic", "--block", "alpha", "--weights", "1"], 2),
-                           (["run", "--block", "reserved", "--release", "fake"], 2)):
-            r = subprocess.run([sys.executable, "-B", "-m", "fortitude.c4c", *args],
-                               cwd=ROOT, capture_output=True)
-            self.assertEqual((r.returncode, r.stdout), (code, b""))
+            lookup.assert_not_called()
+        self.assertIs(adapter.APPROVED, original)
+
+    def test_approval_is_scoped_to_block_and_digest(self):
+        pin = "a"*64
+        with (patch.object(adapter, "APPROVED", MappingProxyType({"validation": pin})),
+              patch.object(adapter, "direct", side_effect=AssertionError) as lookup,
+              patch.object(adapter, "document", side_effect=AssertionError) as read):
+            with self.assertRaises(BoundaryError):
+                adapter.historical("reserved")
+            with self.assertRaises(BoundaryError):
+                adapter.begin(Path("."), "validation", "b"*64, {})
+            lookup.assert_not_called()
+            read.assert_not_called()
+
+    def test_closed_cli_and_override_rejection(self):
+        # A patch in the parent cannot seal an independent Python interpreter.
+        command = [sys.executable, "-B", "-c", "from tests.test_c4c import closed_cli; closed_cli()"]
+        with TemporaryDirectory() as folder:
+            env = dict(os.environ, TEMP=folder, TMP=folder)
+            for args, code in ((["run", "--block", "validation"], 3),
+                               (["run", "--block", "reserved"], 3),
+                               (["synthetic", "--block", "alpha", "--weights", "1"], 2),
+                               (["run", "--block", "reserved", "--release", "fake"], 2)):
+                with self.subTest(args=args):
+                    r = subprocess.run([*command, *args], cwd=ROOT, env=env, capture_output=True)
+                    self.assertEqual((r.returncode, r.stdout), (code, b""), r.stderr)
+                    if code == 3:
+                        self.assertEqual(r.stderr.strip(), b"SEALED: no C4C owner approval")
+            self.assertFalse((Path(folder)/"Fortitude-C4C").exists())
 
     def test_independent_pins(self):
         with patch.object(core, "preflight", return_value={"engine_sha256": "x"}):
