@@ -573,7 +573,7 @@ function App() {
             {preview
               ? 'Synthetic preview · Invented data only · Reserved evaluation sealed'
               : validation
-                ? 'C5A · Descriptive validation · Reserved evaluation sealed'
+                ? 'C5B · Historical validation 2022–2023 · Reserved evaluation sealed'
                 : weights
                   ? 'R4C / R4D · Exploratory development results · Reserved evaluation sealed'
                   : simulation

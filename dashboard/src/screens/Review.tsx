@@ -271,7 +271,11 @@ export function Review({
   )
   if (validation)
     return (
-      <Validation preview={view === 'Synthetic preview'} openPreview={() => set('Synthetic preview')}>
+      <Validation
+        key={view}
+        preview={view === 'Synthetic preview'}
+        openPreview={() => set('Synthetic preview')}
+      >
         {sections}
       </Validation>
     )

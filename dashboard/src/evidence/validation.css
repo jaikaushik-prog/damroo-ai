@@ -11,7 +11,7 @@
   pointer-events: none;
 }
 .period-select select {
-  width: 224px;
+  width: 288px;
   min-height: 35px;
   padding: 0 6px 0 33px;
   background: var(--study-ink);
@@ -36,57 +36,6 @@
 }
 .validation-scope span:first-child {
   padding-left: 0;
-}
-.validation-pending {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  overflow: hidden;
-}
-.validation-pending > div {
-  padding: clamp(18px, 2.5vw, 38px);
-}
-.validation-pending > div + div {
-  border-left: 1px solid var(--stroke);
-}
-.validation-pending p {
-  margin-top: 12px;
-  max-width: 62ch;
-}
-.validation-pending strong {
-  display: block;
-  color: var(--ink);
-  margin-bottom: 3px;
-}
-.pending-sequence {
-  display: flex;
-  gap: 6px;
-  margin: 26px 0;
-  flex-wrap: wrap;
-}
-.pending-sequence span {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--soft);
-  font-size: 13px;
-  border-top: 3px solid var(--border);
-  padding: 10px 5px;
-  flex: 1;
-  white-space: nowrap;
-}
-.pending-sequence span:first-child {
-  color: var(--aqua);
-  border-color: var(--aqua);
-}
-.pending-sequence span:nth-child(2) {
-  color: var(--b);
-  border-color: var(--b);
-}
-.validation-pending button {
-  color: var(--b);
-}
-.validation-pending button + p {
-  font-size: 13px;
 }
 .validation .sim-config .segments {
   flex-wrap: wrap;
@@ -535,13 +484,6 @@
   }
 }
 @media (max-width: 760px) {
-  .validation-pending {
-    grid-template-columns: 1fr;
-  }
-  .validation-pending > div + div {
-    border-left: 0;
-    border-top: 1px solid var(--stroke);
-  }
   .validation .halt-split {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -660,5 +602,393 @@
   }
   .validation .settings label {
     justify-content: space-between;
+  }
+}
+
+/* The published period uses the same five views. Keep the cross-setting
+   finding separate from the selected configuration. */
+.published .validation-context button {
+  margin-left: 12px;
+  color: var(--aqua);
+}
+.published .validation-context button:hover,
+.published .references button:hover {
+  color: var(--lime);
+}
+.published .validation-context span:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.validation .validation-notes {
+  border-left: 3px solid var(--aqua);
+}
+.validation-notes > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+.validation-notes strong {
+  display: block;
+  margin-bottom: 4px;
+}
+.validation-notes summary {
+  cursor: pointer;
+  color: var(--aqua);
+}
+.validation-notes ul {
+  max-width: 105ch;
+  line-height: 1.6;
+  color: var(--soft);
+}
+.published .strategy-ledger .tablewrap th button {
+  min-height: 25px;
+}
+.net-bar {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  width: clamp(65px, 6vw, 128px);
+  height: 14px;
+  margin-right: 10px;
+  background: var(--ground);
+  border-radius: 3px;
+}
+.net-bar::before {
+  position: absolute;
+  left: 50%;
+  height: 100%;
+  border-left: 1px solid var(--soft);
+  content: '';
+}
+.net-bar i {
+  position: absolute;
+  top: 3px;
+  height: 8px;
+  background: currentColor;
+  border-radius: 2px;
+}
+.relative-gap,
+.fee-strips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.relative-gap {
+  padding: 1px 8px 6px;
+  border-bottom: 1px solid var(--stroke);
+}
+.relative-gap div + div {
+  border-left: 1px solid var(--stroke);
+  padding-left: 14px;
+}
+.relative-gap strong {
+  display: block;
+  font: 600 clamp(22px, 1.65vw, 32px) var(--heading);
+  letter-spacing: -0.035em;
+}
+.relative-gap div + div .gain {
+  color: var(--aqua);
+}
+.fee-strips button {
+  display: grid;
+  align-content: center;
+  gap: 7px;
+  background: var(--ground);
+  border: 1px solid var(--stroke);
+  padding: 9px 8px;
+  font-size: 13px;
+  color: var(--soft);
+}
+.fee-strips button[aria-pressed='true'] {
+  border-color: #507671;
+}
+.fee-strips button:hover {
+  background: var(--lift);
+  border-color: var(--aqua);
+}
+.fee-strips span:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.win-cells {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(2px, 1fr));
+  gap: 3px;
+}
+.win-cells i {
+  height: 12px;
+  background: currentColor;
+  border-radius: 2px;
+  opacity: 0.77;
+}
+.win-cells .here {
+  opacity: 1;
+  outline: 1px solid var(--ink);
+  outline-offset: 1px;
+}
+.published .validation-outcome {
+  gap: 10px;
+}
+.published .policy-head,
+.published .policy-line {
+  padding-inline: 8px;
+}
+.cost-shift {
+  display: flex;
+  gap: 18px;
+  color: var(--soft);
+  font-size: 14px;
+}
+.cost-shift b {
+  color: var(--ink);
+  font: 15px var(--mono);
+}
+.published .risk-costs {
+  display: grid;
+  grid-template-columns: 1.9fr 1fr 0.85fr 0.85fr 0.9fr;
+  align-items: center;
+}
+.risk-costs .metric strong {
+  font-size: 23px;
+}
+.published .risk-costs p,
+.published .coverage-pair p {
+  margin-top: 6px;
+}
+.published .coverage-pair {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  align-items: center;
+}
+.coverage-pair button {
+  gap: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: right;
+  background: var(--ground);
+  border: 1px solid var(--stroke);
+  padding: 14px;
+}
+.coverage-pair button:hover,
+.coverage-pair button[aria-pressed='true'] {
+  border-color: var(--aqua);
+  background: var(--lift);
+}
+.coverage-pair button b {
+  color: var(--aqua);
+}
+.coverage-pair strong {
+  display: block;
+  font: 15px var(--mono);
+  margin-top: 5px;
+  white-space: nowrap;
+}
+.published .ci-line:nth-child(3) {
+  background: var(--lift);
+  box-shadow: -4px 0 var(--aqua);
+}
+.published .ci-line:nth-child(3) > strong {
+  padding-left: 7px;
+}
+.published .ci-line:first-of-type small:last-child {
+  text-align: center;
+}
+.published .stress-grid .tablewrap td button {
+  padding-block: 7px;
+}
+.published .stress-grid .tablewrap :is(td, th) {
+  padding-block: 3px;
+}
+.published .stress-grid,
+.published .cost-comparison {
+  gap: 9px;
+}
+.published .cost-comparison .tablewrap :is(th, td) {
+  padding-block: 6px;
+}
+@media (min-width: 1251px) and (max-height: 950px) {
+  .published .strategy-ledger .tablewrap :is(th, td) {
+    padding-block: 6px;
+  }
+  .published .strategy-ledger .tablewrap th button {
+    min-height: 20px;
+  }
+  .published .validation-outcome {
+    gap: 5px;
+  }
+  .fee-strips button {
+    padding: 7px;
+    font-size: 12px;
+  }
+  .published .stress-grid .tablewrap td button {
+    padding-block: 6px;
+  }
+  .published .stress-grid .tablewrap :is(td, th) {
+    padding-block: 2px;
+  }
+  .published .stress-grid,
+  .published .cost-comparison {
+    padding-block: 9px;
+    gap: 6px;
+  }
+  .published .cost-comparison .tablewrap :is(th, td) {
+    padding-block: 4px;
+  }
+  .coverage-pair button {
+    padding: 9px;
+  }
+}
+@media (min-width: 1251px) and (max-height: 810px) {
+  .published .validation-outcome {
+    gap: 3px;
+  }
+  .relative-gap {
+    padding-block: 0 3px;
+  }
+  .relative-gap strong {
+    font-size: 21px;
+  }
+  .published .strategy-ledger .tablewrap :is(th, td) {
+    padding-block: 5px;
+  }
+  .published .validation-context {
+    font-size: 12px;
+  }
+  .published .strategy-ledger .tablewrap th button {
+    min-height: 18px;
+  }
+  .published .dd-line {
+    padding-block: 10px;
+  }
+  .published .policy-line {
+    padding-block: 4px;
+  }
+  .win-cells i {
+    height: 9px;
+  }
+  .published .support-grid .tablewrap :is(th, td) {
+    padding-block: 4px;
+  }
+}
+@media (max-width: 1370px) {
+  .net-bar {
+    width: 58px;
+  }
+  .fee-strips span:first-child {
+    font-size: 12px;
+  }
+  .published .validation-context button {
+    margin-left: 7px;
+  }
+  .coverage-pair button strong {
+    font-size: 13px;
+  }
+  .published .coverage-pair {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+@media (max-width: 1250px) {
+  .net-bar {
+    display: none;
+  }
+  .published .coverage-pair {
+    grid-template-columns: 1fr 1fr;
+  }
+  .coverage-pair > div {
+    grid-column: 1/-1;
+  }
+  .period-select select {
+    font-size: 13px;
+    width: 263px;
+  }
+  .validation-notes > div {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+}
+@media (max-width: 860px) {
+  .period-select select {
+    width: 100%;
+  }
+  .published .risk-costs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .published .risk-costs > div:first-child {
+    grid-column: 1/-1;
+  }
+  .published .coverage-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .published .validation-context span:last-child {
+    gap: 4px;
+  }
+  .published .validation-context button {
+    margin-left: 0;
+  }
+  .published .cost-shift {
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .coverage-pair button {
+    gap: 4px;
+    padding: 10px 6px;
+    font-size: 13px;
+  }
+  .coverage-pair button :is(strong, small) {
+    font-size: 12px;
+  }
+  .published .relative-gap {
+    padding-inline: 0;
+  }
+  .relative-gap div + div {
+    padding-left: 8px;
+  }
+  .relative-gap small {
+    font-size: 12px;
+  }
+  .relative-gap strong {
+    font-size: 22px;
+  }
+  .published .validation-outcome {
+    gap: 6px;
+  }
+}
+@media (max-width: 520px) {
+  .published .validation-context span:last-child {
+    row-gap: 9px;
+  }
+  .fee-strips button {
+    padding: 7px;
+  }
+  .published .fee-strips span:first-child {
+    display: grid;
+    text-align: left;
+  }
+  .published .policy-line {
+    gap: 3px;
+    font-size: 12px;
+  }
+  .published .risk-costs .metric strong {
+    font-size: 19px;
+  }
+  .published .coverage-pair button {
+    font-size: 12px;
+  }
+  .tools:has(.period-select) .period-select {
+    min-width: 0;
+  }
+  .tools:has(.period-select) .period-select select {
+    min-width: 0;
+    font-size: 12px;
+    padding-left: 27px;
+  }
+  .tools:has(.period-select) .period-select svg {
+    left: 6px;
   }
 }

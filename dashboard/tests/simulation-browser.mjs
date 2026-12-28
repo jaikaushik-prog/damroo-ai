@@ -325,6 +325,7 @@ export async function verifyTour({
   fits,
   noOverflow,
   origin,
+  still,
 }) {
   const width = page.viewportSize().width
   async function shot(name, selector) {
@@ -334,7 +335,23 @@ export async function verifyTour({
       await page.mouse.move(0, 0)
       await capture('tour-' + name)
     }
-    if (width === 1920 && name === 'desk') await capture('desktop')
+    if (width === 1920) {
+      const frames = {
+        desk: '01-desk',
+        ticket: '02-ticket',
+        stocks: '04-reversal',
+        shock: '06-follow-up',
+        risk: '07-risk',
+        review: '08-loss',
+        veto: '09-veto',
+        gross: '10-selection',
+        simulation: '11-development',
+        diagnosis: '12-loss-attribution',
+        verdict: '13-verdict',
+      }
+      await still(frames[name])
+      if (name === 'desk') await capture('desktop')
+    }
     if (width === 390 && name === 'desk') await capture('mobile-tour')
   }
   async function blindVote() {
@@ -376,12 +393,14 @@ export async function verifyTour({
   }
   await click('Check ranking')
   await see('B +13.75')
+  if (width === 1920) await still('03-stocks')
   await button('Test without F2').press('Enter')
   await see('A +3.33')
   await shot('stocks', '.factorlist')
   await click('Inspect paths')
   await see('Stock A leads by 3.0 bp')
   await see('Follow-up pending')
+  if (width === 1920) await still('05-shock')
   await click('Advance 30 min')
   await see('Stock B leads by 57.0 bp')
   await shot('shock', '.checkpoints')

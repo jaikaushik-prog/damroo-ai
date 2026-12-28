@@ -38,8 +38,8 @@ export function PeriodSelector({ period, change }: { period: Period; change: Cha
         }}
       >
         <option value="Development">Development 2016–2021</option>
-        <option value="Validation">Validation 2022–2023</option>
-        <option disabled>Reserved evaluation — sealed</option>
+        <option value="Validation">Historical validation 2022–2023</option>
+        <option disabled>Reserved evaluation 2024–2025 — sealed</option>
         {period === 'Synthetic preview' && <option disabled>Synthetic preview</option>}
       </select>
     </label>
@@ -60,7 +60,7 @@ export function ValidationScope({ preview, change }: { preview: boolean; change:
         </>
       ) : (
         <span>
-          <Layers /> C5A · Descriptive validation
+          <Layers /> C5B · Historical simulation · Descriptive
         </span>
       )}
       <span>

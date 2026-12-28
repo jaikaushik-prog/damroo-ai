@@ -1,3 +1,4 @@
+import { verifyHistorical } from './historical-validation-browser.mjs'
 import { verifyValidation } from './validation-browser.mjs'
 import { verifySimulation, verifyTour } from './simulation-browser.mjs'
 import { chromium } from 'playwright-core'
@@ -9,7 +10,7 @@ try {
   const executablePath = process.env.BROWSER_PATH
   browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'msedge' })
   const page = await browser.newPage({ reducedMotion: 'reduce' })
-  page.setDefaultTimeout(14000)
+  page.setDefaultTimeout(24000)
   const errors = [],
     requests = []
   page.on('pageerror', (error) => errors.push(error.message))
@@ -41,6 +42,24 @@ try {
   const capture = async (name, fullPage = false) => {
     await ready()
     await page.screenshot({ path: '.browser/' + name + '.png', fullPage })
+  }
+  const still = async (name) => {
+    assert.deepEqual(page.viewportSize(), { width: 1920, height: 1080 })
+    await page.mouse.move(0, 0)
+    await page.evaluate(() => {
+      document.activeElement?.blur()
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    })
+    await ready()
+    await noOverflow(name)
+    const png = await page.screenshot({
+      path: '.browser/' + name + '.png',
+      animations: 'disabled',
+      caret: 'hide',
+      fullPage: false,
+    })
+    assert.equal(png.readUInt32BE(16), 1920)
+    assert.equal(png.readUInt32BE(20), 1080)
   }
   const checkPrint = async (key, expected) => {
     await page.emulateMedia({ media: 'print' })
@@ -161,6 +180,7 @@ try {
     button,
     requests,
   })
+  await verifyHistorical({ page, click, see, text, resize, requests, noOverflow, fits, origin, still })
   await verifyValidation({ page, click, see, text, capture, resize, requests, noOverflow, fits, origin })
   await closed()
   await fits('.ticket')
@@ -546,7 +566,7 @@ try {
     [390, 844],
   ]) {
     await resize(width, height)
-    await verifyTour({ page, click, see, button, closed, capture, fits, noOverflow, origin })
+    await verifyTour({ page, click, see, button, closed, capture, fits, noOverflow, origin, still })
     console.log('Tour passed · ' + width)
   }
   for (const [w, h] of [
@@ -569,10 +589,23 @@ try {
       'Decision Review',
     ]) {
       await nav(name)
-      if (name === 'Intraday Evidence') await click('F3 · Shock')
+      if (name === 'Intraday Evidence') {
+        if (w === 1920) {
+          await click('F2 · Burst')
+          await still('24-burst')
+          await click('F4 · Recovery')
+          await still('25-recovery')
+        }
+        await click('F3 · Shock')
+      }
+      if (name === 'Risk Management' && w === 1920) {
+        await click('Reverse portfolio stress')
+        await still('26-stress')
+        await click('Single position')
+      }
       if (name === 'Portfolio Desk') {
         await noOverflow('blind ' + w)
-        await click('Stock A')
+        await click(w === 1920 ? 'Stock B' : 'Stock A')
       }
       if (name === 'Decision Review') {
         await closed()
@@ -580,13 +613,17 @@ try {
         await button('Hide execution').waitFor()
         await noOverflow('waterfall ' + w)
         if (w === 1366 || w === 1440) await fits('.waterfall')
+        if (w === 1920) await still('27-profit')
         await click('Synthetic Research Lab')
+        if (w === 1920) await still('28-lab')
         await noOverflow('lab ' + w)
         await click('Historical Evidence')
         for (const tab of ['Strategy', 'Factor IC', 'Market gate', 'Coverage', 'Method']) {
           await click(tab)
           await diagnostics()
           await noOverflow(tab + ' ' + w)
+          if (w === 1920 && tab === 'Factor IC') await still('29-factors')
+          if (w === 1920 && tab === 'Market gate') await still('30-market-gate')
           if (tab === 'Strategy' && (w === 1366 || w === 1440)) {
             await fits('.comparisons')
             await fits('.composition')
@@ -607,6 +644,9 @@ try {
           await click(tab)
           await diagnostics()
           await noOverflow('C3C ' + tab + ' ' + w)
+          if (w === 1920 && tab === 'Strategies') await still('31-strategies')
+          if (w === 1920 && tab === 'Cost stress') await still('32-cost-stress')
+          if (w === 1920 && tab === 'Risk review') await still('33-development-risk')
           if (tab === 'Weighting') {
             if (w >= 1366) await fits('.weight-study')
             if (w === 1366) await capture('weighting-laptop')
@@ -678,7 +718,11 @@ try {
       errors.push('External request')
       return route.abort()
     }
-    if (url.includes('/assets/c3c-') || url.includes('/assets/validation-preview-'))
+    if (
+      url.includes('/assets/c3c-') ||
+      url.includes('/assets/validation-preview-') ||
+      url.includes('/assets/c5b-')
+    )
       return route.fulfill({
         contentType: 'text/javascript',
         body: 'export default \'{"schema":"unsupported"}\'',
@@ -694,6 +738,14 @@ try {
   assert.doesNotMatch(await invalid.locator('body').innerText(), /24\.29%|33\.47|25\.32 bp|gained at 60/)
   await invalid.getByRole('button', { name: 'Historical gross selection diagnostics' }).click()
   assert.match(await invalid.locator('body').innerText(), /−13.40 bp/)
+  await invalid.goto(origin + '/#validation')
+  await invalid.getByRole('alert').waitFor()
+  assert.match(await invalid.locator('body').innerText(), /Historical validation unavailable/)
+  assert.doesNotMatch(
+    await invalid.locator('body').innerText(),
+    /WG beat W0|Synthetic preview|11 of 24|2\.65%/,
+  )
+  assert.equal(await invalid.locator('table,.validation,.timeplot').count(), 0)
   await invalid.goto(origin + '/#validation-preview')
   await invalid.getByRole('alert').waitFor()
   assert.match(await invalid.locator('body').innerText(), /Synthetic preview unavailable/)

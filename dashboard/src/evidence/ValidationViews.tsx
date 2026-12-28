@@ -14,6 +14,8 @@ type Views = {
   focus: Strategy
   choose: (s: Strategy) => void
 }
+const displayOrder = (data: ValidationData): readonly Strategy[] =>
+  data.historical ? ['W0', 'WG', 'M', 'B', 'MG'] : arms
 const delta = (value: number | null) => (value === null ? 'Unavailable' : pp(value))
 const available = (b: ResultBook) => b.status !== 'unresolved'
 const tag = (b: ResultBook) =>
@@ -65,7 +67,7 @@ function Heatmap({ data, current, choose, focus }: Views) {
             </tr>
           </thead>
           <tbody>
-            {arms.map((arm) => {
+            {displayOrder(data).map((arm) => {
               const b = current.books[arm]
               return (
                 <tr key={arm}>
@@ -121,6 +123,47 @@ function Heatmap({ data, current, choose, focus }: Views) {
   )
 }
 
+function FeeStrip({ data, current, change }: Pick<Views, 'data' | 'current' | 'change'>) {
+  return (
+    <div className="fee-strips" role="group" aria-label="WG profit by fee">
+      {fees.map((fee) => {
+        // Ordered by coverage, clock, then slippage. The 12 observations share the same period.
+        const rows = minima.flatMap((minimum) =>
+          times.flatMap((execution) =>
+            slips.map((slippage_bp) =>
+              data.scenario({ ...reference, minimum, execution, fee_bp: fee, slippage_bp }),
+            ),
+          ),
+        )
+        const wins = rows.filter((r) => (r.books.WG.net_return ?? 0) > 0).length
+        return (
+          <button
+            key={fee}
+            aria-pressed={current.setting.fee_bp === fee}
+            onClick={() => change({ fee_bp: fee })}
+            title={'Apply ' + fee + ' bp per side, keeping coverage, time and slippage fixed'}
+          >
+            <span>
+              {fee} bp fee{' '}
+              <strong>
+                {wins}/{rows.length} profitable
+              </strong>
+            </span>
+            <span className="win-cells" aria-hidden>
+              {rows.map((row) => (
+                <i
+                  key={key(row.setting)}
+                  className={tone(row.books.WG.net_return) + (row === current ? ' here' : '')}
+                />
+              ))}
+            </span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 function verdict(s: SettingResult) {
   if (s.lift === null) return 'Comparison withheld'
   const net = s.books.WG.net_return!
@@ -131,6 +174,7 @@ function verdict(s: SettingResult) {
 }
 export function PerformanceReview(props: Views & { risk: () => void }) {
   const { data, current: s, change, focus, choose, risk } = props
+  const maxNet = Math.max(0.0001, ...arms.map((a) => Math.abs(s.books[a].net_return ?? 0)))
   return (
     <>
       <div className="comparison-grid">
@@ -153,7 +197,7 @@ export function PerformanceReview(props: Views & { risk: () => void }) {
                 </tr>
               </thead>
               <tbody>
-                {arms.map((a) => {
+                {displayOrder(data).map((a) => {
                   const b = s.books[a]
                   return (
                     <tr className={focus === a ? 'selected' : ''} key={a}>
@@ -161,10 +205,24 @@ export function PerformanceReview(props: Views & { risk: () => void }) {
                         <button onClick={() => choose(a)} aria-pressed={focus === a}>
                           <Arm arm={a} />
                         </button>
-                        {tag(b) && <small className="amber">{tag(b)}</small>}
+                        {tag(b) && (!data.historical || !available(b)) && (
+                          <small className="amber">{tag(b)}</small>
+                        )}
                       </th>
                       <td>{available(b) ? ratio(b.end_nav) : 'Withheld'}</td>
-                      <td className={tone(b.net_return)}>{net(b.net_return)}</td>
+                      <td className={tone(b.net_return)}>
+                        {data.historical && b.net_return !== null && (
+                          <span className="net-bar" aria-hidden>
+                            <i
+                              style={{
+                                left: (b.net_return < 0 ? 50 + (49 * b.net_return) / maxNet : 50) + '%',
+                                width: (49 * Math.abs(b.net_return)) / maxNet + '%',
+                              }}
+                            />
+                          </span>
+                        )}
+                        {net(b.net_return)}
+                      </td>
                       <td>{pct(b.max_drawdown)}</td>
                       <td>{ratio(b.sharpe)}</td>
                       <td>{pct(b.mean_exposure)}</td>
@@ -177,18 +235,34 @@ export function PerformanceReview(props: Views & { risk: () => void }) {
             </table>
           </div>
           <small>
-            ¹ NAV units · Max DD uses confirmed closes. Provisional books include missing marks.
+            ¹ NAV units · Max DD uses confirmed closes.{' '}
+            {data.historical
+              ? 'All five portfolios are provisional due to missing marks.'
+              : 'Provisional books include missing marks.'}
           </small>
         </section>
         <aside className="panel pad validation-outcome" aria-live="polite">
           <h2>
             {verdict(s)}
-            {s.status === 'provisional' ? ' · Provisional' : ''}
+            {!data.historical && s.status === 'provisional' ? ' · Provisional' : ''}
           </h2>
-          <div className="validation-lead">
-            <b className={tone(s.lift)}>{delta(s.lift)}</b>
-            <span>WG minus W0</span>
-          </div>
+          {data.historical ? (
+            <div className="relative-gap">
+              <div>
+                <small>WG minus W0</small>
+                <strong className={tone(s.lift)}>{delta(s.lift)}</strong>
+              </div>
+              <div>
+                <small>WG minus momentum</small>
+                <strong className={tone(s.momentumLift)}>{delta(s.momentumLift)}</strong>
+              </div>
+            </div>
+          ) : (
+            <div className="validation-lead">
+              <b className={tone(s.lift)}>{delta(s.lift)}</b>
+              <span>WG minus W0</span>
+            </div>
+          )}
           <div className="policy-head">
             <small>Coverage</small>
             <small>W0</small>
@@ -211,10 +285,14 @@ export function PerformanceReview(props: Views & { risk: () => void }) {
               </button>
             )
           })}
-          <p>
-            W0 gives each rank ¼. WG gives strength and durability ⅓ each. Shock defence and recovery
-            share the last third. F5 controls entry.
-          </p>
+          {data.historical ? (
+            <FeeStrip {...props} />
+          ) : (
+            <p>
+              W0 gives each rank ¼. WG gives strength and durability ⅓ each. Shock defence and recovery
+              share the last third. F5 controls entry.
+            </p>
+          )}
         </aside>
       </div>
       <Heatmap {...props} />
@@ -222,16 +300,17 @@ export function PerformanceReview(props: Views & { risk: () => void }) {
   )
 }
 
-const metrics = ['WG − W0', ...arms] as const
+const metrics = ['WG − W0', 'WG − M', ...arms] as const
 const costs = fees.flatMap((fee_bp) => slips.map((slippage_bp) => ({ fee_bp, slippage_bp })))
 export function Robustness({ data, current, change, inspect }: Views & { inspect: () => void }) {
-  const [metric, show] = useState<(typeof metrics)[number]>('WG − W0')
+  const [metric, show] = useState<(typeof metrics)[number]>(data.historical ? 'WG' : 'WG − W0')
   const rows = [...data.scenarios.values()]
   const support = rows.filter((r) => r.profitableImprovement !== null)
   const wins = support.filter((r) => r.profitableImprovement).length
-  const score = (s: SettingResult) => (metric === 'WG − W0' ? s.lift : s.books[metric].net_return)
+  const score = (s: SettingResult) =>
+    metric === 'WG − W0' ? s.lift : metric === 'WG − M' ? s.momentumLift : s.books[metric].net_return
   const display = (s: SettingResult) =>
-    metric === 'WG − W0' ? delta(s.lift) : net(s.books[metric].net_return)
+    metric === 'WG − W0' || metric === 'WG − M' ? delta(score(s)) : net(s.books[metric].net_return)
   const { minimum, execution } = current.setting
   return (
     <>
@@ -245,8 +324,9 @@ export function Robustness({ data, current, change, inspect }: Views & { inspect
           <strong>
             {wins} of {support.length}
           </strong>{' '}
-          comparable settings. {rows.length - support.length} unavailable. These scenarios share
-          observations.
+          comparable settings.{' '}
+          {rows.length > support.length && `${rows.length - support.length} unavailable. `}
+          These settings share one history.
         </p>
         <div className="tablewrap" tabIndex={0}>
           <table aria-label="Configuration robustness matrix">
@@ -306,6 +386,22 @@ export function Robustness({ data, current, change, inspect }: Views & { inspect
       <section className="panel pad cost-comparison">
         <div className="row">
           <h2>How sensitive is WG to costs?</h2>
+          {data.historical && (
+            <span className="cost-shift">
+              {fees.map((fee) => {
+                const subset = rows.filter((s) => s.setting.fee_bp === fee)
+                return (
+                  <span key={fee}>
+                    {fee} bp ·{' '}
+                    <b>
+                      {subset.filter((s) => (s.books.WG.net_return ?? 0) > 0).length}/{subset.length}
+                    </b>{' '}
+                    profitable
+                  </span>
+                )
+              })}
+            </span>
+          )}
           <button className="link" onClick={inspect}>
             Open selected books <ArrowRight />
           </button>
@@ -385,7 +481,7 @@ export function RiskAndHalt({ data, current: s, focus, choose }: Views) {
               <small>Worst</small>
               <small>Halt close</small>
             </div>
-            {arms.map((arm) => {
+            {displayOrder(data).map((arm) => {
               const row = books[arm]
               const dd = row.max_drawdown
               return (
@@ -436,6 +532,7 @@ export function RiskAndHalt({ data, current: s, focus, choose }: Views) {
               {b.stale_days}
               {tag(b) && ' · ' + tag(b)}
             </Row>
+            {data.historical && <Row label="Signals skipped after halt">{b.halt_skip}</Row>}
             <Row label="Stop overruns">{b.stop_overruns ?? 'Unavailable'}</Row>
             <Row label="Loss budget breaches">{b.loss_breaches ?? 'Unavailable'}</Row>
           </div>
@@ -456,12 +553,32 @@ export function RiskAndHalt({ data, current: s, focus, choose }: Views) {
             The split measures timing only.
           </p>
         </div>
-        <Metric label="Through halt">{split.trigger ? delta(split.through_pp) : 'N/A'}</Metric>
-        <Metric label="After halt">{split.trigger ? delta(split.after_pp) : 'N/A'}</Metric>
+        <Metric cls={tone(split.through_pp)} label="Through halt">
+          {split.trigger ? delta(split.through_pp) : 'N/A'}
+        </Metric>
+        <Metric cls={tone(split.after_pp)} label="After halt">
+          {split.trigger ? delta(split.after_pp) : 'N/A'}
+        </Metric>
         <Metric label="Final lift" cls={tone(s.lift)}>
           {delta(s.lift)}
         </Metric>
       </section>
+      {data.historical && (
+        <section className="panel pad risk-costs">
+          <div>
+            <h2>{focus} · What remained after costs?</h2>
+            <p>NAV units from 100 · Slippage and fees reduce price P&amp;L.</p>
+          </div>
+          <Metric label="Gross price P&L">
+            {b.gross === null ? 'Unavailable' : signed(b.gross, 3)}
+          </Metric>
+          <Metric label="Fees">{signed(-b.fees || 0, 3)}</Metric>
+          <Metric label="Slippage">{signed(-b.slippage || 0, 3)}</Metric>
+          <Metric cls={tone(b.net_return)} label="Net P&L">
+            {b.net_return === null ? 'Unavailable' : signed(b.end_nav! - 100, 3)}
+          </Metric>
+        </section>
+      )}
     </>
   )
 }
@@ -539,7 +656,7 @@ export function Confidence({ data }: { data: ValidationData }) {
         <small>
           {method === 'Block'
             ? 'Paired 20-session blocks · 2,000 draws · At least 1,900 valid draws required.'
-            : 'Bartlett HAC with ' + method.slice(4) + ' live lags · 20 lags is primary.'}{' '}
+            : 'Bartlett HAC with ' + method.slice(4) + ' session lags · 20 lags is primary.'}{' '}
           At least 20 usable pairs required.
         </small>
       </section>
@@ -562,6 +679,41 @@ export function Coverage({ data, current, change }: Views) {
   const { execution } = current.setting
   return (
     <>
+      {data.historical && (
+        <section className="panel pad coverage-pair">
+          <div>
+            <h2>How does coverage change WG?</h2>
+            <p>
+              Compare the same clock and costs. 60/60 is primary. The 58/60 sensitivity allows two
+              missing pairs.
+            </p>
+          </div>
+          {minima.map((minimum) => {
+            const b = data.scenario({ ...current.setting, minimum }).books.WG
+            return (
+              <button
+                key={minimum}
+                aria-pressed={current.setting.minimum === minimum}
+                onClick={() => change({ minimum })}
+              >
+                <b>{minimum}/60</b>
+                <span>
+                  <small>Net</small>
+                  <strong className={tone(b.net_return)}>{net(b.net_return)}</strong>
+                </span>
+                <span>
+                  <small>Max DD</small>
+                  <strong>{pct(b.max_drawdown)}</strong>
+                </span>
+                <span>
+                  <small>Halt close</small>
+                  <strong>{when(b.halt)}</strong>
+                </span>
+              </button>
+            )
+          })}
+        </section>
+      )}
       <div className="comparison-grid support-grid">
         <section className="panel pad">
           <h2>How often could the portfolios invest?</h2>
@@ -628,12 +780,12 @@ export function Coverage({ data, current, change }: Views) {
                 <tr>
                   <th>Book</th>
                   <th>Mean exposure</th>
-                  <th>Invested groups</th>
+                  <th>Invested cohorts</th>
                   <th>Stale</th>
                 </tr>
               </thead>
               <tbody>
-                {arms.map((arm) => {
+                {displayOrder(data).map((arm) => {
                   const b = current.books[arm]
                   return (
                     <tr key={arm}>

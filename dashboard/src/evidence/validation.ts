@@ -48,6 +48,11 @@ const book = z.object({
   nav: z.never().optional(),
   stop_overruns: count.optional(),
   loss_breaches: count.optional(),
+  blocked_exit_days: count.optional(),
+  stop: count.optional(),
+  sells: count.optional(),
+  stop_shortfall: n.nullable().optional(),
+  halt_skip: count.optional(),
 })
 const gateCounts = z.strictObject({
   ADMIT: count,
@@ -104,9 +109,8 @@ const comparison = z.object({
   halt,
 })
 
-// C5B v1 fields used by the dashboard. There is no historical reader or
-// runtime switch. The input must also pass the synthetic-only envelope below.
-const report = z.object({
+// Both readers check their own source envelope before indexing the same named tables.
+export const report = z.object({
   schema: z.literal('fortitude.c5b.validation.v1'),
   timezone: z.literal('IST'),
   protocol: z.literal('R5A'),
@@ -164,11 +168,12 @@ export type SettingResult = {
   setting: Setting
   books: Record<Strategy, ResultBook>
   lift: number | null
+  momentumLift: number | null
   profitableImprovement: boolean | null
   split: z.infer<typeof halt>
   status: z.infer<typeof comparison>['status']
 }
-export type ValidationData = ReturnType<typeof parsePreview>
+export type ValidationData = ReturnType<typeof indexTables>
 function check(ok: unknown, label: string): asserts ok {
   if (!ok) throw Error('Validation dashboard · ' + label)
 }
@@ -287,11 +292,14 @@ function checkPair(row: z.infer<typeof comparison>, a: ResultBook, b: ResultBook
 }
 
 export function parsePreview(value: unknown) {
-  const doc = preview.parse(value)
+  return indexTables(preview.parse(value), 2001)
+}
+
+export function indexTables(doc: z.infer<typeof report>, start: 2001 | 2022) {
   const { months, sessions, coverage, scheduled, in_bounds, calendar_counts } = doc
   check(
     months.every(
-      (m, i) => m === String(2001 + Math.floor(i / 12)) + '-' + String((i % 12) + 1).padStart(2, '0'),
+      (m, i) => m === String(start + Math.floor(i / 12)) + '-' + String((i % 12) + 1).padStart(2, '0'),
     ),
     'Month labels',
   )
@@ -330,6 +338,11 @@ export function parsePreview(value: unknown) {
   }
   const scenarios = new Map<string, SettingResult>()
   const intervals = new Map<string, z.infer<typeof daily>>()
+  const momentum = new Map(
+    doc.comparisons
+      .filter((c) => c.pair === 'WG-M')
+      .map((c) => [key({ ...c, sizing: 'ATR' }), c.lift_pp]),
+  )
   const seen = new Set<string>()
   for (const row of doc.comparisons) {
     const { minimum, execution, fee_bp, slippage_bp, pair } = row
@@ -363,6 +376,7 @@ export function parsePreview(value: unknown) {
         setting,
         books: group,
         lift: row.lift_pp,
+        momentumLift: momentum.get(id) ?? null,
         profitableImprovement: row.profitable_improvement,
         split: row.halt,
         status: row.status,
@@ -370,6 +384,7 @@ export function parsePreview(value: unknown) {
     }
   }
   return {
+    historical: start === 2022,
     months,
     sessions,
     audit: doc,

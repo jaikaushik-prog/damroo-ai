@@ -1,3 +1,4 @@
+import { readHistorical } from '../src/evidence/historicalValidation.ts'
 import { parsePreview } from '../src/evidence/validation.ts'
 import { publishedPortfolio } from './portfolio.mjs'
 import { attribution } from '../src/engine/attribution.ts'
@@ -54,3 +55,9 @@ parsePreview(read('validation-preview'))
 // Separate from both synthetic projections and gross R3B diagnostics.
 const published = new URL('../../examples/c3c/aggregate.json', import.meta.url)
 save('c3c', publishedPortfolio(readFileSync(published, 'utf8')))
+
+// Read only the fixed, approved C5B aggregate. A missing or changed
+// publication fails the build. Never fill this slot with the preview.
+const validation = readFileSync(new URL('../../examples/c5b/dashboard.json', import.meta.url), 'utf8')
+await readHistorical(validation)
+writeFileSync(new URL('c5b.json', folder), validation)

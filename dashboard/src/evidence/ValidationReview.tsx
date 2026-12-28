@@ -1,51 +1,46 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { ArrowRight, FlaskConical, LockKeyhole, RotateCcw } from 'lucide-react'
+import { FlaskConical, RotateCcw, Info } from 'lucide-react'
 import { Head, Segments } from '../ui/base'
 import { fees, slips, minima, times, key, type Setting } from './settings'
 import { Option } from './Simulation'
 import type { ValidationData } from './validation'
+import type { HistoricalValidation } from './historicalValidation'
 import { reference, type Strategy } from './validationSettings'
 import { PerformanceReview, Robustness, RiskAndHalt, Confidence, Coverage } from './ValidationViews'
 
 const tabs = ['Performance', 'Robustness', 'Drawdown & halt', 'Confidence', 'Coverage'] as const
 type Tab = (typeof tabs)[number]
 
-function Pending({ openPreview }: { openPreview: () => void }) {
+type Source = ValidationData | HistoricalValidation
+async function loadPreview() {
+  const [module, { parsePreview }] = await Promise.all([
+    import('../../.generated/validation-preview.json?raw'),
+    import('./validation'),
+  ])
+  return parsePreview(JSON.parse(module.default))
+}
+async function loadPublication() {
+  const [module, { readHistorical }] = await Promise.all([
+    import('../../.generated/c5b.json?raw'),
+    import('./historicalValidation'),
+  ])
+  return readHistorical(module.default)
+}
+
+function Finding({ data }: { data: HistoricalValidation }) {
+  const n = data.scenarios.size
+  const profit = data.summary.left_profitable.positive
+  const losses = [...data.scenarios.values()].filter(
+    (s) => s.books.WG.net_return !== null && s.books.WG.net_return < 0,
+  ).length
   return (
-    <section className="panel validation-pending">
-      <div>
-        <h2>Awaiting the reviewed aggregate</h2>
-        <p>
-          The single C5A run is complete. The C5B results await owner review. No validation returns are
-          displayed here.
-        </p>
-        <div className="pending-sequence">
-          <span>Run complete</span>
-          <span>Review pending</span>
-          <span>
-            <LockKeyhole /> Evaluation sealed
-          </span>
-        </div>
-        <button className="secondary" onClick={openPreview}>
-          <FlaskConical /> Open synthetic preview <ArrowRight />
-        </button>
-        <p>Explore the interface with invented dates and values.</p>
-      </div>
-      <div>
-        <h2>What would count as improvement?</h2>
-        <p>
-          WG needs a positive after-cost return and a lead over W0. The primary setting uses 60/60, ATR,
-          09:20 IST, a 20 bp fee per side and no extra slippage.
-        </p>
-        <p>
-          <strong>W0 · Original baseline</strong>Each of the four ranking factors gets one quarter.
-        </p>
-        <p>
-          <strong>WG · Experimental challenger</strong>Shock defence and recovery share one third.
-          Strength and durability each receive one third. F5 still controls entry.
-        </p>
-      </div>
-    </section>
+    <>
+      <strong className="gain">
+        WG earned a profit in {profit} of {n}
+      </strong>{' '}
+      and <strong className="loss">lost money in {losses}.</strong> It beat conventional momentum in{' '}
+      {data.momentum.positive_lift.positive} of {n}.
+    </>
   )
 }
 
@@ -58,14 +53,16 @@ export function Validation({
   openPreview: () => void
   children: ReactNode
 }) {
-  const [data, store] = useState<ValidationData>()
+  // The parent keys this component by source. Never retain a result, setting,
+  // partial load or error when moving between validation and the fixture.
+  const [data, store] = useState<Source>()
   const [failed, fail] = useState(false)
   useEffect(() => {
-    if (!preview || data) return
     let active = true
-    Promise.all([import('../../.generated/validation-preview.json?raw'), import('./validation')])
-      .then(([module, { parsePreview }]) => {
-        if (active) store(parsePreview(JSON.parse(module.default)))
+    const pending = preview ? loadPreview() : loadPublication()
+    pending
+      .then((d) => {
+        if (active) store(d)
       })
       .catch(() => {
         if (active) fail(true)
@@ -73,41 +70,86 @@ export function Validation({
     return () => {
       active = false
     }
-  }, [preview, data])
+  }, [preview])
+  const history = data && 'summary' in data ? data : null
+  const lead = history?.summary.positive_lift
+  const title =
+    history && lead
+      ? 'WG beat W0 in ' +
+        (lead.all_settings ? 'all ' + lead.positive : lead.positive + ' of ' + history.scenarios.size) +
+        ' settings'
+      : 'Historical validation'
   return (
     <>
       <Head
-        title={preview ? 'Did group weighting improve returns?' : 'What did validation show?'}
+        title={preview ? 'Did group weighting improve returns?' : title}
         sub={
           preview ? (
             <>
               <strong className="amber">Synthetic preview · 2001–2002.</strong> All dates and results
               here are invented.
             </>
+          ) : history ? (
+            <Finding data={history} />
           ) : (
-            'January 2022 – December 2023 · Descriptive comparison · Separate from development.'
+            'January 2022 – December 2023 · Descriptive historical simulation.'
           )
         }
       >
         {children}
       </Head>
-      {!preview ? (
-        <Pending openPreview={openPreview} />
-      ) : failed ? (
+      {failed ? (
         <p role="alert" className="panel pad loss">
-          Synthetic preview unavailable. The local fixture is missing or inconsistent. Regenerate the
-          dashboard fixtures.
+          {preview
+            ? 'Synthetic preview unavailable. Regenerate the local fixture.'
+            : 'Historical validation unavailable. Rebuild with the approved C5B export. No substitute results are shown.'}
         </p>
       ) : data ? (
-        <Workspace data={data} />
+        <Workspace data={data} openPreview={openPreview} />
       ) : (
-        <p role="status">Checking the synthetic fixture…</p>
+        <p role="status">Checking {preview ? 'the synthetic fixture' : 'the approved publication'}…</p>
       )}
     </>
   )
 }
 
-function Workspace({ data }: { data: ValidationData }) {
+function Limitations({ data }: { data: HistoricalValidation }) {
+  return (
+    <section className="panel pad validation-notes" id="c5b-notes">
+      <h2>Why is WG still experimental?</h2>
+      <div>
+        <p>
+          <strong>Chosen after development.</strong> W0 gives each factor ¼. WG gives strength and
+          durability ⅓ each, and shock defence and recovery ⅙ each. F5 still gates entry.
+        </p>
+        <p>
+          <strong>One shared period.</strong> The {data.scenarios.size} settings use the same history.
+          The primary comparison requires both a profit and a lead over W0. Sensitivities cannot replace
+          it.
+        </p>
+        <p>
+          <strong>Uncertain advantage.</strong> The primary 95% interval includes zero. The export lacks
+          the daily market control needed to measure adjusted alpha. Fills and investability remain
+          unverified.
+        </p>
+      </div>
+      <details>
+        <summary>Scope and limitations of the published export</summary>
+        <ul>
+          {data.limitations.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </details>
+    </section>
+  )
+}
+
+function Workspace({ data, openPreview }: { data: Source; openPreview: () => void }) {
+  const history = 'summary' in data ? data : null
+  const [notes, toggle] = useState(false)
+  const halted = data.audit.books.filter((b) => b.halt).length
+  const stale = data.audit.books.filter((b) => b.stale_days > 0).length
   const [tab, show] = useState<Tab>('Performance')
   const [focus, choose] = useState<Strategy>('WG')
   const [setting, set] = useState<Setting>(reference)
@@ -120,7 +162,7 @@ function Workspace({ data }: { data: ValidationData }) {
     choose('WG')
   }
   return (
-    <div className="simulation validation stack">
+    <div className={'simulation validation stack' + (history ? ' published' : '')}>
       <div className="row sim-config">
         <Segments items={tabs} value={tab} set={show} label="Validation view" />
         {fixed ? (
@@ -167,19 +209,47 @@ function Workspace({ data }: { data: ValidationData }) {
           </div>
         )}
       </div>
-      {!fixed && (
+      {history ? (
         <div className="validation-context row">
           <span>
             <strong>
-              {key(setting) === key(reference) ? 'Primary setting' : 'Sensitivity setting'}
+              {fixed
+                ? 'Reference settings'
+                : key(setting) === key(reference)
+                  ? 'Primary setting'
+                  : 'Sensitivity setting'}
             </strong>{' '}
-            · ATR · NAV starts at 100 · 8% closing halt
+            · ATR · Start 100 NAV · {halted} of {data.audit.books.length} halted · {stale} had missing
+            closes
           </span>
           <span>
             W0 · Original baseline <i /> WG · Experimental challenger
+            <button
+              className="link"
+              aria-expanded={notes}
+              aria-controls="c5b-notes"
+              onClick={() => toggle(!notes)}
+            >
+              <Info /> Why experimental?
+            </button>
           </span>
         </div>
+      ) : (
+        !fixed && (
+          <div className="validation-context row">
+            <span>
+              <strong>
+                {key(setting) === key(reference) ? 'Primary setting' : 'Sensitivity setting'}
+              </strong>{' '}
+              · ATR · NAV starts at 100 · 8% closing halt
+            </span>
+            <span>
+              W0 · Original baseline <i /> WG · Experimental challenger
+            </span>
+          </div>
+        )
       )}
+      {history && notes && <Limitations data={history} />}
       {tab === 'Performance' ? (
         <PerformanceReview {...props} risk={() => show('Drawdown & halt')} />
       ) : tab === 'Robustness' ? (
@@ -192,8 +262,19 @@ function Workspace({ data }: { data: ValidationData }) {
         <Coverage {...props} />
       )}
       <div className="row references">
-        <span>Synthetic preview · Invented sessions only · C5B v1 layout</span>
-        <span>Descriptive only · No inference of investability or a persistent advantage</span>
+        {history ? (
+          <>
+            <span>C5B · 2022–2023 · Provisional simulation · Assumed fills · No proof of alpha</span>
+            <button className="link" onClick={openPreview}>
+              <FlaskConical /> Open synthetic preview
+            </button>
+          </>
+        ) : (
+          <>
+            <span>Synthetic preview · Invented sessions only · C5B v1 layout</span>
+            <span>Descriptive only · No inference of investability or a persistent advantage</span>
+          </>
+        )}
       </div>
     </div>
   )

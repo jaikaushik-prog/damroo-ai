@@ -50,17 +50,14 @@ export async function verifyValidation({
   assert.equal(await period.inputValue(), 'Development')
   assert.deepEqual(await period.locator('option').allTextContents(), [
     'Development 2016–2021',
-    'Validation 2022–2023',
-    'Reserved evaluation — sealed',
+    'Historical validation 2022–2023',
+    'Reserved evaluation 2024–2025 — sealed',
   ])
   assert.ok(await period.locator('option').last().isDisabled())
   await period.selectOption('Validation')
   await page.waitForURL(origin + '/#validation')
-  await see('Awaiting the reviewed aggregate')
-  assert.doesNotMatch(await text(), /₹|−8\.48%|W0 net|Synthetic preview ·|Outcome hidden/)
-  assert.equal(await page.locator('table,.timeplot,.validation').count(), 0)
+  await page.locator('.published').waitFor()
   assert.ok(!requests.some((url) => url.includes('/validation-preview-')))
-  await capture('validation-pending')
   await click('Open synthetic preview')
   await ledger.waitFor()
   await checkSource()
@@ -210,8 +207,9 @@ export async function verifyValidation({
     }
   }
   await click('Back to validation')
-  await see('Awaiting the reviewed aggregate')
-  await noOverflow('validation pending mobile')
+  await page.locator('.published').waitFor()
+  await see('WG beat W0 in all 24 settings')
+  await noOverflow('historical validation mobile')
   await period.selectOption('Development')
   await page.locator('.timeplot').waitFor()
   await see('−8.48%')
@@ -220,7 +218,8 @@ export async function verifyValidation({
   await ledger.waitFor()
   await checkSource()
   await click('Previous step')
-  await see('Awaiting the reviewed aggregate')
+  await page.locator('.published').waitFor()
+  await see('WG beat W0 in all 24 settings')
   assert.ok(!requests.some((url) => url.includes('/open-') || url.includes('/reserved')))
   await click('Reset demo')
   await resize(1366, 768)
