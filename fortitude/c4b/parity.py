@@ -49,7 +49,12 @@ def parity():
     for key in ("calendar", "starting_nav", "columns", "books", "comparison_columns",
                 "differences", "months", "monthly", "primary_nav", "endpoint_columns", "endpoints"):
         check(result[key] == expected[key], key + "_drift")
-    for k, v in result["audit"].items():
+    # The original C3C report carries one combined outage count. Reconcile
+    # the two additional lists separately and compare every legacy field.
+    current = result["audit"].copy()
+    missing = current.pop("history_unobserved") + current.pop("target_unobserved")
+    require(len(missing) == audit["outages"] and missing == sorted(set(missing)))
+    for k, v in current.items():
         check(expected["audit"][k] == v, "audit_drift")
     return dict(schema="fortitude.c4b.parity.v1", source="guarded_development",
                 matched=True, books=len(result["books"]), monthly_rows=len(result["monthly"]),

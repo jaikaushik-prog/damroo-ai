@@ -7,7 +7,7 @@ from c1b.observe import FIRST
 from fortitude.c3c.choices import GATES
 from fortitude.c3c.report import number
 from fortitude.c4b.formation import form
-from fortitude.c4b.report import KEYS, METRICS
+from fortitude.c4b.report import KEYS, METRICS, unobserved_sessions
 from r4c.ledger import CLOCKS
 from r4c.selection import ARMS as MATCHED, endpoint
 from .core import ARMS, GRID, LABEL, RULES, W0, WG, extend, simulate
@@ -88,8 +88,9 @@ def aggregate(block, panel, frames, plans, runs, provenance):
                 scope="Fixed ATR comparison. Hypothetical fills. Economic continuity unverified.",
                 coefficients={"W0": list(W0), "WG": list(WG)}, block=block.name, starting_nav=100,
                 first_index=block.lo, calendar=days, months=months, signals=list(block.signals),
-                rejected=rejected, audit=dict(scheduled=len(frames), rejected_boundary=len(rejected),
-                                               coverage=coverage_by_q),
+                rejected=rejected,
+                audit=dict(scheduled=len(frames), rejected_boundary=len(rejected),
+                           coverage=coverage_by_q, **unobserved_sessions(block, panel, provenance)),
                 matched_columns_bp=["gross", "limit", "net_20", "net_40"],
                 columns=KEYS+["arm"]+METRICS[:-1]+["gross"], books=books, monthly=rates,
                 monthly_pnl=pnl, primary_nav=paths, reasons=reasons,

@@ -2,10 +2,10 @@
   "schema": "fortitude.c4b.checks.v1",
   "baseline": "ae511204e502ea347f21e11c791eb0ce9ad8a60b",
   "python": "3.13.14",
-  "engine_sha256": "d5500e6bad249f84e2231dac6ca4073bc78960313d91a7f62176b53a6cbd97da",
+  "engine_sha256": "51292cb2b57423bbeb6a82ab00c48a7ac9998a2596c084398b49acb1f6bf5735",
   "synthetic_sha256": {
-    "alpha": "faf260053d28c94b79ed52d9dc652b5079d01c7ca7ebfb0aeab772799492d42e",
-    "beta": "a29a50e5f895b73cf97c543f7dd77b678133d822fc643518d9c2c488111bb05f"
+    "alpha": "b32a9455fdfe1ba13a3f31d91ddf1e3fe3cdbb7847dce117c9863d10e8490d9c",
+    "beta": "1d388a898783e79d8b54a96d9ca1b6781e01fe424389a2d59b6ee0534a80c392"
   },
   "parity": {
     "books": 552,

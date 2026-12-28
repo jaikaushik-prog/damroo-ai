@@ -9,7 +9,7 @@ import re
 from c1b import custody
 from c1b.custody import direct, require
 from fortitude.c4a.__main__ import encode
-from fortitude.c4a.contract import BASE, CODE, check, fingerprint
+from fortitude.c4a.contract import BASE, CODE, ROOT, check, fingerprint
 from .approvals import APPROVED
 from .engine import Window, development_clock
 from .formation import form
@@ -25,14 +25,25 @@ SEGMENTS = {"validation": ("validation",), "reserved": ("validation", "reserved"
 INVENTED = {"alpha", "beta"}
 
 
+def engine_files():
+    """Bind import-time package code without changing C4A's historical pins."""
+    files = set(BASE + CODE + MODULES + ["config/c4a.json", "examples/c4a/reference.json"])
+    for name in tuple(files):
+        if name.endswith(".py"):
+            for package in Path(name).parents:
+                init = package / "__init__.py"
+                if package != Path(".") and (ROOT / init).is_file():
+                    files.add(init.as_posix())
+    return sorted(files)
+
+
 def preflight():
     check(hasattr(Path, "is_junction"), "python_path_guards")
     frozen()
     require(set(APPROVED) <= {"validation", "reserved"})
     require(all(re.fullmatch("[0-9a-f]{64}", x) for x in APPROVED.values()))
     return dict(schema="fortitude.c4b.preflight.v1", python=platform.python_version(),
-                engine_sha256=fingerprint(BASE + CODE + MODULES + [
-                    "config/c4a.json", "examples/c4a/reference.json"]),
+                engine_sha256=fingerprint(engine_files()),
                 approved=sorted(APPROVED))
 
 

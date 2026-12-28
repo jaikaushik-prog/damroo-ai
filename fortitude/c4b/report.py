@@ -18,6 +18,23 @@ METRICS = ("end_nav net_return cagr volatility sharpe max_drawdown mean_exposure
            "broken").split() + list(COUNTS) + ["passive_max_end_weight"]
 
 
+def unobserved_sessions(block, panel, provenance):
+    """Record presence is independent of supported prices, volume and trade hours."""
+    masks = [getattr(s, "seen", None) for s in panel]
+    if all(m is None or len(m) == 0 for m in masks):
+        # Legacy quote-only fixtures have no presence evidence. Never infer
+        # outages from their sparse marks or accept missing masks on real data.
+        require(block.name in ("alpha", "beta", "invented")
+                and provenance.get("source") in (None, "synthetic"))
+        return dict(target_unobserved=None, history_unobserved=None)
+    require(all(m is not None and len(m) == block.stop for m in masks))
+    target, history = [], []
+    for i, session in enumerate(block.sessions):
+        if not any(m[i] for m in masks):
+            (history if i < block.lo else target).append(session.day.isoformat())
+    return dict(target_unobserved=target, history_unobserved=history)
+
+
 def measure(book, ends, days):
     m, rates = summarize(book, ends)
     nav = [x[0] for x in book.history]
@@ -86,7 +103,8 @@ def build(block, panel, frames, policies, provenance, compare=None):
                 block=block.name, first_index=block.lo, signals=list(block.signals),
                 rejected=rejected, calendar=list(map(str, dates)), starting_nav=100,
                 audit=dict(scheduled=len(frames), rejected_boundary=len(rejected),
-                           coverage=coverage), columns=KEYS+["arm"]+METRICS, books=books,
+                           coverage=coverage, **unobserved_sessions(block, panel, provenance)),
+                columns=KEYS+["arm"]+METRICS, books=books,
                 months=list(ends), monthly=monthly, monthly_pnl=pnl, primary_nav=paths,
                 reasons=reasons, comparison_columns=KEYS+["F-"+a+"_pp" for a in
                     ("B", "M", "U", "O1", "O2", "O3", "O4", "O5")], differences=diffs,

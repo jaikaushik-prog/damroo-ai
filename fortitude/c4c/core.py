@@ -11,9 +11,10 @@ from r3b.choices import RULES, shortlist
 from r4c.formation import order
 from r4c.ledger import CONTROL, GRID
 
-C4B = "d5500e6bad249f84e2231dac6ca4073bc78960313d91a7f62176b53a6cbd97da"
-R4C = "cf8e19e0e7ba4c2fc2a8128e23ba089904f104e615cffe5b57af0c34b6a2791a"
+C4B = "51292cb2b57423bbeb6a82ab00c48a7ac9998a2596c084398b49acb1f6bf5735"
+R4C = "2453791565b2dd1b697d7db44f953819b394aff3aed7561b2f658f796b34825f"
 REFERENCE = """
+fortitude/c3c/__main__.py r4a/__init__.py r4c/__init__.py r4c/replay.py
 r4c/PROTOCOL.md r4c/formation.py r4c/ledger.py r4c/selection.py r4c/report.py
 r4c/checks.py r4c/evidence.md r4a/trace.py r4a/inference.py r4a/accounting.py
 r3b/study.py r3b/stats.py
