@@ -11,7 +11,7 @@ Before validation, record the source or unavailability of a fresh extension unde
 
 ## Frozen comparison
 
-Use C4C at `aeff7399f03f92a0f964b16c9f87300b48092246`, [R4C](r4c/PROTOCOL.md) ranking and [C3C](examples/c3c/PROTOCOL.md) execution with C4B's trim correction. Bold settings are primary.
+Use C4C at `75ee3d93243b317457b5dccdf2904cf000d642c6`, [R4C](r4c/PROTOCOL.md) ranking and [C3C](examples/c3c/PROTOCOL.md) execution with C4B's trim correction. Bold settings are primary.
 
 - Keep the provisional prior-basket reference, unranked pool and ≥60 joint names. Use **60/60** for F1 with 58/60 sensitivity. F2 keeps 54/60. Require ≥12 F3 and ≥8 F4 observations in 126 regular sessions.
 - Keep positive F1 among the top ⌈0.30N⌉. Select up to ten by local midrank votes in F1–F4 order. W0 uses (1,1,1,1) and WG (2,2,1,1). B takes the highest F1 scores. Break ties by ascending stable key. M and MG use positive raw momentum. Only M bypasses simple F5 veto or insufficient history. Missing current evidence blocks all new risk. Preserve exits.
