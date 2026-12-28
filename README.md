@@ -1,6 +1,6 @@
 # Fortitude
 
-**[Watch Jai Kaushik’s demo · 3:29](https://fortitude-demo-jai.tanmandrill64.chatgpt.site)** · [One-page proposal](submission/ONE-PAGER.md) · [Backtest report](submission/BACKTEST-REPORT.md)
+**[Open the interactive dashboard](https://fortitude-jai.tanmandrill64.chatgpt.site)** · **[Watch Jai Kaushik’s demo · 3:29](https://fortitude-demo-jai.tanmandrill64.chatgpt.site)** · [One-page proposal](submission/ONE-PAGER.md) · [Backtest report](submission/BACKTEST-REPORT.md)
 
 **Two stocks are both up 12%. Which gain is more likely to last?**
 
@@ -47,7 +47,9 @@ We fixed the rules first and ran validation once. The full picture, after costs 
 
 ## See it in 90 seconds
 
-**No installation:** look through the validation screens.
+[Launch Fortitude](https://fortitude-jai.tanmandrill64.chatgpt.site) and select **90s tour**. Choose Stock B to follow the video, or vote for A or cash to challenge it. For the historical comparison, [jump to the 2022–23 validation](https://fortitude-jai.tanmandrill64.chatgpt.site/#validation).
+
+You can also preview the validation screens below.
 
 [![Validation screen: WG up 2.65%, W0 down 1.73% and momentum down 2.10%, with monthly returns for five portfolios](dashboard/docs/demo-1080p/15-validation.png)](dashboard/docs/demo-1080p/15-validation.png)
 
