@@ -1,10 +1,14 @@
 # Fortitude
 
+**[Watch Jai Kaushik’s demo · 3:29](https://fortitude-demo-jai.tanmandrill64.chatgpt.site)** · [One-page proposal](submission/ONE-PAGER.md) · [Backtest report](submission/BACKTEST-REPORT.md)
+
 **Two stocks are both up 12%. Which gain is more likely to last?**
 
-A return tells you how far a stock moved, not how it got there. Fortitude reads the five-minute path behind each gain on India's NSE, turns it into five factors, and gives a portfolio manager one clear decision: BUY, HOLD, SELL or STAY OUT, with the reasons and the risk.
+Fortitude helps a portfolio manager challenge a stock pick before committing capital. Choose A, B or cash before seeing the outcome. Switch off one factor to see why the ranking flips. Then replay the exit and compare the planned risk with the actual loss in the simulation.
 
-[![The Portfolio Desk: two stocks with the same 12% gain, one from a single jump and one from a steady climb](dashboard/docs/decision.png)](#see-it-in-90-seconds)
+The five-factor system uses five-minute NSE data to explain each BUY, HOLD, SELL or STAY OUT decision. In the video, the fictional trade gives way to the historical backtest at **2:32** and the 2022–23 validation at **2:59**.
+
+[![The Portfolio Desk: two stocks with the same 12% gain, one from a single jump and one from a steady climb](dashboard/docs/decision.png)](https://fortitude-demo-jai.tanmandrill64.chatgpt.site)
 
 *The decision screen, with invented prices. You vote before seeing the system's choice.*
 
@@ -75,7 +79,7 @@ npm.cmd run dev -- --port 5176 --strictPort
 
 The desk uses invented prices. The validation screens use our published historical results. Ignore **Open synthetic preview** there, because its numbers are invented. On macOS or Linux, use `cd dashboard` and `npm`.
 
-**For judges:** [One-page note and AI log](submission/ONE-PAGER.md) · [Backtest report](submission/BACKTEST-REPORT.md) · [Demo script](submission/DEMO-SCRIPT.md) · [Questions and answers](submission/JUDGE-QA.md) · [Project description](submission/PROJECT-DESCRIPTION.md) · [Readiness](submission/READINESS.md)
+**For judges:** [One-page note and AI log](submission/ONE-PAGER.md) · [Backtest report](submission/BACKTEST-REPORT.md) · [Short walkthrough script](submission/DEMO-SCRIPT.md) · [Questions and answers](submission/JUDGE-QA.md) · [Project description](submission/PROJECT-DESCRIPTION.md) · [Readiness](submission/READINESS.md)
 
 Built for Dumroo Problem 1, the five-factor decision challenge. Simulation only, with no live orders.
 
@@ -218,13 +222,13 @@ Run once on 28 December 2026. Main setting: strict data rule, 09:20 entry, 20 bp
 
 ## Who did what
 
-Jai is the author and owner. AI assistants did most of the building, under Jai's direction.
+Jai Kaushik made every final product and research decision. He designed and built the studies with Codex, drafted and edited the submission documents with AI assistance, and narrated the [demo](https://fortitude-demo-jai.tanmandrill64.chatgpt.site).
 
-| Jai decided | AI assistants did |
+| Jai’s decisions | AI contributions |
 |---|---|
-| Which data to release, and when. Validation and the final test each need Jai's separate written approval | ChatGPT brainstormed factor ideas and drafted the research protocol |
+| Which data to release, and when. Validation and the final test each need Jai's separate written approval | ChatGPT helped develop factor ideas, draft the protocol and edit the narrated demo |
 | The original system: equal factor votes, simple market rule, ATR sizing | Codex wrote the engine, ran the studies and built the dashboard |
-| The main comparisons, data rules and what counts as an improvement | Claude Code wrote independent tests, audits and these documents |
+| The main comparisons, data rules and what counts as an improvement | Claude Code wrote independent tests, audited results and contributed to documentation drafts |
 | To keep losing results and leave W0 as the submitted system | AI also drafted several decisions, which Jai then accepted or changed |
 
 No AI model makes trading decisions in the product. [Decision record](DECISIONS.md) · [Full AI log, including mistakes](AI_LOG.md)

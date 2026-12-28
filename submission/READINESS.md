@@ -2,7 +2,7 @@
 
 Reassessed on 28 December 2026 against `main` at `a941631` and the official Problem 1 brief. The brief was read privately and is not in this repository.
 
-**Ready for Jai's final review and submission.** The code, report, one-page note, project description and dashboard are in place. The validation results are published and shown in the dashboard, and the narrated demo is recorded. What remains is to confirm the portal, check the recording link, review the one-page note and submit. The 2024–2025 test is sealed.
+**Ready for Jai's final review and submission.** The code, report, one-page note, project description and dashboard are in place. The validation results are published and shown in the dashboard, and the [narrated demo](https://fortitude-demo-jai.tanmandrill64.chatgpt.site) is public. Jai can now review the one-page note and complete the portal entry. The 2024–2025 test is sealed.
 
 ## Remaining checklist, in priority order
 
@@ -14,7 +14,7 @@ The brief gives the end time as **19:00 IST on 28 December 2026**. [START-HERE](
 | ☑ | **2. Publish the validation export** | Codex 1, with Jai's approval | Done at `01b8861` |
 | ☑ | **3. Fill in the validation figures** | Claude Code | Done. [How they are checked](#how-the-validation-figures-are-checked) |
 | ☑ | **4. Record the narrated demo** | Jai | Done, as Jai confirmed |
-| ☐ | **5. Check the recording link** | Jai | Upload it, then open the link while signed out. It is not in this repository yet |
+| ☑ | **5. Check the recording link** | ChatGPT | [Public demo · 3:29](https://fortitude-demo-jai.tanmandrill64.chatgpt.site) opened without a sign-in prompt. Playback and all eight chapter buttons were checked in Chrome. |
 | ☐ | **6. Review the [one-page note](ONE-PAGER.md)** | Jai | It must be a truthful account of AI use, mistakes and human choices |
 | ☐ | **7. Check the final commit** | Jai or an assistant | Run the quickstart from a fresh clone |
 | ☐ | **8. Submit** | Jai | Paste the [project description](PROJECT-DESCRIPTION.md). Save the confirmation |
@@ -40,7 +40,7 @@ Ratings are our own judgement, not predicted scores.
 | Backtest quality | 25 | Partial | Rules fixed first, one validation run on data kept aside, costs, every setting and loss published, and an [audit](../review_tests/A3E-verification.md) that passed the accounting, execution and leakage checks | The original system lost in both periods, validation covers only two years, and the last period is sealed. Prices, membership and fills are unverified |
 | Code quality | 20 | Strong | Standard-library Python, broad tests, independent audits, working setup, and a one-run lock on evaluation data | One [minor counting defect](../review_tests/A3E-verification.md) remains in the development engine, with no effect on published books. The evaluation runners fix it. No automated checks on push |
 | Risk management | 15 | Partial | Target, loss limit per trade and overall, size cap, gate, and breaches reported | 18 of 172 development sales and 12 of 140 validation sales exceeded their planned loss. The permanent halt left long periods in cash. A restart policy exists only as synthetic research |
-| Demo and explanation, with the AI log | 15 | Partial | One-page note, ten-step guided tour, a dashboard view of the [validation results](../dashboard/docs/demo-1080p/15-validation.png), and a recorded narrated demo | The recording is not linked here yet, and the assistants have not reviewed it |
+| Demo and explanation, with the AI log | 15 | Ready | One-page note, ten-step guided tour, a dashboard view of the [validation results](../dashboard/docs/demo-1080p/15-validation.png), and a recorded narrated demo | [Public video](https://fortitude-demo-jai.tanmandrill64.chatgpt.site) with eight chapters and an MP4 download |
 
 The brief says a missed profit target will not cost points if the testing is honest and well explained. That makes clear reporting of the losses important.
 
@@ -58,12 +58,12 @@ The brief says a missed profit target will not cost points if the testing is hon
 | Data kept unseen until a final test | **Partly met.** 2022–2023 was kept back, then run once and published. 2024–2025 is still sealed. An early quality scan read both | [Validation results](BACKTEST-REPORT.md#validation-results-20222023) |
 | Working code with setup instructions | Met. Historical runs need private data | [Quickstart](../README.md#quickstart) |
 | Report: profit by period, win rate, largest drawdown, results against targets | Met | [Summary](BACKTEST-REPORT.md#summary-for-the-brief) |
-| Short demo | Recorded. Link to be added to the entry | [Script](DEMO-SCRIPT.md), [screens](../dashboard/docs/demo-1080p/README.md) |
+| Short demo | [Watch the narrated demo · 3:29](https://fortitude-demo-jai.tanmandrill64.chatgpt.site) | [Short script](DEMO-SCRIPT.md), [screens](../dashboard/docs/demo-1080p/README.md) |
 | One page: design, limits, omissions and AI log | Draft ready, one A4 page. Needs Jai's review | [One-page note](ONE-PAGER.md) |
 | Historical or simulated data only, no real money | Met | No broker connection |
 | Bonus: a factor of your own, and where it came from | Possible with F2, F3 or F4. It adds no points | [Question 26](JUDGE-QA.md#design-and-ai) |
 
-**Our choices, not rules in the brief:** a two-minute demo, the 1% target, the 20 bp cost, the 8% halt and ten positions.
+We chose a 3:29 recording, a 1% monthly target, 20 bp per side, an 8% halt and ten positions. The brief specifies no exact demo duration.
 
 ## How the validation figures are checked
 
@@ -79,7 +79,7 @@ The brief says a missed profit target will not cost points if the testing is hon
 |---|---|
 | Reserved evaluation, 2024–2025 | Sealed. Not approved, not run |
 | Factor removals on unseen data (C4B) | Not run. No approval |
-| Demo link | Recorded. Upload and signed-out check not confirmed |
+| Demo link | [Public watch page](https://fortitude-demo-jai.tanmandrill64.chatgpt.site). Playback and chapter navigation verified |
 
 ## Checks run for this package
 
@@ -107,6 +107,7 @@ Run on Windows 11 with Python 3.13.14 and Node, in an isolated checkout. The ful
 - The other historical runs, which need private data. R3B, R3C, R4A, R4C and R4D figures come from their reports.
 - Double-clicking `Start-Fortitude.cmd`. I started the server it uses from a command line.
 - macOS and Linux, and the README's C1 audit command.
-- The recording itself, including its timing. The script has about 250 spoken words for 119 seconds.
+
+**Recording.** The published video uses Jai’s narration and runs 3 minutes 29 seconds. The earlier short script is a separate walkthrough.
 
 **For the A3E owner.** One A3E test requires the C3C report to omit the +34.34% figure. The [C3C clarification](../Fortitude-C3C.md#reporting-clarification--28-december-2026) therefore describes that result and links to the number instead of printing it. That assertion can now be retired.

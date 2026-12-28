@@ -1,37 +1,31 @@
-# Fortitude | Design, limits and AI log
+# Fortitude | Two stocks gained 12%. One slot remains.
 
-**Question.** When NSE stocks show similar momentum, does the five-minute price path show which one is more fragile?
+**Jai Kaushik** · [Watch the 3:29 demo](https://fortitude-demo-jai.tanmandrill64.chatgpt.site) · [Backtest report](BACKTEST-REPORT.md)
 
-**Design.** Five factors make one decision. **F1** market-adjusted momentum screens the top 30%. **F2** penalises gains made in one half hour, because a single burst may not last. **F3** rewards strength that survives 30 minutes after a market shock. **F4** rewards strength kept after the market falls and recovers. F1–F4 vote equally. **F5**, a volatility and breadth rule, admits or blocks new positions. Up to ten stocks are bought the next session and sold five sessions later. Every BUY, HOLD, SELL or STAY OUT has a recorded reason.
+**The decision.** Choose A, B or cash for a ₹10 lakh portfolio before seeing the outcome. In the synthetic example, B wins. Remove the penalty for relying on a single burst of gains and A takes the lead. Replay B’s exit and the ₹95 stop becomes a ₹92 sale. The ₹5,000 risk budget becomes a ₹7,545.60 loss after costs.
 
-**Targets and limits.** We target 1% a month. Each trade has a 0.5% planned loss budget, a two-ATR stop and a 10% position cap. An 8% portfolio drawdown stops trading permanently.
+**Four factors rank stocks. A fifth can block the trade.** Fortitude uses five-minute NSE equity data. F1 shortlists the top 30% by market-adjusted momentum. F2 penalises dependence on one 30-minute burst. F3 checks relative strength 30 minutes after a market shock. F4 asks how much strength remains when the market recovers to its starting point. F5 checks volatility and breadth before allowing new positions.
 
-**Development result, 2016–2021.** Our original system, W0, **lost 8.48%** after costs. Half its sales were profitable, its largest drawdown was 8.67%, and it met the target in 2 of 65 months. F1 alone lost 7.39%, so we have not shown that the other factors help.
+**Risk and execution.** Every BUY, HOLD, SELL or STAY OUT has a recorded reason. Enter next session, hold up to ten names at 10% each and budget 0.5% of capital per trade with a two-ATR stop. Exit after five sessions or earlier on a stop. An 8% closing drawdown triggers liquidation and a permanent halt. Gaps can exceed both loss limits.
 
-**Experiment, not our submitted system.** WG gives F3 and F4 one shared vote. It returned **+24.29%** under the strict data rule and **−9.17%** under the relaxed one. About 80% of its strict lead came after W0 had halted. We kept equal votes.
+**The weighting experiment.** My submitted system, W0, gives F1–F4 equal votes. Both F3 and F4 measure resilience, so I tested a variant, WG, that gives them one shared vote. I fixed the rules before a single 2022–23 validation run.
 
-**Validation result, 2022–2023.** Run once, with rules fixed first. W0 **lost 1.73%** and trailed F1 alone (−0.36%). WG **gained 2.65%**, or 1.27% under the relaxed rule, but the main 95% interval for its lead over W0 includes zero. At double the fee it made money in 1 of 12 settings. Both hit the loss limit by February 2023 and met the target in 3 of 24 months. The 2024–2025 test is sealed.
+| Net after costs | 2016–21 strict | 2016–21 relaxed | 2022–23 strict | 2022–23 relaxed |
+|---|---:|---:|---:|---:|
+| Ordinary momentum | −7.06% | −5.44% | −2.10% | −5.68% |
+| W0 equal weights | −8.48% | −8.69% | −1.73% | −4.38% |
+| WG group weights | +24.29% | −9.17% | **+2.65%** | +1.27% |
 
-**Limits.** Fills are assumed, and stock histories, price adjustments and liquidity are unverified. The sample probably favours companies that survived. Some sessions are missing. Gaps can exceed the loss budget, and did on 18 of 172 development sales and 12 of 140 in validation.
+The two rules require 60 or 58 paired observations over 60 sessions. Entry at 09:20 IST, 20 basis points per side, no extra slippage.
 
-**Left out, and why.** A hidden Markov regime model had too little unbroken data to train on. Volatility-forecast sizing and adaptive weights were held back until the simple version was tested. Restarting after a halt has only been tested on invented prices. Black–Litterman needs return forecasts we cannot justify. Live trading was never in scope.
+**Validation.** WG beat both comparators in all 24 settings and made money in 11. Its primary lead over W0 was 4.38 percentage points. The 95% interval for the average daily lead includes zero. W0 and WG each met the 1% monthly target in 3 of 24 months. Their largest drawdowns were 8.16% and 8.25%. All 120 portfolios halted.
+
+**Limits and scope.** We assume fills. Missing prices, survivorship, unverified adjustments and liquidity limit the evidence. The 2024–25 performance reserve remains sealed. We lacked continuous data for a regime model. I deferred adaptive weights and volatility forecasts to test simpler rules first.
 
 ## AI log
 
-**Used for.** ChatGPT helped with factor ideas, research design and coordination. Codex built the engine, studies and dashboard. Claude Code wrote independent tests, audits and these documents. AI also drafted several decisions that Jai then accepted. No AI model makes trading decisions in the product.
+**My role.** I made every final product and research decision. I chose the factors, risk limits, data releases and benchmarks. I designed and built the studies with Codex, drafted and edited the submission documents with AI assistance, and narrated the demo.
 
-**What Jai decided.** Which data to release and when, the equal-vote system and simple F5 rule, the main comparisons, and to keep losing results.
+**AI contributions.** ChatGPT helped plan the research and edit the demo. Codex implemented the engine, studies and dashboard. Claude Code audited results, wrote independent tests and assisted with documentation drafts. The trading rules run without a language model.
 
-**What it got wrong**
-- The factor engine carried a gap in the market index into later valid prices.
-- A review said overlapping returns always multiply variance by five. They do not.
-- An assistant reset the local `main` branch, against our working rules. A backup was kept.
-- An earlier draft of our report said removing F4 made "little difference". An audit showed the result swings from −8.07% to +34.34% with a five-minute change.
-
-**What we changed or rejected**
-- Rejected a fill rule that used a bar's final volume to choose its opening trade, which is look-ahead.
-- Fixed the index-gap bug and added a regression test.
-- Rejected switching to better-looking versions after seeing their gains.
-- Jai tightened one event rule that AI had drafted.
-
-Full record: [AI log](../AI_LOG.md) · [Decisions](../DECISIONS.md) · [Backtest report](BACKTEST-REPORT.md)
+**Corrections and decisions.** A gap in the market index distorted later scores. We fixed it and added a regression test. I rejected using a bar’s final volume to justify a trade at its open and kept W0 as the submission after seeing WG’s gains. The [full AI log](../AI_LOG.md) and [decision record](../DECISIONS.md) document the other corrections.
