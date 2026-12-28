@@ -1,8 +1,122 @@
 # Fortitude
 
-An NSE equities research project for the Dumroo five-factor decision challenge. We are testing whether the intraday path can distinguish stocks with similar momentum. No live orders.
+**Portfolio intelligence for evaluating momentum decisions in NSE equities.** Built for Dumroo Problem 1, the five-factor decision challenge. Historical simulation only, with no live orders.
 
-## Start here
+> **Current finding.** The full system **lost 8.48% after costs** in its primary 2016–2021 development simulation, behind the F1-only baseline (−7.39%) and ordinary momentum (−7.06%). We claim no trading edge. No out-of-sample test has been run.
+
+**For judges:** [One-page note](submission/ONE-PAGER.md) · [Backtest report](submission/BACKTEST-REPORT.md) · [Demo script](submission/DEMO-SCRIPT.md) · [Questions and answers](submission/JUDGE-QA.md) · [Readiness](submission/READINESS.md)
+
+## The problem
+
+Two stocks can show the same 60-session gain and carry very different risks. One may have jumped once and faded. The other may have climbed steadily and held up when the market fell. Fortitude tests whether five-minute price paths can tell them apart, and whether that improves decisions after costs.
+
+## The product
+
+A local dashboard walks through one portfolio decision. You vote on the last slot, see which factors drove the ranking, inspect the risk limits, then reveal what happened. Losses and vetoes are included. A separate view shows historical evidence.
+
+![Decision Review showing a synthetic loss reconciled to the whole portfolio](dashboard/docs/review-loss.png)
+
+*Synthetic example. A stop at ₹95 filled at ₹92, and the F1-only portfolio lost less.*
+
+## Five factors
+
+| Factor | Question | Role |
+|---|---|---|
+| F1 Market-adjusted momentum | How strong is the stock after removing market exposure? | Screens the top 30% and votes |
+| F2 Durability | Did the gain depend on one half hour? | Votes |
+| F3 Persistent defence | Did relative strength last 30 minutes after a market shock? | Votes |
+| F4 Recovery strength | Did the stock keep a gain after the market fell and recovered? | Votes |
+| F5 Market stability | Are volatility and breadth safe enough to enter? | Admits or blocks new positions |
+
+F1–F4 have equal votes. F5 currently uses a simple rule, and the planned hidden Markov model was deferred. Exact definitions are in the [research protocol](Fortitude-P03-Five-Factor-Protocol.md).
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Five-minute bars] --> B[Past-only factors F1-F4]
+  A --> C[Market gate F5]
+  B --> D[Rank and shortlist]
+  D --> E{Admit?}
+  C --> E
+  E -->|Yes| F[Size, limits and stops]
+  E -->|No| G[Stay out]
+  F --> H[Cash and position ledger]
+  H --> I[Reports]
+```
+
+| Part | Location |
+|---|---|
+| Factors | [`fortitude/factors`](fortitude/factors) |
+| Market gate | [`r3a`](r3a/README.md) |
+| Selection and ledger | [`fortitude/decisions.py`](fortitude/decisions.py), [`fortitude/ledger.py`](fortitude/ledger.py) |
+| Historical simulation | [`fortitude/c3c`](examples/c3c/README.md) |
+| Stock-choice studies | [`r3b`](r3b/README.md), [`r3c`](r3c/README.md) |
+| Dashboard | [`dashboard`](dashboard/README.md) |
+| Tests | [`tests`](tests), [`review_tests`](review_tests) |
+
+The dashboard uses synthetic cases and published historical aggregates. It does not yet show the C3C portfolio results.
+
+## Quickstart
+
+You need Python 3.13. The Python code uses only the standard library. No market data is required for these commands, run from the repository root:
+
+```sh
+python -B -m fortitude.c2a examples/c2a/scenario.json
+python -B examples/c2b/fixture.py | python -B -m fortitude.c2b - --arms M,B,F --summary
+python -B -m unittest discover -s tests -p "test_c2*.py"
+```
+
+On Windows, use `py -3.13` if `python` points to another version. For the dashboard you also need Node 22.18 or newer:
+
+```powershell
+Set-Location dashboard
+npm.cmd ci
+npm.cmd run fixtures
+npm.cmd run dev -- --port 5175 --strictPort
+```
+
+Then open <http://127.0.0.1:5175/>. Installing and generating fixtures took about five minutes in our check.
+
+## Historical findings
+
+Development data only, using as-stored prices and assumed fills.
+
+| Finding | Result |
+|---|---|
+| Full system, after costs | −8.48%, maximum drawdown −8.67%, halted September 2018 |
+| Against F1 alone and raw momentum | Behind by 1.09 and 1.43 percentage points |
+| Across all 48 settings | Every full-system run lost money |
+| Monthly target of 1% | Met in 2 of 65 months |
+| Stock choice before costs | −13.40 bp against F1 on 110 dates, 95% interval −57.07 to +30.27. Inconclusive |
+| Later diagnosis with the halt disabled | F +7.78%, F1 alone +23.49%. Exploratory only, and F still trailed |
+| Removing F3 | +31.19% under one coverage rule, −7.79% under the other. Not adopted |
+
+## Limitations
+
+- Historical membership, corporate actions, rupee units and executable liquidity are unverified. Survivorship bias is likely.
+- A [stricter study](Fortitude-C3B.md) requiring verified inputs could not admit a single trade.
+- Eighteen trading sessions are missing from the source data.
+- 2022 onwards has not been opened for performance. An early quality scan did read those files, so the reserve is not pristine.
+
+## Evidence
+
+| Topic | Link |
+|---|---|
+| Portfolio simulation | [C3C report](Fortitude-C3C.md), [frozen protocol](examples/c3c/PROTOCOL.md), [results JSON](examples/c3c/aggregate.json) |
+| Stock-choice studies | [R3B](Fortitude-R3B.md), [R3C](Fortitude-R3C.md) |
+| Diagnosis of the loss | [R4A](Fortitude-R4A.md) |
+| Data quality | [C1](outputs/C1.md), [C1B](outputs/C1B.md), [C1C](outputs/C1C.md) |
+| Independent review | [A3D verification](review_tests/A3D-verification.md) |
+| Decisions and AI use | [DECISIONS.md](DECISIONS.md), [AI_LOG.md](AI_LOG.md) |
+
+---
+
+## Technical setup and audit
+
+This section keeps the original working instructions for contributors.
+
+### Project entry points
 
 - [Launch the local Portfolio Intelligence dashboard](dashboard/README.md#run-from-a-fresh-checkout) for the five-screen synthetic rebalance demo.
 - [Latest commits](https://github.com/jaikaushik-prog/damroo-ai/commits/main/) and [AI log](AI_LOG.md) record what has landed and which checks have run.
@@ -19,13 +133,13 @@ From the repository root with Python 3.13, run `python -B -m fortitude.c2a examp
 
 ### Try the synthetic replay
 
-Open `demo/fortitude_replay/Fortitude-Replay.html` in a browser after cloning or downloading the repo. No installation, server or market files are needed. Compare the three fictional decisions, reveal the fills, and change the delayed exit price under **Exit stress**. The [replay README](demo/fortitude_replay/README.md) explains the JSON interface and test commands. These examples exercise execution arithmetic. Historical factor performance remains untested at this checkpoint.
+Open `demo/fortitude_replay/Fortitude-Replay.html` in a browser after cloning or downloading the repo. No installation, server or market files are needed. Compare the three fictional decisions, reveal the fills, and change the delayed exit price under **Exit stress**. The [replay README](demo/fortitude_replay/README.md) explains the JSON interface and test commands. These examples exercise execution arithmetic. They say nothing about historical performance, which is covered in the [backtest report](submission/BACKTEST-REPORT.md).
 
-## C1 development audit
+### C1 development audit
 
 Local diagnostics for five-minute NSE equity files. The audit reads the CSVs without changing them. It emits aggregate counts and review dates. It produces no trades, returns, adjusted bars or filled values.
 
-### Reproduce C1 in PowerShell
+#### Reproduce C1 in PowerShell
 
 Use Python 3.13 with the standard library. The current workspace has a local environment. On a fresh checkout, create it once with `py -3.13 -m venv .venv`. From the project root, set the path locally and run the audit.
 
@@ -41,7 +155,7 @@ Append `--json` for every counter and the dates requiring calendar review. Add `
 
 Use one UTF-8 comma-separated file per security with exactly `date,open,high,low,close,volume` in any order. Headers are case-insensitive. Use ISO dates with a time and UTC offset. The uppercase filename stem supplies a provisional ticker, with common suffixes such as `_5min`, `.NS` and `-EQ` removed. An unexpected schema stops the run. Malformed rows are counted.
 
-### How to interpret the output
+#### How to interpret the output
 
 - **Time.** The [NSE normal equity session](https://www.nseindia.com/static/market-data/market-timings) gives 75 five-minute intervals. An exact weekday grid from 09:15 through 15:25 supports start labels. A grid from 09:20 through 15:30 supports end labels. The audit converts explicit offsets to UTC+05:30 and shifts end labels back one interval for matching. Offsets alone cannot identify a named time zone. Files with naive times, conflicting full grids or no full grid stay out of alignment.
 - **Integrity.** Raw counters precede quarantine and can overlap. Zero volume is counted separately. Valid rows require finite positive prices, low ≤ open and close ≤ high, and finite nonnegative volume. Equal numerical repeats occupy one slot. A conflict or invalid repeat invalidates the slot. Neither zero volume nor an invalid price qualifies for the positive-volume mask.
@@ -54,6 +168,6 @@ Use one UTF-8 comma-separated file per security with exactly `date,open,high,low
 
 The 20-session, price-move and ratio cutoffs are C1 diagnostics. They have no effect on eligibility or trading decisions. The session grid and first/last dates use the development sample for diagnosis only. Future research needs a dated calendar, point-in-time listings and universe membership including exits, an event ledger for adjustments, a benchmark and separate evaluation boundaries.
 
-### Recommended storage for repeated research
+#### Recommended storage for repeated research
 
 Keep immutable source files with a private manifest of checksums and vendor metadata. After confirming identifiers and timestamps, write compressed Parquet by year and month, sorted by security ID and interval start within each partition. Keep source labels, quality flags, raw prices and volume, with adjustment factors and effective dates in separate tables. Use [DuckDB partition filters](https://duckdb.org/docs/current/data/partitioning/hive_partitioning) and [column selection](https://duckdb.org/docs/data/parquet/overview) to scan only needed periods and fields. Cache daily quality summaries separately. This design is a recommendation. C1 uses the supplied CSV format directly.
