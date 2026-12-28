@@ -9,7 +9,7 @@ const windows = process.platform === 'win32'
 const python = process.env.PYTHON || (windows ? 'py' : 'python3')
 const flags = !process.env.PYTHON && windows ? ['-3.13', '-B'] : ['-B']
 
-function run(args, input) {
+function run(args, input, source = (doc) => doc.source) {
   const result = spawnSync(python, [...flags, ...args], {
     input,
     cwd: root,
@@ -20,7 +20,7 @@ function run(args, input) {
   if (result.error || result.status !== 0) {
     throw result.error ?? new Error(result.stderr)
   }
-  if (JSON.parse(result.stdout).source !== 'synthetic') throw Error('Expected synthetic data')
+  if (source(JSON.parse(result.stdout)) !== 'synthetic') throw Error('Expected synthetic data')
   return result.stdout
 }
 
@@ -61,3 +61,7 @@ for (const [key, input] of Object.entries(gateExamples)) {
   const trace = run(['-m', 'r3a'], JSON.stringify(input))
   writeFileSync(target + 'gate-' + key + '.json', trace)
 }
+
+// Standalone invented reporting fixture. No historical input route.
+const preview = run(['-m', 'dashboard.scripts.validation_fixture'], undefined, (doc) => doc.evidence)
+writeFileSync(target + 'validation-preview.json', preview)

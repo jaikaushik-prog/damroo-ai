@@ -95,7 +95,7 @@ export function Simulation({ children, ...navigation }: SimulationNavigation & {
   )
 }
 
-function Option<T extends number | string>({
+export function Option<T extends number | string>({
   label,
   items,
   value,

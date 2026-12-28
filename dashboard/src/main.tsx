@@ -29,7 +29,7 @@ import { Segments, Modal, Fees, Row } from './ui/base'
 import { Terminal } from './screens/Terminal'
 import { Compare } from './screens/Compare'
 import { Inspector } from './screens/Inspector'
-import { EvidenceScope } from './evidence/Scope'
+import { EvidenceScope, PeriodSelector, ValidationScope } from './evidence/Scope'
 import { Review, CommitteePrint, type ReviewView } from './screens/Review'
 import { Memo } from './ui/Memo'
 import { stock, type Pick } from './math/decision'
@@ -43,6 +43,7 @@ import { TourCue, TourGuide } from './ui/Tour'
 import './evidence/diagnostic.css'
 import './tour.css'
 import './polish.css'
+import './evidence/validation.css'
 import './print.css'
 
 const tabs = [
@@ -54,6 +55,8 @@ const tabs = [
 ] as const
 type Tab = (typeof tabs)[number][0]
 // A link can open public evidence directly. No case or receipt is encoded in it.
+const validationHash = '#validation'
+const previewHash = '#validation-preview'
 const evidenceHash = '#historical-evidence'
 const simulationHash = '#portfolio-simulation'
 const lossHash = '#why-we-lost'
@@ -64,6 +67,8 @@ function linkedTab(): SimulationTab {
 }
 const launchTour = window.location.hash === '#tour'
 function linkedView(): ReviewView {
+  if (window.location.hash === validationHash) return 'Validation'
+  if (window.location.hash === previewHash) return 'Synthetic preview'
   if (linkedTab() !== 'Performance') return 'Portfolio Simulation'
   if (window.location.hash === simulationHash) return 'Portfolio Simulation'
   return window.location.hash === evidenceHash ? 'Historical Evidence' : 'Decision Attribution'
@@ -72,7 +77,9 @@ function App() {
   const [page, show] = useState<Tab>(linkedView() === 'Decision Attribution' ? 'Desk' : 'Review')
   const [section, setSection] = useState<ReviewView>(linkedView)
   const simulation = page === 'Review' && section === 'Portfolio Simulation'
-  const history = simulation || (page === 'Review' && section === 'Historical Evidence')
+  const preview = page === 'Review' && section === 'Synthetic preview'
+  const validation = page === 'Review' && (section === 'Validation' || preview)
+  const history = validation || simulation || (page === 'Review' && section === 'Historical Evidence')
   const [tour, startTour] = useState(launchTour)
   const [tab, showTab] = useState<SimulationTab>(linkedTab)
   const [omitted, omit] = useState(false)
@@ -97,10 +104,21 @@ function App() {
   const step = tabs.findIndex(([name]) => name === page)
   useEffect(() => {
     const url = new URL(window.location.href)
-    if (history)
+    if (validation) url.hash = preview ? previewHash : validationHash
+    else if (history)
       url.hash = weights ? weightsHash : why ? lossHash : simulation ? simulationHash : evidenceHash
     else if (tour) url.hash = '#tour'
-    else if ([evidenceHash, simulationHash, lossHash, weightsHash, '#tour'].includes(url.hash))
+    else if (
+      [
+        evidenceHash,
+        simulationHash,
+        lossHash,
+        weightsHash,
+        validationHash,
+        previewHash,
+        '#tour',
+      ].includes(url.hash)
+    )
       url.hash = ''
     if (url.href !== window.location.href) window.history.replaceState(null, '', url)
 
@@ -119,7 +137,7 @@ function App() {
     }
     window.addEventListener('hashchange', followLink)
     return () => window.removeEventListener('hashchange', followLink)
-  }, [history, simulation, why, weights, tour])
+  }, [history, simulation, why, weights, tour, validation, preview])
   function reviewSection(view: ReviewView) {
     setSection(view)
     window.scrollTo({ top: 0 })
@@ -185,6 +203,14 @@ function App() {
     show('Review')
     reviewSection(net ? 'Portfolio Simulation' : 'Historical Evidence')
   }
+  function choosePeriod(view: 'Development' | 'Validation' | 'Synthetic preview') {
+    startTour(false)
+    if (view === 'Development') openHistory(true)
+    else {
+      show('Review')
+      reviewSection(view)
+    }
+  }
   const blindTour = tour && !pick
   const forwardButton = useRef<HTMLButtonElement>(null)
   function vote(value: Pick | null) {
@@ -206,7 +232,7 @@ function App() {
           : simulation
             ? 8
             : 7
-      : simulation
+      : simulation || validation
         ? 7
         : 6
     : secondVote
@@ -218,7 +244,8 @@ function App() {
     window.scrollTo({ top: 0 })
   }
   function previous() {
-    if (tour && verdict) openTab('Why we lost')
+    if (validation) choosePeriod(preview ? 'Validation' : 'Development')
+    else if (tour && verdict) openTab('Why we lost')
     else if (tour && why) openTab('Performance')
     else if (simulation) openHistory(false)
     else if (history) tour && id === '03' ? go('Desk') : reviewSection('Decision Attribution')
@@ -238,7 +265,7 @@ function App() {
     if (tour && simulation && !verdict) openTab(why ? 'Verdict' : 'Why we lost')
     else if (testOmission) omit(true)
     else if (seeFollow) follow(true)
-    else if (simulation) {
+    else if (simulation || validation) {
       startTour(false)
       go('Desk')
     } else if (history) openHistory(true)
@@ -259,7 +286,7 @@ function App() {
         ? 'Test without F2'
         : seeFollow
           ? 'Advance 30 min'
-          : simulation
+          : simulation || validation
             ? 'Return to desk'
             : history
               ? 'View portfolio'
@@ -308,9 +335,10 @@ function App() {
           </nav>
           <div className="inline tools">
             {history ? (
-              <span className="badge historical">
-                <Database /> {simulation ? 'Simulation' : 'Development'}
-              </span>
+              <PeriodSelector
+                period={preview ? 'Synthetic preview' : validation ? 'Validation' : 'Development'}
+                change={choosePeriod}
+              />
             ) : (
               <span className="badge demo-source" aria-label="Synthetic demonstration">
                 <FlaskConical /> Synthetic<span> demonstration</span>
@@ -359,7 +387,11 @@ function App() {
       <main className={tour ? 'shell on-tour' : 'shell'}>
         <div className={'row controls' + (history ? ' study-scope' : '')}>
           {history ? (
-            <EvidenceScope simulation={simulation} change={openHistory} />
+            validation ? (
+              <ValidationScope preview={preview} change={choosePeriod} />
+            ) : (
+              <EvidenceScope simulation={simulation} change={openHistory} />
+            )
           ) : (
             <>
               <div className="inline">
@@ -538,13 +570,17 @@ function App() {
         <footer className="row">
           <span>Fortitude · Portfolio Intelligence</span>
           <span>
-            {weights
-              ? 'R4C / R4D · Exploratory development results · Reserved evaluation sealed'
-              : simulation
-                ? 'C3C · Exploratory historical portfolio simulation · Reserved evaluation sealed'
-                : history
-                  ? 'R3B · Gross price comparisons only · No verified execution'
-                  : 'Synthetic demonstration · Historical results in Review'}
+            {preview
+              ? 'Synthetic preview · Invented data only · Reserved evaluation sealed'
+              : validation
+                ? 'C5A · Descriptive validation · Reserved evaluation sealed'
+                : weights
+                  ? 'R4C / R4D · Exploratory development results · Reserved evaluation sealed'
+                  : simulation
+                    ? 'C3C · Exploratory historical portfolio simulation · Reserved evaluation sealed'
+                    : history
+                      ? 'R3B · Gross price comparisons only · No verified execution'
+                      : 'Synthetic demonstration · Historical results in Review'}
           </span>
         </footer>
       </main>

@@ -6,7 +6,9 @@ Manage a synthetic ₹10 lakh portfolio over a five-session rebalance. Nine name
 
 For the recording, select **90s tour** on the opening desk or use the [offline launcher](#offline-judge-demo-on-windows). Both start a fresh vote. See the [timed script](#90-second-presenter-guide).
 
-Outside the blind tour vote, select **History** in the top bar to open [the historical portfolio simulation](#historical-portfolio-simulation) in one click. **Review → Historical Evidence** opens the separate [gross selection diagnostics](#historical-evidence). In the simulation, **Weighting** opens the [group weighting comparison](#group-weighting-and-coverage) for both coverage rules side by side. The two historical views share a source switch. Neither view uses the committee’s vote, synthetic INR, fees or fills. Returning to the committee preserves its state.
+Outside the blind tour vote, select **History** in the top bar to open [the historical portfolio simulation](#historical-portfolio-simulation) in one click. **Review → Historical Evidence** opens the separate [gross selection diagnostics](#historical-evidence). In the simulation, **Weighting** opens the [group weighting comparison](#group-weighting-and-coverage) for both coverage rules side by side. The two development views share a source switch. Neither view uses the committee’s vote, synthetic INR, fees or fills. Returning to the committee preserves its state.
+
+From either development view, use **Research period → Validation 2022–2023** for the [validation status and optional synthetic preview](#validation-and-the-synthetic-preview). Reserved evaluation remains sealed.
 
 ![Portfolio Desk with the signal and blind choice visible](docs/decision.png)
 
@@ -39,7 +41,7 @@ npm.cmd run fixtures
 npm.cmd run dev -- --port 5176 --strictPort
 ```
 
-Open [the local desk](http://127.0.0.1:5176/), [portfolio simulation](http://127.0.0.1:5176/#portfolio-simulation), [group weighting](http://127.0.0.1:5176/#group-weighting) or [gross diagnostics](http://127.0.0.1:5176/#historical-evidence). The links carry no vote or receipt. Use Ctrl+C to stop it. For subsequent launches from `dashboard` repeat the last command. If a preview already uses that port, choose another unused port and open the loopback URL Vite prints. On macOS or Linux use `cd dashboard` and `npm` in place of `npm.cmd`.
+Open [the local desk](http://127.0.0.1:5176/), [portfolio simulation](http://127.0.0.1:5176/#portfolio-simulation), [group weighting](http://127.0.0.1:5176/#group-weighting), [gross diagnostics](http://127.0.0.1:5176/#historical-evidence) or [validation status](http://127.0.0.1:5176/#validation). The links carry no vote or receipt. Use Ctrl+C to stop it. For subsequent launches from `dashboard` repeat the last command. If a preview already uses that port, choose another unused port and open the loopback URL Vite prints. On macOS or Linux use `cd dashboard` and `npm` in place of `npm.cmd`.
 
 ## Test and build
 
@@ -57,6 +59,7 @@ npm.cmd run preview -- --port 4176 --strictPort
 - Browser checks use Playwright Core with installed Microsoft Edge. For a different installed Chromium executable set `BROWSER_PATH`. The test starts an ephemeral loopback server, rejects external requests and writes captures to ignored `.browser/`. It checks all five screens, switching between historical and synthetic views before and after reveal, both F1 policies and interval methods, switches, chart cursors, handling of missing observations, lab views, stress controls, failed receipt loading, one-page A4 output and layouts from 360 to 1920 CSS pixels. The presentation runs end to end at 390×844, 1366×768, 1440×900 and 1920×1080. The checks verify the blind ballot, keyboard controls, gate lock, replay of the first vote, independent fee labels and the main charts fitting desktop viewports.
 - Run `npm.cmd run fixtures` again after changing the supplied generators or engine. A missing file or failed validation stops startup and build. There is no file upload or private data route.
 - [C3C tests](tests/portfolio.test.mjs) compare every field on every book, monthly returns, paths, peak-relative drawdown, differences and separate endpoint summaries to the checked-in aggregate. The [browser walkthrough](tests/simulation-browser.mjs) selects all 48 settings and checks the book strip, chart presence, unconfirmed dates, halt detail, cost stress, coverage reversal and guided tour. An unsupported module is tested on its own page.
+- [Validation checks](tests/validation.test.mjs) reconcile all displayed C5B fixture books, costs, monthly rows, split timing, interval bounds and coverage. The [browser tests](tests/validation-browser.mjs) switch periods and configurations, assert the sealed option stays disabled, check missing observations and verify the fixture is loaded only on request.
 
 ## 90-second presenter guide
 
@@ -92,6 +95,24 @@ Record at 1440×900 or [1920×1080](docs/desktop.png) with the browser in full s
 - **Guided** toggles next and previous steps. Navigation preserves the case, vote, fees and reveal state. Switching the case fee uses the matching Python report and preserves an existing reveal. **Hide execution** reseals it. A different case clears the vote. **Reset demo** restores Case 01, guided mode and all three 20 bp settings.
 - Use the **Memo** shortcut after voting, then **Print memo**. Print locally or save a PDF. The [signal-only memo](docs/memo.png) gains execution and matched books only after reveal. Print output is designed for one A4 portrait page at default scale.
 - Try [reverse stress](docs/reverse.png) for delayed exits. Inspect the [burst](docs/burst.png) and [recovery](docs/recovery.png) using playback or the arrow keys. Try missing bars and incomplete recovery. The [Synthetic Research Lab](docs/research.png) under Review contains separate matched, omission and coverage views. The lab uses only the 31-session fixture. Historical coverage has its own view.
+
+## Validation and the synthetic preview
+
+**Development 2016–2021** keeps its published evidence. **Validation 2022–2023** opens [the status page](docs/validation-pending.png) at `#validation`. The single C5A run is complete. Its results await owner review. **Reserved evaluation — sealed** has no route or data loader.
+
+Choose **Open synthetic preview** or use [the local preview](http://127.0.0.1:5176/#validation-preview). The amber source label and invented 2001–2002 dates stay separate from the historical periods. **Back to validation** clears the preview. Choose Development to return to the historical simulation. The judge tour and blind vote do not depend on this fixture.
+
+| View | What to inspect |
+| --- | --- |
+| [Performance](docs/validation-preview.png) | Compare W0 (original equal weights), WG (experimental group weights), B (F1 only), M (momentum) and MG (gated momentum). Select a year and month for return and P&L in NAV units. Missing months are N/A. Cash months remain in the denominator. |
+| [Robustness](docs/validation-matrix.png) | Inspect WG minus W0 in percentage points or one book’s net return. A cell selects the corresponding coverage, clock and cost pair across the dashboard. The six fee and slippage combinations below use the selected coverage and clock. The 24 settings share observations. |
+| [Drawdown & halt](docs/validation-halt.png) | Pick a book to compare worst confirmed drawdown against the 8% threshold. Review the WG minus W0 spread through the first halt and afterwards when available. A halt ends new risk. Exits can deepen the loss. The export excludes daily NAV paths. |
+| [Confidence](docs/validation-confidence.png) | Compare paired daily mean differences in bp under both rules at 09:20 IST, 20 bp per side and zero added slippage. The 95% intervals use Bartlett HAC with 20 lags, 5 and 40 lag checks, or a paired 20-session moving-block bootstrap. These are unadjusted descriptive comparisons. |
+| [Coverage](docs/validation-coverage.png) | Distinguish in-bounds panels, gate decisions, complete endpoints and changed selections from actual participation and confirmed mean exposure. [Phone preview](docs/validation-mobile.png) shows the compact layout. |
+
+The [R5A](../Fortitude-R5A.md) primary question uses 60/60, ATR, 09:20 IST, 20 bp per executed side and no extra slippage. WG must both make money and outperform W0. A relative lead can still mean a loss. WG was chosen after development analysis. No sensitivity replaces the primary comparison and the missing daily market control prevents a claim of adjusted superiority.
+
+The [fixture generator](scripts/validation_fixture.py) uses invented examples and the public synthetic R5B functions to populate the displayed fields of [C5B v1](../Fortitude-C5B.md). Run `npm.cmd run fixtures` again when upgrading from D6. The [reader](src/evidence/validation.ts) requires the synthetic source, invented block and exact preview dates at build time and in the browser. It rejects raw paths, mismatched units and unsupported comparisons. The owner archive is outside the application. Connecting reviewed historical data requires a separate source check and reconciliation against its published aggregate. There is no automatic import.
 
 ## Historical portfolio simulation
 

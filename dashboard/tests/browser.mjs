@@ -1,3 +1,4 @@
+import { verifyValidation } from './validation-browser.mjs'
 import { verifySimulation, verifyTour } from './simulation-browser.mjs'
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
@@ -160,6 +161,7 @@ try {
     button,
     requests,
   })
+  await verifyValidation({ page, click, see, text, capture, resize, requests, noOverflow, fits, origin })
   await closed()
   await fits('.ticket')
   await fits('.shortcuts')
@@ -676,7 +678,7 @@ try {
       errors.push('External request')
       return route.abort()
     }
-    if (url.includes('/assets/c3c-'))
+    if (url.includes('/assets/c3c-') || url.includes('/assets/validation-preview-'))
       return route.fulfill({
         contentType: 'text/javascript',
         body: 'export default \'{"schema":"unsupported"}\'',
@@ -692,6 +694,10 @@ try {
   assert.doesNotMatch(await invalid.locator('body').innerText(), /24\.29%|33\.47|25\.32 bp|gained at 60/)
   await invalid.getByRole('button', { name: 'Historical gross selection diagnostics' }).click()
   assert.match(await invalid.locator('body').innerText(), /−13.40 bp/)
+  await invalid.goto(origin + '/#validation-preview')
+  await invalid.getByRole('alert').waitFor()
+  assert.match(await invalid.locator('body').innerText(), /Synthetic preview unavailable/)
+  assert.equal(await invalid.locator('table,.validation,.timeplot').count(), 0)
   await invalid.close()
   assert.deepEqual(errors, [])
   console.log('Screen walkthrough passed · ' + requests.length + ' loopback requests · 0 external')

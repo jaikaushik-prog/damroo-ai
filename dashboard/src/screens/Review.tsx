@@ -1,3 +1,4 @@
+import { Validation } from '../evidence/ValidationReview'
 import { Simulation, type SimulationNavigation } from '../evidence/Simulation'
 import { HistoricalEvidence } from '../evidence/HistoricalEvidence'
 import { ArrowLeft, LockKeyhole, ReceiptText } from 'lucide-react'
@@ -11,7 +12,8 @@ import { Memo } from '../ui/Memo'
 import { ResearchLab } from './ResearchLab'
 
 const views = ['Decision Attribution', 'Historical Evidence', 'Synthetic Research Lab'] as const
-export type ReviewView = (typeof views)[number] | 'Portfolio Simulation'
+export type ReviewView =
+  (typeof views)[number] | 'Portfolio Simulation' | 'Validation' | 'Synthetic preview'
 const names = { M: 'Conventional momentum', B: 'F1 only', F: 'Full strategy', U: 'Ungated strategy' }
 const money = (paise: number) => inr(paise / 100, 2, true)
 type Props = {
@@ -258,14 +260,21 @@ export function Review({
 }: Props) {
   const simulation = view === 'Portfolio Simulation'
   const historical = view === 'Historical Evidence'
+  const validation = view === 'Validation' || view === 'Synthetic preview'
   const sections = (
     <Segments
       label="Review section"
       items={views}
-      value={simulation ? 'Historical Evidence' : view}
+      value={simulation || validation ? 'Historical Evidence' : view}
       set={set}
     />
   )
+  if (validation)
+    return (
+      <Validation preview={view === 'Synthetic preview'} openPreview={() => set('Synthetic preview')}>
+        {sections}
+      </Validation>
+    )
   if (simulation) return <Simulation {...simulationTabs}>{sections}</Simulation>
   return (
     <>
