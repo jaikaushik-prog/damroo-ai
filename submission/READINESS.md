@@ -19,16 +19,24 @@ The brief gives the end time as **19:00 IST on 28 December 2026**. [START-HERE](
 
 ### The unseen test
 
-Two locked runners now exist: [C4B](../Fortitude-C4B.md) for the submitted system and [C4C](../Fortitude-C4C.md) for the weighting experiment. Four things are still missing:
+Two locked runners exist: [C4C](../Fortitude-C4C.md) for the submitted system and the weighting experiment, and [C4B](../Fortitude-C4B.md) for the submitted system and all factor removals. [C4D](../Fortitude-C4D.md) has prepared the 2022–2023 file records and trading calendar for C4C.
 
-1. File records and a trading calendar for 2022–2023, with the calendar checked by hand.
-2. Jai's written release, committed as a separate change. Each runner needs its own.
-3. Proof that the full-size run finishes. Its time and memory use are untested. C4C estimates 45–90 minutes and at least 4 GiB of free memory per run.
-4. For the 2024–2025 block, a reviewed validation and a second release.
+**C4C is not ready for release.** The [A4C audit](../review_tests/A4C-validation-readiness.md) found no lookahead or accounting error, but it says to fix three things first. In order:
+
+1. **Codex 1 closes the two defects.** The approval digest misses some files that run (A4C-1), and a wrongly listed trading day goes unreported (A4C-2).
+2. **Codex 1 tests the full-size feature rebuild** on development data against the 73,413 known rows, and records time and memory (A4C-3). This needs Jai's go-ahead.
+3. **The C4D record is rebuilt** and R5A names the new version. The current record should not be approved.
+4. **Someone other than its author approves the session list**, and Jai records whether fresh data is available, as [P02](../Fortitude-P02.md) requires.
+5. **Jai's written release**, committed as a separate change. The machine needs at least 4 GiB of free memory, which it did not have.
+6. **For 2024–2025:** a reviewed validation, a final freeze and a second release.
 
 If this cannot be done carefully before the deadline, submit without it and say so. Do not rush it, and do not tune afterwards.
 
-**Choose before opening any 2022 data:** release C4B alone, or both runners. If there is time for only one, we suggest C4B, because it tests the system we are submitting. Adding the experiment after seeing the first result would weaken the evidence.
+**Settle these before opening any 2022 data:**
+
+- **Which runner.** If there is time for only one, use C4C. It fills [every headline figure](EVALUATION-REPORTING.md). C4B adds the factor removals and equal sizing. This replaces our earlier advice to run C4B first.
+- **Which comparison comes first.** [R5A](../Fortitude-R5A.md) makes the experiment against our system (WG minus F) primary. Jai's decision D13, recorded for the development comparison, makes F against B primary. Jai should record which one applies to unseen data. The report shows both.
+- **The formal test.** R5A treats validation as descriptive, so this does not block it. The reserved test needs a daily market series that neither runner outputs. If Jai wants it, A4C suggests adding it together with the two fixes, so the runner is frozen again only once.
 
 **Useful, not blocking**
 - Rehearse explaining the code and making a small change. Finalists do this in a 15-minute live call.
@@ -82,7 +90,7 @@ grep -rn "EVAL" README.md submission
 
 | Place | Change |
 |---|---|
-| [Backtest report](BACKTEST-REPORT.md#unseen-evaluation) | Fill the validation or reserved column from the released aggregate, then update the summary row and the pending table |
+| [Backtest report](BACKTEST-REPORT.md#unseen-evaluation) | Run the [reporting adapter](EVALUATION-REPORTING.md#making-the-tables) on the released C4C aggregate and copy its headline column. Then update the summary row and the pending table |
 | [README](../README.md) | The finding at the top and the limitation |
 | [One-page note](ONE-PAGER.md) | The first sentence of **Limits**. Recheck that it prints on one page |
 | [Demo script](DEMO-SCRIPT.md) | The last spoken line. The dashboard's "Sealed" label needs its owner to change it too |
@@ -115,6 +123,7 @@ Run on Windows 11 with Python 3.13.14 and Node 24.18.0, in an isolated checkout.
 | Ten-step tour in Edge | Passed at four screen sizes with no external requests |
 | README dashboard command on port 5176, and the offline server used by the launcher | Both loaded |
 | R4C and R4D figures in the report | All match their source reports. WG yearly returns recomputed from published months |
+| [Reporting adapter](EVALUATION-REPORTING.md#how-it-was-checked) at `db06be0`, `test_s3b*.py` | 16/16 passed. Synthetic and public files only |
 | Development column of the evaluation table | Recomputed from the [published JSON](../examples/c3c/aggregate.json) |
 | Local links and anchors in the README and `submission/` | All resolved |
 | One-page note | Prints on one A4 page |

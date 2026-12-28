@@ -128,7 +128,7 @@ Giving F3 and F4 one shared vote is an experiment, designed after the results ab
 - Historical membership, corporate actions, rupee units and executable liquidity are unverified. Survivorship bias is likely.
 - A [stricter study](Fortitude-C3B.md) requiring verified inputs could not admit a single trade.
 - Eighteen trading sessions are missing from the source data.
-- **The final unseen test is pending.** The [adapter](Fortitude-C4B.md) for it is built but not released. 2022 onwards has not been opened for performance. An early quality scan did read those files, so the reserve is not pristine. <!-- EVAL readme limitation -->
+- **The final unseen test is pending.** The [runners](submission/EVALUATION-REPORTING.md) for it are built but not released. 2022 onwards has not been opened for performance. An early quality scan did read those files, so the reserve is not pristine. <!-- EVAL readme limitation -->
 
 ## Evidence
 
@@ -138,7 +138,7 @@ Giving F3 and F4 one shared vote is an experiment, designed after the results ab
 | Stock-choice studies | [R3B](Fortitude-R3B.md), [R3C](Fortitude-R3C.md) |
 | Diagnosis of the loss | [R4A](Fortitude-R4A.md) |
 | Weighting experiment | [R4C](Fortitude-R4C.md), [why coverage reverses it](Fortitude-R4D.md) |
-| Unseen evaluation runners, locked | [C4B](Fortitude-C4B.md) for the submitted system, [C4C](Fortitude-C4C.md) for the experiment |
+| Unseen evaluation runners, locked | [C4C](Fortitude-C4C.md) for headline figures and the experiment, [C4B](Fortitude-C4B.md) for factor removals, [what each one fills](submission/EVALUATION-REPORTING.md) |
 | Restart after a halt, invented prices only | [A4B](review_tests/A4B-recovery.md) |
 | Data quality | [C1](outputs/C1.md), [C1B](outputs/C1B.md), [C1C](outputs/C1C.md) |
 | Independent review | [Factors and gate](review_tests/A3D-verification.md), [portfolio simulation](review_tests/A3E-verification.md) |
