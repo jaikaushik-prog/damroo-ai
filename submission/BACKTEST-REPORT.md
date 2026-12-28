@@ -1,6 +1,6 @@
 # Fortitude | Historical development report
 
-**The full five-factor system lost 8.48% after costs in its primary development simulation.** It trailed the F1-only baseline by 1.09 percentage points and ordinary momentum by 1.43. The separate test of stock choices was inconclusive. **The final unseen test has not been run.**
+**The full five-factor system lost 8.48% after costs in its primary development simulation.** It trailed the F1-only baseline by 1.09 percentage points and ordinary momentum by 1.43. The separate test of stock choices was inconclusive. **Validation on 2022–2023 has been run once and its result is awaiting review.** The 2024–2025 test is sealed.
 
 These results use as-stored prices and assumed fills. Historical membership, corporate actions, rupee units and executable liquidity are unverified, so they do not measure investable performance.
 
@@ -19,7 +19,7 @@ Evidence is taken from commit [`51b166a`](https://github.com/jaikaushik-prog/dam
 | Against the 0.5% planned loss per trade | Exceeded on 18 of 172 sales |
 | Against the 8% overall loss limit | Triggered on 24 September 2018. Trading stopped |
 | Trading costs | 20 bp per side in the primary run, stressed to 40 bp plus 10 bp slippage |
-| Unseen data | 2022 onwards kept back. **Final test pending.** [Results table](#unseen-evaluation) <!-- EVAL report summary --> |
+| Unseen data | 2022–2023: run once, **result pending review**. 2024–2025: **sealed, not run**. [Results table](#unseen-evaluation) <!-- EVAL report summary --> |
 
 ## Data
 
@@ -30,8 +30,8 @@ Evidence is taken from commit [`51b166a`](https://github.com/jaikaushik-prog/dam
 | Portfolio period | 8 August 2016 to 31 December 2021, 1,338 trading dates |
 | Labels retained | 446, of which 407 had complete scores at some point |
 | Missing sessions | 18 scheduled dates, 17 of them on a repeating 101-day pattern. Never filled |
-| Validation, 2022–2023 | Not opened for performance |
-| Reserved, January 2024 to August 2025 | Not opened for performance. An early quality scan read these files, so they are **not pristine** |
+| Validation, 2022–2023 | Run once on 28 December 2026. Result pending review <!-- EVAL report data --> |
+| Reserved, 1 January 2024 to 26 August 2025 | Sealed. Not opened for performance. An early quality scan read these files, so they are **not pristine** |
 
 Sources: [C1](../outputs/C1.md), [C1B](../outputs/C1B.md), [C1C](../outputs/C1C.md), [C3C](../Fortitude-C3C.md).
 
@@ -274,7 +274,7 @@ R4C also applied the protocol's risk-adjusted test to daily returns, WG minus F:
 
 **WG did not pass.** The protocol needed a lower bound above zero. One month, February 2021, supplied 8.88 of the 32.78-point strict lead.
 
-**Our reading.** WG is a reasonable idea to test on unseen data. It is not evidence of a profitable strategy, and we kept the equal-weight baseline. C4C later reproduced R4C's tables, but neither R4C nor R4D has an independent review.
+**Our reading.** WG was a reasonable idea to test on unseen data. These development results are not evidence of a profitable strategy, and we kept the equal-weight baseline. The dashboard shows this comparison on its [Weighting screen](../dashboard/README.md#group-weighting-and-coverage). C4C later reproduced R4C's tables, but neither R4C nor R4D has an independent review.
 
 ## Recovery after a halt: synthetic research only
 
@@ -282,55 +282,92 @@ R4C also applied the protocol's risk-adjusted test to daily returns, WG minus F:
 
 ## Unseen evaluation
 
-**Neither block has been run.** The table is ready for released results. Two separate runners exist, and both are locked:
+| Block | Status |
+|---|---|
+| **Validation, 2022–2023** | **Run once on 28 December 2026. Result pending Jai's review.** This report says nothing yet about whether it was good or bad |
+| **Reserved, 1 January 2024 to 26 August 2025** | **Sealed. Not run and not approved** |
 
-| Runner | Fills | Development check |
-|---|---|---|
-| [C4C](../Fortitude-C4C.md) | **Every figure in the table below**, for F (called W0), B, M and WG | Reproduced R4C's results, including +24.29% and −9.17% |
-| [C4B](../Fortitude-C4B.md) | Factor removals, F without the gate, and equal sizing | Matched 552 development books |
+### How validation was run
 
-Approving one does not approve the other. F stays the headline system in both. [How each figure is produced](EVALUATION-REPORTING.md).
+| Step | Record |
+|---|---|
+| Rules fixed first | [R5A](../Fortitude-R5A.md) and Jai's decisions [D15–D18](../DECISIONS.md#changes) |
+| Independent checks | [Readiness audit](../review_tests/A4F-readiness.md) of the runner, and a [calendar sign-off](../review_tests/A4G-signoff.md) using timestamps only |
+| Approval | Jai's written approval for one run, recorded as a [single registry line](https://github.com/jaikaushik-prog/damroo-ai/commit/65e8031) |
+| Run | [C4C](../Fortitude-C4C.md) ran once, with no retry or tuning. An earlier launch attempt stopped before the runner started |
+| Checks on the output | [C5A](https://github.com/jaikaushik-prog/damroo-ai/commit/4f96a99) records that the receipt, [reconciliation](EVALUATION-REPORTING.md) and [calendar checks](../r5b/README.md) passed. [C5B](../Fortitude-C5B.md) packaged the figures for review. They are private, and I have not seen them |
 
-The frozen [R5A rules](../Fortitude-R5A.md) treat validation as descriptive and allow a formal test only on the reserved block. **Neither runner can produce that test yet**, because it needs a daily market series they do not output.
+The run covers F (which C4C calls W0), F1 alone (B), raw momentum (M) and the experiment WG. It starts each portfolio at 100. [C4B](../Fortitude-C4B.md), which tests the factor removals, was **not** run, so validation cannot show whether each factor helped.
 
-<!-- EVAL report table: fill only from submission/evaluation.py run on a released fortitude.c4c.aggregate.v1 file. Keep the development column unchanged. -->
+### How the result will be read
+
+These rules were fixed before the run:
+
+- **The main comparison is WG minus F** after costs at 60/60 (D15). F stays our submitted system.
+- **WG counts as a profitable improvement only if it both makes money and beats F.** Beating F while losing money is only a smaller loss.
+- **Validation describes. It cannot prove an edge.** The formal test needs a daily market series that [neither runner outputs](EVALUATION-REPORTING.md#needs-something-neither-runner-has).
+- **A weak answer was expected.** Before the run, our audit [predicted](../review_tests/A4F-readiness.md#calendar-sign-off-for-r5d) that at most 35 of 98 decisions could pass the strict 60/60 rule, if the missing days in our data kept their earlier pattern.
+
+### Headline results
+
+"Pending" means the figure is waiting for review. "Sealed" means the test has not been run.
+
+<!-- EVAL report table: fill the validation column only from the C5B export after Jai approves it. Values must match submission/evaluation.py. Keep the development column unchanged. -->
 
 | Primary setting, 60/60 | C4C field | Development, 2016–2021 | Validation, 2022–2023 | Reserved, Jan 2024 – 26 Aug 2025 |
 |---|---|---:|---:|---:|
-| F net return | `net_return` | −8.48% | Pending | Pending |
-| F minus B | Two `net_return` rows | −1.09 pp | Pending | Pending |
-| F minus M | Two `net_return` rows | −1.43 pp | Pending | Pending |
-| Largest drawdown | `max_drawdown` | −8.67% | Pending | Pending |
-| Win rate of sales | `wins` / `sells` | 50.0% | Pending | Pending |
-| Months at or above 1% | `target_months` / `measured_months` | 2/65 | Pending | Pending |
-| Sales beyond planned loss | `loss_breaches` / `sells` | 18/172 | Pending | Pending |
-| Fees, per 100 of starting value | `fees` | 3.84 | Pending | Pending |
-| Halt date | `halt` | 24 Sep 2018 | Pending | Pending |
-| F net return at 58/60 | `net_return` | −8.69% | Pending | Pending |
-| F minus B at 58/60 | Two `net_return` rows | −1.75 pp | Pending | Pending |
-| F minus M at 58/60 | Two `net_return` rows | −3.25 pp | Pending | Pending |
-| *Experiment:* WG net return at 60/60 | `net_return` | +24.29% | Pending | Pending |
-| *Experiment:* WG net return at 58/60 | `net_return` | −9.17% | Pending | Pending |
-| *Experiment:* WG minus F at 60/60 | `differences` | +32.78 pp | Pending | Pending |
-| *Experiment:* WG minus F at 58/60 | `differences` | −0.48 pp | Pending | Pending |
-| Profit by month and year | `monthly`, `primary_nav` | [Above](#monthly-performance) | Pending | Pending |
+| F net return | `net_return` | −8.48% | Pending | Sealed |
+| F minus B | Two `net_return` rows | −1.09 pp | Pending | Sealed |
+| F minus M | Two `net_return` rows | −1.43 pp | Pending | Sealed |
+| Largest drawdown | `max_drawdown` | −8.67% | Pending | Sealed |
+| Win rate of sales | `wins` / `sells` | 50.0% | Pending | Sealed |
+| Months at or above 1% | `target_months` / `measured_months` | 2/65 | Pending | Sealed |
+| Sales beyond planned loss | `loss_breaches` / `sells` | 18/172 | Pending | Sealed |
+| Fees, per 100 of starting value | `fees` | 3.84 | Pending | Sealed |
+| Halt date | `halt` | 24 Sep 2018 | Pending | Sealed |
+| F net return at 58/60 | `net_return` | −8.69% | Pending | Sealed |
+| F minus B at 58/60 | Two `net_return` rows | −1.75 pp | Pending | Sealed |
+| F minus M at 58/60 | Two `net_return` rows | −3.25 pp | Pending | Sealed |
+| *Experiment:* WG net return at 60/60 | `net_return` | +24.29% | Pending | Sealed |
+| *Experiment:* WG net return at 58/60 | `net_return` | −9.17% | Pending | Sealed |
+| *Experiment:* WG minus F at 60/60 | `differences` | +32.78 pp | Pending | Sealed |
+| *Experiment:* WG minus F at 58/60 | `differences` | −0.48 pp | Pending | Sealed |
+| Profit by month and year | `monthly`, `primary_nav` | [Above](#monthly-performance) | Pending | Sealed |
+
+### Context to publish with it
+
+A return on its own can mislead, as the [weighting experiment](#experimental-challenger-group-balanced-weights) showed. These figures must appear alongside it:
+
+| Context | Development, 2016–2021 | Validation, 2022–2023 | Reserved |
+|---|---:|---:|---:|
+| Complete same-date decisions, of those admitted, 60/60 | 82/89 | Pending | Sealed |
+| Complete same-date decisions, of those admitted, 58/60 | 101/108 | Pending | Sealed |
+| Same-date choices, WG minus F, 60/60 | +25.61 bp | Pending | Sealed |
+| Same-date choices, WG minus F, 58/60 | +17.55 bp | Pending | Sealed |
+| Same-date choices, WG minus B, 60/60 | +0.82 bp | Pending | Sealed |
+| Same-date choices, WG minus M, 60/60 | −9.00 bp | Pending | Sealed |
+| WG's lead over F at F's halt, 60/60 | +6.46 pp | Pending | Sealed |
+| Lead added after that halt | +26.32 pp | Pending | Sealed |
+| Sessions with no data | 18 | Pending | Sealed |
 
 **Rules for filling it in**
-- Report the result whatever its sign, with both coverage rules.
-- Decide which runners to release before opening any 2022 data. WG stays an experiment even if it does well.
+- Use only the [C5B export](../Fortitude-C5B.md) after Jai approves it. Fill every row at once, whatever the sign.
+- If a return is unavailable, write "Unavailable" and say why. Never replace it with zero.
+- Show both coverage rules. WG stays an experiment even if it did well, and F stays the headline system even if it did badly.
 - Keep each period separate. Never add an evaluation return to the development return.
 - Do not change the system between validation and the reserved test.
+- Running C4B on 2022–2023 now would invite choosing between two sets of results. If it is ever run, label it exploratory.
 - Call the reserved block "outcome-unseen", not "pristine". An early quality scan read its files.
 
 ## Pending or not done
 
 | Item | Status |
 |---|---|
-| Historical data adapters | **Built, not released.** [C4B](../Fortitude-C4B.md) and [C4C](../Fortitude-C4C.md) refuse 2022 onwards until Jai approves a specific release. Full-size factor scoring, run time and memory are untested |
-| Validation, 2022–2023 | **Pending.** [File records and a trading calendar](../Fortitude-C4D.md) are prepared, but the [A4C audit](../review_tests/A4C-validation-readiness.md) found the runner not ready. Needs its fixes, then Jai's written release |
-| Reserved evaluation, 2024–2025 | **Pending.** Needs a reviewed validation, a final freeze and a second release |
+| Validation, 2022–2023 | **Run once. Result pending review and publication** |
+| Reserved evaluation, 2024–2025 | **Sealed.** Needs a reviewed validation, a final freeze and a separate approval |
+| Factor removals on unseen data (C4B) | **Not run** |
 | Verified identity, corporate actions, units and liquidity | **Unavailable** |
-| Protocol's primary adjusted-return test (P03 §11C) | **Done on development data. Not passed.** See R4A above. For unseen data, [neither runner outputs what it needs](EVALUATION-REPORTING.md#needs-something-neither-runner-has) |
+| Protocol's primary adjusted-return test (P03 §11C) | **Done on development data. Not passed.** See R4A above. For unseen data it is unavailable, because [neither runner outputs what it needs](EVALUATION-REPORTING.md#needs-something-neither-runner-has) |
 | Portfolio-level random-ranking and longer-momentum controls | **Not run.** R3B has a gross random-ranking check |
 | Other four weekly start offsets | **Not run** |
 | Hidden Markov gate, HAR-RV sizing, ICIR weights | **Deferred** |

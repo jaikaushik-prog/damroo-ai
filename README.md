@@ -2,7 +2,7 @@
 
 **Portfolio intelligence for evaluating momentum decisions in NSE equities.** Built for Dumroo Problem 1, the five-factor decision challenge. Historical simulation only, with no live orders.
 
-> **Current finding.** The full system **lost 8.48% after costs** in its primary 2016–2021 development simulation, behind the F1-only baseline (−7.39%) and ordinary momentum (−7.06%). We claim no trading edge. **The final unseen test has not been run.** <!-- EVAL readme finding -->
+> **Current finding.** The full system **lost 8.48% after costs** in its primary 2016–2021 development simulation, behind the F1-only baseline (−7.39%) and ordinary momentum (−7.06%). We claim no trading edge. **Validation on 2022–2023 has been run once, and its result is awaiting review.** The 2024–2025 test is still sealed. <!-- EVAL readme finding -->
 
 **For judges:** [One-page design note and AI log](submission/ONE-PAGER.md) · [Backtest report](submission/BACKTEST-REPORT.md) · [Demo script](submission/DEMO-SCRIPT.md) · [Questions and answers](submission/JUDGE-QA.md) · [Readiness](submission/READINESS.md)
 
@@ -12,7 +12,7 @@ Two stocks can show the same 60-session gain and carry very different risks. One
 
 ## The product
 
-A local dashboard walks through one portfolio decision. You vote on the last slot before seeing the system's choice, check which factors drove the ranking, inspect the risk limits, then reveal what happened. Losses and vetoes are included. A ten-step, 90-second tour then moves to the historical simulation, explains the loss and gives the verdict.
+A local dashboard walks through one portfolio decision. You vote on the last slot before seeing the system's choice, check which factors drove the ranking, inspect the risk limits, then reveal what happened. Losses and vetoes are included. A ten-step, 90-second tour then moves to the historical simulation, explains the loss and gives the verdict. A separate [Weighting screen](dashboard/README.md#group-weighting-and-coverage) shows why our best-looking experiment is not a reliable result.
 
 ![Historical portfolio simulation showing the full system down 8.48% and halted in September 2018](dashboard/docs/simulation-laptop.png)
 
@@ -53,7 +53,7 @@ flowchart LR
 | Historical simulation | [`fortitude/c3c`](examples/c3c/README.md) |
 | Stock-choice studies | [`r3b`](r3b/README.md), [`r3c`](r3c/README.md) |
 | Weighting experiment, not the submitted system | [`r4c`](r4c/README.md) |
-| Unseen evaluation runners, not yet released | [`fortitude/c4b`](Fortitude-C4B.md), [`fortitude/c4c`](Fortitude-C4C.md) |
+| Evaluation runners | [`fortitude/c4c`](Fortitude-C4C.md), used once for validation, and [`fortitude/c4b`](Fortitude-C4B.md), not used |
 | Dashboard | [`dashboard`](dashboard/README.md) |
 | Tests | [`tests`](tests), [`review_tests`](review_tests) |
 
@@ -121,14 +121,15 @@ Giving F3 and F4 one shared vote is an experiment, designed after the results ab
 - About 80% of the strict lead came after F had halted and moved to cash.
 - The relaxed run lost ground on two extra investments, then halted and stayed in cash. About 90% of the gap between the two WG results appeared after that halt.
 - On the same 82 decisions, WG beat F by 25.61 bp after fees, with a 95% interval of −0.32 to +51.54. It beat F1 alone by only 0.82 bp.
-- The risk-adjusted test did not pass. [Full comparison](submission/BACKTEST-REPORT.md#experimental-challenger-group-balanced-weights)
+- The risk-adjusted test did not pass. See the [Weighting screen](dashboard/docs/weighting.png) or the [full comparison](submission/BACKTEST-REPORT.md#experimental-challenger-group-balanced-weights)
 
 ## Limitations
 
 - Historical membership, corporate actions, rupee units and executable liquidity are unverified. Survivorship bias is likely.
 - A [stricter study](Fortitude-C3B.md) requiring verified inputs could not admit a single trade.
 - Eighteen trading sessions are missing from the source data.
-- **The final unseen test is pending.** The [runners](submission/EVALUATION-REPORTING.md) for it are built but not released. 2022 onwards has not been opened for performance. An early quality scan did read those files, so the reserve is not pristine. <!-- EVAL readme limitation -->
+- **The validation result is not published yet.** It was [run once](submission/BACKTEST-REPORT.md#unseen-evaluation) on 28 December 2026 and is awaiting review. It can describe what happened, but cannot prove an edge. <!-- EVAL readme limitation -->
+- **The 2024–2025 test is sealed and has not been run.** An early quality scan read those files, so they are not pristine.
 
 ## Evidence
 
@@ -138,7 +139,7 @@ Giving F3 and F4 one shared vote is an experiment, designed after the results ab
 | Stock-choice studies | [R3B](Fortitude-R3B.md), [R3C](Fortitude-R3C.md) |
 | Diagnosis of the loss | [R4A](Fortitude-R4A.md) |
 | Weighting experiment | [R4C](Fortitude-R4C.md), [why coverage reverses it](Fortitude-R4D.md) |
-| Unseen evaluation runners, locked | [C4C](Fortitude-C4C.md) for headline figures and the experiment, [C4B](Fortitude-C4B.md) for factor removals, [what each one fills](submission/EVALUATION-REPORTING.md) |
+| Validation, 2022–2023, result pending | [Run record and review package](Fortitude-C5B.md), [rules fixed beforehand](Fortitude-R5A.md), [decisions D15–D18](DECISIONS.md#changes), [readiness audit](review_tests/A4F-readiness.md), [calendar sign-off](review_tests/A4G-signoff.md), [how figures are produced](submission/EVALUATION-REPORTING.md) |
 | Restart after a halt, invented prices only | [A4B](review_tests/A4B-recovery.md) |
 | Data quality | [C1](outputs/C1.md), [C1B](outputs/C1B.md), [C1C](outputs/C1C.md) |
 | Independent review | [Factors and gate](review_tests/A3D-verification.md), [portfolio simulation](review_tests/A3E-verification.md) |
@@ -182,6 +183,8 @@ $env:FORTITUDE_DEV_DIR = Read-Host "Approved development-only CSV directory"
 .\.venv\Scripts\python.exe -m fortitude.audit --dev-dir "$env:FORTITUDE_DEV_DIR" --jobs 3
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
+
+The full test command currently reports one failure, in `test_c4c.py`. That test expects no approved release, and [validation has since been approved](submission/READINESS.md#checks-run-for-this-package).
 
 Append `--json` for every counter and the dates requiring calendar review. Add `--benchmark TICKER` only for an explicitly designated reference CSV in that directory. The default worker count is one. Each worker groups one file at a time to detect non-adjacent duplicates. The coordinator combines per-session masks and counts. Tests create disposable synthetic bars, including both label conventions.
 

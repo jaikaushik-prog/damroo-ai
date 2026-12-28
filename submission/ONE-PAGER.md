@@ -10,8 +10,8 @@
 
 **Experiment, not our submitted system.** Giving F3 and F4 one shared vote returned **+24.29%** under the strict data rule and **−9.17%** under the relaxed one. About 80% of its strict lead over our system came after our system had halted. We kept equal votes.
 
-<!-- EVAL one-pager: replace the first sentence below when a released result exists -->
-**Limits.** The final unseen test **has not been run**. Fills are assumed, and stock histories, price adjustments and liquidity are unverified. The sample probably favours companies that survived. Eighteen sessions are missing. Gaps can exceed the loss budget, and 18 of 172 sales did.
+<!-- EVAL one-pager: replace the first sentence below when Jai has reviewed the validation result. Keep the second. Recheck that it prints on one page -->
+**Limits.** Validation on 2022–2023 **has been run once and its result is awaiting review**. The 2024–2025 test is still sealed. Fills are assumed, and stock histories, price adjustments and liquidity are unverified. The sample probably favours companies that survived. Eighteen sessions are missing. Gaps can exceed the loss budget, and 18 of 172 sales did.
 
 **Left out, and why.** A hidden Markov regime model had too little unbroken data to train on. Volatility-forecast sizing and adaptive weights were held back until the simple version was tested. Restarting after a halt has only been tested on invented prices. Black–Litterman needs return forecasts we cannot justify. Live trading was never in scope.
 

@@ -2,7 +2,7 @@
 
 **C4C alone can fill every headline figure for the 2022–2023 validation and the 2024–2025 reserved test.** It includes the submitted system, which it calls W0 and we call F. C4B is needed only for the factor-removal, ungated and equal-sizing results. **Neither runner can produce the protocol's formal test.**
 
-This was checked against the code and synthetic output at `db06be0`. No evaluation has been run or approved. **This is about which figures C4C can fill, not whether it is ready to run.** The [A4C audit](../review_tests/A4C-validation-readiness.md) says it is not ready yet.
+**Status:** C4C ran the 2022–2023 validation once, on 28 December 2026. Its result is [packaged for review](../Fortitude-C5B.md), and no figure from it appears here. The 2024–2025 test is sealed. C4B has not been run on either period.
 
 ## Headline figures, all from C4C
 
@@ -41,13 +41,13 @@ So C4C cannot show whether each factor helped on unseen data. That evidence woul
 | An interval for same-date choices | Results for each date. Only means are published |
 | Stock-ranking tests before costs, and gains or losses avoided by the gate | Not calculated by either runner |
 
-**What this means.** The frozen [R5A rules](../Fortitude-R5A.md) reached the same conclusion. They treat validation as descriptive, so it can go ahead without the test. The formal test applies only to the reserved block and **cannot be done with C4C as it is**. The engine owner would need to add the market series and re-pin the runner. A4C suggests doing it together with its two fixes, before any 2022 data is opened. The adapter gives the plain daily F minus B difference with an interval, which is not a substitute.
+**What this means.** The frozen [R5A rules](../Fortitude-R5A.md) reached the same conclusion. They treat validation as descriptive, so it can go ahead without the test. The formal test applies only to the reserved block and **cannot be done with C4C as it is**. The engine owner would need to add the market series and have the runner rechecked before the reserve is opened. The adapter gives the plain daily F minus B difference with an interval, which is not a substitute.
 
 ## What R5A asks for beyond this
 
-R5A sets a longer list of tables for Codex 1. The adapter covers the headline part. It does not produce halt splits, exposure, turnover, volatility, order reconciliation, 5 and 40-day interval checks, bootstrap intervals or the largest-month check. C4C's output contains what those need, except where the table above says otherwise.
+R5A sets a longer list of tables for Codex 1. The adapter covers the headline part. The separate [R5B–R5D statistics](../r5b/README.md) add halt timing, exposure differences, 5 and 40-day interval checks, bootstrap intervals and the largest-month check.
 
-**One point for Jai to settle.** R5A's primary comparison is WG minus F. Decision D13, recorded for the development comparison, says F against B. The adapter prints both and labels neither as primary.
+**The main comparison is WG minus F** at 60/60, under Jai's decision [D15](../DECISIONS.md#changes). F against B was the main comparison for development only. The adapter prints both.
 
 ## Making the tables
 
@@ -61,11 +61,20 @@ python -B -m submission.evaluation alpha.json
 In Windows PowerShell 5.1, `>` writes a format the adapter refuses. Use Git Bash or `cmd`.
 
 - **It checks before it prints.** It recalculates returns, drawdowns, halts, months, win rates, costs and differences from other fields, and refuses a file that disagrees with itself.
-- **It cannot approve anything.** It refuses historical results unless the release is already in Jai's [C4C registry](../fortitude/c4c/approvals.py), which is empty, and the file matches the runner's receipt through `--receipt`.
+- **It cannot approve anything.** It refuses historical results unless the release is already in Jai's [C4C registry](../fortitude/c4c/approvals.py), which holds the validation release only, and the file matches the runner's receipt through `--receipt`.
 - **Synthetic output is labelled** and must never be copied into the report.
 - **It cannot detect** wrong prices, or an error that affects every field consistently.
-- **It cannot prove which code ran.** It checks C4C's engine digest and stated weights, but A4C-1 showed that WG's weights can change without changing either. That must be fixed in the runner.
-- **It cannot spot a wrongly listed trading day** (A4C-2). It counts missing closes, which is only an indirect sign.
+- **It relies on the engine digest** to show which code ran. An audit found files that digest had missed. [C4E](../Fortitude-C4E.md) fixed that before validation, and [A4F](../review_tests/A4F-readiness.md) retested it.
+- **It does not check the trading calendar.** The [R5D check](../r5b/README.md) does, against an independently signed list.
+- **It has not changed since validation was run.**
+
+To cross-check the approved validation figures, run this on the machine that holds the private output. Do not commit the input:
+
+```sh
+python -B -m submission.evaluation <private-aggregate.json> --receipt <aggregate_sha256 from the receipt>
+```
+
+Then follow the [publication steps](READINESS.md#adding-the-validation-result).
 
 ## How it was checked
 

@@ -257,17 +257,24 @@ class Published(unittest.TestCase):
             cls.books[*key, "WG"] = dict(net_return=b["WG"])
         text = (ROOT/"submission/BACKTEST-REPORT.md").read_text(encoding="utf-8")
         section = text.split("## Unseen evaluation")[1].split("## Pending or not done")[0]
-        cls.table = [[c.strip() for c in line.strip("|").split("|")] for line in section.splitlines()
-                     if line.startswith("|") and line.count("|") == 6][2:]
+        rows = [[c.strip() for c in line.strip("|").split("|")] for line in section.splitlines()
+                if line.startswith("|")]
+        cls.table = [r for r in rows if len(r) == 5][2:]
+        cls.context = [r for r in rows if len(r) == 4][2:]
 
     def test_report_development_column(self):
         want = [(k, v) for k, v in ev.headline(self.books)]
         self.assertEqual([(r[0], r[2]) for r in self.table[:len(want)]], want)
 
-    def test_unseen_columns_stay_pending_until_release(self):
-        self.assertGreater(len(self.table), 10)
-        if not APPROVED:
-            self.assertEqual({c for r in self.table for c in r[3:]}, {"Pending"})
+    def test_validation_is_all_or_nothing_and_the_reserve_stays_sealed(self):
+        """Publishing fills every validation cell together. Only a reserved release may unseal the rest."""
+        rows = self.table+self.context
+        self.assertEqual((len(self.table), len(self.context)), (17, 9))
+        pending = sum(r[-2] == "Pending" for r in rows)
+        self.assertIn(pending, (0, len(rows)))
+        self.assertTrue(all(r[-2] for r in rows))
+        if "reserved" not in APPROVED:
+            self.assertEqual({r[-1] for r in rows}, {"Sealed"})
 
     def test_years_and_r4a_daily_means(self):
         f = ev.pick(self.books, "W0")
