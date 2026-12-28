@@ -2,7 +2,7 @@
 
 **Portfolio intelligence for evaluating momentum decisions in NSE equities.** Built for Dumroo Problem 1, the five-factor decision challenge. Historical simulation only, with no live orders.
 
-> **Current finding.** The full system **lost 8.48% after costs** in its primary 2016–2021 development simulation, behind the F1-only baseline (−7.39%) and ordinary momentum (−7.06%). We claim no trading edge. **The final unseen test has not been run.**
+> **Current finding.** The full system **lost 8.48% after costs** in its primary 2016–2021 development simulation, behind the F1-only baseline (−7.39%) and ordinary momentum (−7.06%). We claim no trading edge. **The final unseen test has not been run.** <!-- EVAL readme finding -->
 
 **For judges:** [One-page design note and AI log](submission/ONE-PAGER.md) · [Backtest report](submission/BACKTEST-REPORT.md) · [Demo script](submission/DEMO-SCRIPT.md) · [Questions and answers](submission/JUDGE-QA.md) · [Readiness](submission/READINESS.md)
 
@@ -12,7 +12,7 @@ Two stocks can show the same 60-session gain and carry very different risks. One
 
 ## The product
 
-A local dashboard walks through one portfolio decision. You vote on the last slot, see which factors drove the ranking, inspect the risk limits, then reveal what happened. Losses and vetoes are included. Select **History** to see the historical portfolio simulation, including all 48 settings of the full system.
+A local dashboard walks through one portfolio decision. You vote on the last slot before seeing the system's choice, check which factors drove the ranking, inspect the risk limits, then reveal what happened. Losses and vetoes are included. A ten-step, 90-second tour then moves to the historical simulation, explains the loss and gives the verdict.
 
 ![Historical portfolio simulation showing the full system down 8.48% and halted in September 2018](dashboard/docs/simulation-laptop.png)
 
@@ -28,7 +28,7 @@ A local dashboard walks through one portfolio decision. You vote on the last slo
 | F4 Recovery strength | Holding a gain through a market round trip may show demand | Votes | Inconclusive, unstable |
 | F5 Market stability | New positions may fail in stressed markets | Admits or blocks entries | Inconclusive |
 
-F1–F4 have equal votes. F5 currently uses a simple rule, and the planned hidden Markov model was deferred. Exact definitions are in the [research protocol](Fortitude-P03-Five-Factor-Protocol.md), and the evidence is in the [report](submission/BACKTEST-REPORT.md#did-each-factor-help).
+F1–F4 have equal votes. That is the frozen baseline and the system we are submitting. F5 currently uses a simple rule, and the planned hidden Markov model was deferred. Exact definitions are in the [research protocol](Fortitude-P03-Five-Factor-Protocol.md), and the evidence is in the [report](submission/BACKTEST-REPORT.md#did-each-factor-help).
 
 ## How it works
 
@@ -52,6 +52,8 @@ flowchart LR
 | Selection and ledger | [`fortitude/decisions.py`](fortitude/decisions.py), [`fortitude/ledger.py`](fortitude/ledger.py) |
 | Historical simulation | [`fortitude/c3c`](examples/c3c/README.md) |
 | Stock-choice studies | [`r3b`](r3b/README.md), [`r3c`](r3c/README.md) |
+| Weighting experiment, not the submitted system | [`r4c`](r4c/README.md) |
+| Unseen evaluation runners, not yet released | [`fortitude/c4b`](Fortitude-C4B.md), [`fortitude/c4c`](Fortitude-C4C.md) |
 | Dashboard | [`dashboard`](dashboard/README.md) |
 | Tests | [`tests`](tests), [`review_tests`](review_tests) |
 
@@ -86,7 +88,7 @@ npm.cmd run fixtures
 npm.cmd run dev -- --port 5176 --strictPort
 ```
 
-Then open <http://127.0.0.1:5176/> and choose **Guide → Start 90-second tour**. The [historical simulation](http://127.0.0.1:5176/#portfolio-simulation) has its own link. If port 5176 is busy, choose another.
+Then open the tour at <http://127.0.0.1:5176/#tour>. The [historical simulation](http://127.0.0.1:5176/#portfolio-simulation) has its own link. If port 5176 is busy, choose another. For an offline Windows launcher, see the [dashboard guide](dashboard/README.md#offline-judge-demo-on-windows).
 
 ## Historical findings
 
@@ -107,12 +109,26 @@ Development data only, using as-stored prices and assumed fills.
 
 Most portfolios halted on different dates, so total returns cannot rank the factors. F was 0.38 points ahead of F1 alone when that portfolio hit its halt on 27 September 2017, and 0.92 ahead the next day once it had sold out. F fell behind afterwards.
 
+### Experiment: different factor weights
+
+Giving F3 and F4 one shared vote is an experiment, designed after the results above. **It is not our submitted system, and it does not establish profitability.**
+
+| Coverage rule | Group-balanced (WG) | Equal weights (F) |
+|---|---:|---:|
+| 60/60, strict | **+24.29%** | −8.48% |
+| 58/60, sensitivity | **−9.17%** | −8.69% |
+
+- About 80% of the strict lead came after F had halted and moved to cash.
+- The relaxed run lost ground on two extra investments, then halted and stayed in cash. About 90% of the gap between the two WG results appeared after that halt.
+- On the same 82 decisions, WG beat F by 25.61 bp after fees, with a 95% interval of −0.32 to +51.54. It beat F1 alone by only 0.82 bp.
+- The risk-adjusted test did not pass. [Full comparison](submission/BACKTEST-REPORT.md#experimental-challenger-group-balanced-weights)
+
 ## Limitations
 
 - Historical membership, corporate actions, rupee units and executable liquidity are unverified. Survivorship bias is likely.
 - A [stricter study](Fortitude-C3B.md) requiring verified inputs could not admit a single trade.
 - Eighteen trading sessions are missing from the source data.
-- **The final unseen test is pending.** 2022 onwards has not been opened for performance. An early quality scan did read those files, so the reserve is not pristine.
+- **The final unseen test is pending.** The [adapter](Fortitude-C4B.md) for it is built but not released. 2022 onwards has not been opened for performance. An early quality scan did read those files, so the reserve is not pristine. <!-- EVAL readme limitation -->
 
 ## Evidence
 
@@ -121,6 +137,9 @@ Most portfolios halted on different dates, so total returns cannot rank the fact
 | Portfolio simulation | [C3C report](Fortitude-C3C.md), [frozen protocol](examples/c3c/PROTOCOL.md), [results JSON](examples/c3c/aggregate.json) |
 | Stock-choice studies | [R3B](Fortitude-R3B.md), [R3C](Fortitude-R3C.md) |
 | Diagnosis of the loss | [R4A](Fortitude-R4A.md) |
+| Weighting experiment | [R4C](Fortitude-R4C.md), [why coverage reverses it](Fortitude-R4D.md) |
+| Unseen evaluation runners, locked | [C4B](Fortitude-C4B.md) for the submitted system, [C4C](Fortitude-C4C.md) for the experiment |
+| Restart after a halt, invented prices only | [A4B](review_tests/A4B-recovery.md) |
 | Data quality | [C1](outputs/C1.md), [C1B](outputs/C1B.md), [C1C](outputs/C1C.md) |
 | Independent review | [Factors and gate](review_tests/A3D-verification.md), [portfolio simulation](review_tests/A3E-verification.md) |
 | Decisions and AI use | [DECISIONS.md](DECISIONS.md), [AI_LOG.md](AI_LOG.md) |

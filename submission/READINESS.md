@@ -1,23 +1,40 @@
 # Fortitude | Submission readiness
 
-Reassessed on 28 December 2026 against `main` at `ae51120` and the official Problem 1 brief. The brief was read privately and is not in this repository.
+Reassessed on 28 December 2026 against `main` at `aeff739` and the official Problem 1 brief. The brief was read privately and is not in this repository.
 
-**Not ready to submit yet.** The code, report, one-page note and dashboard are in place. The final unseen test has not been run and the demo has not been recorded.
+**Not ready to submit yet.** The code, report, one-page note, dashboard and demo script are in place. The final unseen test has not been run and the demo has not been recorded.
 
-## Blockers, in priority order
+## Remaining checklist, in priority order
 
-The brief gives the end time as **19:00 IST on 28 December 2026**.
+The brief gives the end time as **19:00 IST on 28 December 2026**. [START-HERE](../START-HERE.md) mentions an earlier cutoff, so confirm the time on the portal first.
 
-1. **Final unseen test.** The brief asks for it. It needs Jai's written release and a historical data adapter that does not exist yet. If it cannot be done safely in time, submit with it clearly marked as not run. Do not rush it or tune afterwards.
-2. **Demo recording.** The dashboard and [script](DEMO-SCRIPT.md) are ready. Record it, then check the link while signed out.
-3. **Jai's review of the [one-page note](ONE-PAGER.md).** It must be a truthful account of AI use, mistakes and human choices.
-4. **Submission route.** The brief does not say how to submit, which formats are accepted or whether entries can be edited. Check the portal.
-5. **Final commit.** Run the quickstart from a fresh clone of the chosen commit, submit, and save the confirmation.
+| | Item | Owner | What is needed |
+|---|---|---|---|
+| ☐ | **1. Confirm the portal** | Jai | Exact deadline, accepted formats, and whether an entry can be edited |
+| ☐ | **2. Decide on the unseen test** | Jai | Release validation, or submit with the test clearly marked as not run. See below |
+| ☐ | **3. Record the demo** | Jai | Follow the [script](DEMO-SCRIPT.md). Check the link while signed out |
+| ☐ | **4. Review the [one-page note](ONE-PAGER.md)** | Jai | It must be a truthful account of AI use, mistakes and human choices |
+| ☐ | **5. Check the final commit** | Jai or an assistant | Run the quickstart from a fresh clone |
+| ☐ | **6. Submit** | Jai | Save the confirmation |
+
+### The unseen test
+
+Two locked runners now exist: [C4B](../Fortitude-C4B.md) for the submitted system and [C4C](../Fortitude-C4C.md) for the weighting experiment. Four things are still missing:
+
+1. File records and a trading calendar for 2022–2023, with the calendar checked by hand.
+2. Jai's written release, committed as a separate change. Each runner needs its own.
+3. Proof that the full-size run finishes. Its time and memory use are untested. C4C estimates 45–90 minutes and at least 4 GiB of free memory per run.
+4. For the 2024–2025 block, a reviewed validation and a second release.
+
+If this cannot be done carefully before the deadline, submit without it and say so. Do not rush it, and do not tune afterwards.
+
+**Choose before opening any 2022 data:** release C4B alone, or both runners. If there is time for only one, we suggest C4B, because it tests the system we are submitting. Adding the experiment after seeing the first result would weaken the evidence.
 
 **Useful, not blocking**
 - Rehearse explaining the code and making a small change. Finalists do this in a 15-minute live call.
 - Complete the blank lines at the top of [DECISIONS.md](../DECISIONS.md). Record the C3C approval there too. It appears only in the [C3C protocol](../examples/c3c/PROTOCOL.md).
-- Get an independent check of R4A.
+- Record the recovery policy approval in DECISIONS.md. Only [A4B](../review_tests/A4B-recovery.md) mentions it, and it covers synthetic work only.
+- Get an independent check of R4A, R4C and R4D.
 - Choose a licence. The repository is public and has none.
 
 ## Against the scoring
@@ -26,11 +43,11 @@ Ratings are our own judgement, not predicted scores.
 
 | Area | Points | Rating | Strengths | Gaps |
 |---|---:|---|---|---|
-| Decision system and factors, with reasons | 25 | Partial | Five defined factors, a clear decision with reasons, and a test of each one | No factor has been shown to help, and removal results are unstable |
+| Decision system and factors, with reasons | 25 | Partial | Five defined factors, a clear decision with reasons, and a test of each one | No factor has been shown to help, and both removal and reweighting results are unstable |
 | Backtest quality | 25 | Partial | Rules fixed first, costs, 48 settings, all losses kept, and an [audit](../review_tests/A3E-verification.md) that passed the accounting, execution and leakage checks | **No final unseen test.** Prices, membership and fills are unverified |
-| Code quality | 20 | Strong | Standard-library Python, broad tests, independent audits, working setup | One [minor counting defect](../review_tests/A3E-verification.md) remains, with no effect on published books. No automated checks on push |
-| Risk management | 15 | Partial | Target, loss limit per trade and overall, size cap, gate, and breaches reported | 18 of 172 sales exceeded their planned loss. The halt left 39 months in cash |
-| Demo and explanation, with the AI log | 15 | Partial | One-page note, guided tour and script | **Demo not recorded.** Script not rehearsed |
+| Code quality | 20 | Strong | Standard-library Python, broad tests, independent audits, working setup | One [minor counting defect](../review_tests/A3E-verification.md) remains in the development engine, with no effect on published books. The evaluation runners fix it. No automated checks on push |
+| Risk management | 15 | Partial | Target, loss limit per trade and overall, size cap, gate, and breaches reported | 18 of 172 sales exceeded their planned loss. The halt left 39 months in cash. A restart policy exists only as synthetic research |
+| Demo and explanation, with the AI log | 15 | Partial | One-page note, ten-step guided tour and matching script | **Demo not recorded.** Script not rehearsed |
 
 The brief says a missed profit target will not cost points if the testing is honest and well explained. That makes clear reporting of the losses important.
 
@@ -45,15 +62,34 @@ The brief says a missed profit target will not cost points if the testing is hon
 | Entry, exit and position size rules | Met | [Method](BACKTEST-REPORT.md#method) |
 | Profit target, plus maximum loss per trade and overall | Met as rules. Losses can exceed both limits | 1% a month, 0.5% planned per trade, 8% overall |
 | Backtest with trading costs | Met, with assumed fills | [Report](BACKTEST-REPORT.md) |
-| Data kept unseen until a final test | **Partly met.** 2022 onwards is unopened for performance, though an early quality scan read it. **The test is pending** | [Pending items](BACKTEST-REPORT.md#pending-or-not-done) |
+| Data kept unseen until a final test | **Partly met.** 2022 onwards is unopened for performance, though an early quality scan read it. **The test is pending** | [Unseen evaluation](BACKTEST-REPORT.md#unseen-evaluation) |
 | Working code with setup instructions | Met. Historical runs need private data | [Quickstart](../README.md#quickstart) |
 | Report: profit by period, win rate, largest drawdown, results against targets | Met | [Summary](BACKTEST-REPORT.md#summary-for-the-brief) |
 | Short demo | **Pending recording** | [Script](DEMO-SCRIPT.md) |
 | One page: design, limits, omissions and AI log | Draft ready, one A4 page. Needs Jai's review | [One-page note](ONE-PAGER.md) |
 | Historical or simulated data only, no real money | Met | No broker connection |
-| Bonus: a factor of your own, and where it came from | Possible with F2, F3 or F4. It adds no points | [Question 18](JUDGE-QA.md#design-and-ai) |
+| Bonus: a factor of your own, and where it came from | Possible with F2, F3 or F4. It adds no points | [Question 21](JUDGE-QA.md#design-and-ai) |
 
 **Our choices, not rules in the brief:** a 90-second demo, the 1% target, the 20 bp cost, the 8% halt and ten positions.
+
+## Adding evaluation results later
+
+Each place that must change is marked with a hidden `EVAL` comment. List them with:
+
+```sh
+grep -rn "EVAL" README.md submission
+```
+
+| Place | Change |
+|---|---|
+| [Backtest report](BACKTEST-REPORT.md#unseen-evaluation) | Fill the validation or reserved column from the released aggregate, then update the summary row and the pending table |
+| [README](../README.md) | The finding at the top and the limitation |
+| [One-page note](ONE-PAGER.md) | The first sentence of **Limits**. Recheck that it prints on one page |
+| [Demo script](DEMO-SCRIPT.md) | The last spoken line. The dashboard's "Sealed" label needs its owner to change it too |
+| [Judge answers](JUDGE-QA.md) | Question 10 |
+| This page | The checklist, scoring and brief tables |
+
+Report the result whichever way it goes. Leave every development figure as it is.
 
 ## Still pending
 
@@ -61,31 +97,34 @@ The brief says a missed profit target will not cost points if the testing is hon
 |---|---|
 | Validation, 2022–2023 | Not released, not run |
 | Reserved evaluation, 2024–2025 | Not released, not run |
-| Historical data adapter | Not built. [C4A](../Fortitude-C4A.md) refuses historical runs |
+| Historical adapters | C4B and C4C are built and tested on development and synthetic data. Both are locked |
 | Demo recording | Not done |
-| R4C, a comparison of factor weights | [Planned](../r4c/PROTOCOL.md). No results used here |
 
 ## Checks run for this package
 
-Run on Windows 11 with Python 3.13.14 and Node 24.18.0, in an isolated checkout of `ae51120` plus this update.
+Run on Windows 11 with Python 3.13.14 and Node 24.18.0, in an isolated checkout. The Python and dashboard suites ran at `6510e09`. R4D and C4C then added new files only, and their own tests ran at `aeff739`.
 
 | Check | Result |
 |---|---|
-| Engine tests, `tests/` | 155/155 passed |
-| Independent review tests, `review_tests/` | 248 run. 247 passed and one is marked by A3E as an expected failure |
-| R2, R3A, R3B, R3C, R4A, C1B, C1C | 22, 29, 19, 17, 17, 21 and 9 passed |
-| Dashboard fixtures, tests and build | Passed, with 87/87 tests |
-| Dashboard walkthrough in Edge, including the guided tour | Passed at seven sizes with no external requests |
-| README dashboard command on port 5176 | Page and app code loaded |
-| Three A3E figures and the factor-removal table | Recomputed from the [published JSON](../examples/c3c/aggregate.json) |
+| Engine tests, `tests/` | 172/172 passed |
+| Independent review tests, `review_tests/` | 356 run. 355 passed and one is marked by A3E as an expected failure |
+| R2, R3A, R3B, R3C, R4A, R4C, C1B, C1C | 22, 29, 19, 17, 17, 15, 21 and 9 passed |
+| R4C, R4D and C4C tests at `aeff739` | 15/15, 10/10 and 11/11 passed |
+| C4B and C4C evaluation runners | Both refuse both historical blocks. All four synthetic hashes match the published ones |
+| Dashboard fixtures, tests and build | Passed, with 99/99 tests |
+| Ten-step tour in Edge | Passed at four screen sizes with no external requests |
+| README dashboard command on port 5176, and the offline server used by the launcher | Both loaded |
+| R4C and R4D figures in the report | All match their source reports. WG yearly returns recomputed from published months |
+| Development column of the evaluation table | Recomputed from the [published JSON](../examples/c3c/aggregate.json) |
 | Local links and anchors in the README and `submission/` | All resolved |
 | One-page note | Prints on one A4 page |
 
 **From the earlier S1 check, not repeated:** a clean `npm ci`, the C2A and C2B README commands, and the synthetic replay. Their files have not changed.
 
 **Not tested**
-- The historical runs, which need private data. R3B, R3C and R4A figures come from their reports.
+- The historical runs, which need private data. R3B, R3C, R4A, R4C and R4D figures come from their reports.
+- Double-clicking `Start-Fortitude.cmd`. I started the server it uses from a command line.
 - macOS and Linux, and the README's C1 audit command.
-- Demo timing. The script has about 170 spoken words.
+- Demo timing. The script has about 195 spoken words.
 
 **For the A3E owner.** One A3E test requires the C3C report to omit the +34.34% figure. The [C3C clarification](../Fortitude-C3C.md#reporting-clarification--28-december-2026) therefore describes that result and links to the number instead of printing it. That assertion can now be retired.

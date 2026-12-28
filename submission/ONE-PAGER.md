@@ -8,9 +8,12 @@
 
 **Result, 2016–2021 development data.** The system **lost 8.48%** after costs. Half its sales were profitable, its largest drawdown was 8.67%, and it met the target in 2 of 65 months. F1 alone lost 7.39%. We have not shown that the other factors help.
 
-**Limits.** The final unseen test **has not been run**. Fills are assumed, and stock histories, price adjustments and liquidity are unverified. The sample probably favours companies that survived. Eighteen sessions are missing. Gaps can exceed the loss budget, and 18 of 172 sales did. Changing execution by five minutes can reverse some factor-removal results.
+**Experiment, not our submitted system.** Giving F3 and F4 one shared vote returned **+24.29%** under the strict data rule and **−9.17%** under the relaxed one. About 80% of its strict lead over our system came after our system had halted. We kept equal votes.
 
-**Left out, and why.** A hidden Markov regime model had too little unbroken data to train on. Volatility-forecast sizing and adaptive factor weights were held back until the simple version was tested. Black–Litterman needs return forecasts we cannot justify. Live trading was never in scope.
+<!-- EVAL one-pager: replace the first sentence below when a released result exists -->
+**Limits.** The final unseen test **has not been run**. Fills are assumed, and stock histories, price adjustments and liquidity are unverified. The sample probably favours companies that survived. Eighteen sessions are missing. Gaps can exceed the loss budget, and 18 of 172 sales did.
+
+**Left out, and why.** A hidden Markov regime model had too little unbroken data to train on. Volatility-forecast sizing and adaptive weights were held back until the simple version was tested. Restarting after a halt has only been tested on invented prices. Black–Litterman needs return forecasts we cannot justify. Live trading was never in scope.
 
 ## AI log
 
@@ -20,12 +23,12 @@
 - The factor engine carried a gap in the market index into later valid prices.
 - A review said overlapping returns always multiply variance by five. They do not.
 - An assistant reset the local `main` branch, against our working rules. A backup was kept.
-- An earlier draft of our report said removing F4 made "little difference". An independent audit showed the result swings from −8.07% to +34.34% with a five-minute change.
+- An earlier draft of our report said removing F4 made "little difference". An audit showed the result swings from −8.07% to +34.34% with a five-minute change.
 
 **What we changed or rejected**
 - Rejected a fill rule that used a bar's final volume to choose its opening trade, which is look-ahead.
 - Fixed the index-gap bug and added a regression test.
-- Rejected switching to the versions without F3 or F4 after seeing their gains.
+- Rejected switching to better-looking versions after seeing their gains.
 - Jai amended one event rule, kept the simple F5 rule, fixed F1 alone as the main comparison and required losing results to be kept.
 
 Full record: [AI log](../AI_LOG.md) · [Decisions](../DECISIONS.md) · [Backtest report](BACKTEST-REPORT.md)

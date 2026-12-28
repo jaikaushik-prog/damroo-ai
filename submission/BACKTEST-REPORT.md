@@ -4,7 +4,9 @@
 
 These results use as-stored prices and assumed fills. Historical membership, corporate actions, rupee units and executable liquidity are unverified, so they do not measure investable performance.
 
-Evidence is taken from commit [`51b166a`](https://github.com/jaikaushik-prog/damroo-ai/commit/51b166a). The later [R4A diagnosis](../Fortitude-R4A.md) at `1b64b8d` is reported in its own section because it was designed after the results were known.
+Evidence is taken from commit [`51b166a`](https://github.com/jaikaushik-prog/damroo-ai/commit/51b166a). Later studies have their own sections because they were designed after the results were known: the [R4A diagnosis](../Fortitude-R4A.md), the [R4C weighting experiment](../Fortitude-R4C.md) and its [R4D follow-up](../Fortitude-R4D.md).
+
+**Which system is which.** Every headline figure here is for **F, the frozen equal-weight system**. [R4C](#experimental-challenger-group-balanced-weights) calls it W0. **WG** is an experimental challenger with different factor weights. It is not our submitted system.
 
 ## Summary for the brief
 
@@ -17,7 +19,7 @@ Evidence is taken from commit [`51b166a`](https://github.com/jaikaushik-prog/dam
 | Against the 0.5% planned loss per trade | Exceeded on 18 of 172 sales |
 | Against the 8% overall loss limit | Triggered on 24 September 2018. Trading stopped |
 | Trading costs | 20 bp per side in the primary run, stressed to 40 bp plus 10 bp slippage |
-| Unseen data | 2022 onwards kept back. **Final test pending** |
+| Unseen data | 2022 onwards kept back. **Final test pending.** [Results table](#unseen-evaluation) <!-- EVAL report summary --> |
 
 ## Data
 
@@ -188,13 +190,138 @@ We did not adopt any of these versions. They were seen after the results, on ove
 
 The halt-free figures are a diagnostic, not an alternative result for this strategy.
 
+## Experimental challenger: group-balanced weights
+
+F3 and F4 both measure how a stock holds up when the market falls, so equal votes give that idea half the total. [R4C](../Fortitude-R4C.md) tested one fixed alternative after the main results were known.
+
+| | F, equal weights | WG, group-balanced |
+|---|---|---|
+| Role | **Frozen baseline and submitted system** | Experiment only |
+| Weights, F1 / F2 / F3 / F4 | ¼, ¼, ¼, ¼ | ⅓, ⅓, ⅙, ⅙ |
+| Rules, costs, gate, stops and halt | The same | The same |
+| Rule fixed before | Any portfolio result | The WG results, but after F's results were known |
+
+**WG gained under one coverage rule and lost under the other.** Both runs use 09:20, 20 bp per side and no slippage:
+
+| Coverage | WG net | F net | WG max drawdown | WG months ≥1% | WG halt |
+|---|---:|---:|---:|---:|---|
+| 60/60, strict | **+24.29%** | −8.48% | −5.62% | 14/65 | None |
+| 58/60, sensitivity | **−9.17%** | −8.69% | −9.17% | 0/65 | 27 Sep 2017 |
+
+| WG net return by year | 2016 (from Aug) | 2017 | 2018 | 2019 | 2020 | 2021 |
+|---|---:|---:|---:|---:|---:|---:|
+| 60/60 | −2.23% | +0.21% | +4.37% | +6.06% | +11.21% | +3.05% |
+| 58/60 | −2.23% | −7.10% | 0.00% | 0.00% | 0.00% | 0.00% |
+
+Across all fee, slippage and timing settings, WG made money in 11 of 12 strict runs. It lost money and halted in all 12 runs at 58/60. These runs share one history, so they are not 24 independent tests.
+
+### How much came from the halt
+
+The permanent halt made the strict gap much larger. F triggered its halt on 24 September 2018. WG did not, and kept trading.
+
+| Strict coverage | WG | F | WG's lead |
+|---|---:|---:|---:|
+| Change by F's halt trigger | −2.01 | −8.47 | 6.46 |
+| Change afterwards | +26.31 | −0.01 | 26.32 |
+| Final | +24.29 | −8.48 | 32.78 |
+
+Figures are units from a starting value of 100, so they equal percentage points. Differences use unrounded values.
+
+- **About 80% of the lead came after F stopped.** WG averaged 19.59% invested from then on, while F was in cash.
+- **Both were losing at that point.** WG lost less in September 2018, 3.30 units against 7.90, and so stayed above the 8% limit.
+- **At 58/60 the sequence reversed.** WG was 0.56 ahead when F triggered, lost more over the next two sessions, then halted too and finished 0.48 behind.
+
+A few early decisions determined who was still trading during the later gains. The final returns therefore cannot show that WG chooses better stocks.
+
+### Why the coverage rules disagree
+
+[R4D](../Fortitude-R4D.md) traced the gap between WG's own two runs. The relaxed rule accepts stocks with 58 valid days out of 60, which opens extra trading dates.
+
+| Strict WG's lead over 58/60 WG | Points |
+|---|---:|
+| At the 58/60 halt trigger, 27 September 2017 | 3.35 |
+| Added afterwards | 30.11 |
+| Final gap | 33.47 |
+
+- **Two extra investments used up the loss room.** They cost the 58/60 run 3.46 units, and one of them made up 93% of that. On the 11 admitted dates both runs shared up to the trigger, WG chose the same stocks in the same order.
+- **Most of the gap came later.** About 90% of it appeared after the trigger, almost all while the 58/60 run was in cash.
+- **Ranking barely changed.** On 82 shared dates the two runs differed by 0.19 bp after fees.
+
+So the result depends heavily on which dates are tradable and on one loss limit. R4D measures when the gap arose. It cannot say what the halted run would have earned.
+
+### Did WG choose better stocks?
+
+This comparison uses the same dates for every arm, after entry limits and fees, without stops or the halt:
+
+| WG minus | 60/60, 82 dates | 95% interval | 58/60, 101 dates | 95% interval |
+|---|---:|---|---:|---|
+| F, equal weights | +25.61 bp | −0.32 to +51.54 | +17.55 bp | −7.58 to +42.69 |
+| B, F1 alone | +0.82 bp | −45.32 to +46.95 | +10.21 bp | −41.88 to +62.29 |
+| M, raw momentum | −9.00 bp | −56.13 to +38.13 | +5.11 bp | −44.44 to +54.66 |
+
+- **Against F, WG looks better, but this is not settled.** The intervals above include zero. A second method for the strict case gives +0.01 to +52.14, which just excludes it.
+- **Against simpler choices, there is no clear gain.** On strict dates WG matched F1 alone and trailed raw momentum.
+- **The entry limit matters.** Before limits and fees, the strict lead over F was 12.27 bp. Limits alone raised it to 25.57 bp.
+
+### What the uncertainty means
+
+R4C also applied the protocol's risk-adjusted test to daily returns, WG minus F:
+
+| Coverage | Estimate a day | 95% interval |
+|---|---:|---|
+| 60/60 | +1.488 bp | −0.467 to +3.442 |
+| 58/60 | −0.154 bp | −0.427 to +0.119 |
+
+**WG did not pass.** The protocol needed a lower bound above zero. One month, February 2021, supplied 8.88 of the 32.78-point strict lead.
+
+**Our reading.** WG is a reasonable idea to test on unseen data. It is not evidence of a profitable strategy, and we kept the equal-weight baseline. C4C later reproduced R4C's tables, but neither R4C nor R4D has an independent review.
+
+## Recovery after a halt: synthetic research only
+
+[A4B](../review_tests/A4B-recovery.md) designed and tested a limited restart after an 8% drawdown. **It has only been run on invented prices.** It has no historical result, is not part of F or WG, and nothing in this report uses it. Its author warns that a historical run would be a case study, because we already know prices rose after the halts.
+
+## Unseen evaluation
+
+**Neither block has been run.** The table is ready for released results. Two separate runners exist, and both are locked:
+
+| Runner | Covers | Development check |
+|---|---|---|
+| [C4B](../Fortitude-C4B.md) | F and all the original comparisons | Matched 552 development books |
+| [C4C](../Fortitude-C4C.md) | WG against F (called W0), B and M | Reproduced R4C's results, including +24.29% and −9.17% |
+
+Approving one does not approve the other. F stays the headline system in both.
+
+<!-- EVAL report table: fill F rows only from a released fortitude.c4b.aggregate.v1 file and WG rows only from fortitude.c4c.aggregate.v1. Keep the development column unchanged. -->
+
+| Primary setting, 60/60 | Aggregate field | Development, 2016–2021 | Validation, 2022–2023 | Reserved, Jan 2024 – 26 Aug 2025 |
+|---|---|---:|---:|---:|
+| F net return | `net_return` | −8.48% | Pending | Pending |
+| F minus B, primary | `differences` | −1.09 pp | Pending | Pending |
+| F minus M, secondary | `differences` | −1.43 pp | Pending | Pending |
+| Largest drawdown | `max_drawdown` | −8.67% | Pending | Pending |
+| Win rate of sales | `sell_win_rate` | 50.0% | Pending | Pending |
+| Months at or above 1% | `target_months` / `measured_months` | 2/65 | Pending | Pending |
+| Sales beyond planned loss | `loss_breaches` / `sells` | 18/172 | Pending | Pending |
+| Halt date | `halt` | 24 Sep 2018 | Pending | Pending |
+| F net return at 58/60 | `net_return` | −8.69% | Pending | Pending |
+| Profit by month | `monthly` | [Above](#monthly-performance) | Pending | Pending |
+| *Experiment:* WG net return at 60/60 | C4C `net_return` | +24.29% | Pending | Pending |
+| *Experiment:* WG net return at 58/60 | C4C `net_return` | −9.17% | Pending | Pending |
+
+**Rules for filling it in**
+- Report the result whatever its sign, with both coverage rules.
+- Decide which runners to release before opening any 2022 data. WG stays an experiment even if it does well.
+- Keep each period separate. Never add an evaluation return to the development return.
+- Do not change the system between validation and the reserved test.
+- Call the reserved block "outcome-unseen", not "pristine". An early quality scan read its files.
+
 ## Pending or not done
 
 | Item | Status |
 |---|---|
-| Validation, 2022–2023 | **Pending.** Needs Jai's release |
-| Reserved evaluation, 2024–2025 | **Pending.** Needs a later, separate release. Must be described as outcome-unseen, not pristine |
-| Historical data adapter for both | **Pending.** Not built. The [runner](../Fortitude-C4A.md) has been rehearsed on synthetic data only |
+| Historical data adapters | **Built, not released.** [C4B](../Fortitude-C4B.md) and [C4C](../Fortitude-C4C.md) refuse 2022 onwards until Jai approves a specific release. Full-size factor scoring, run time and memory are untested |
+| Validation, 2022–2023 | **Pending.** Needs target file records, a checked trading calendar and Jai's written release |
+| Reserved evaluation, 2024–2025 | **Pending.** Needs a reviewed validation, a final freeze and a second release |
 | Verified identity, corporate actions, units and liquidity | **Unavailable** |
 | Protocol's primary adjusted-return test (P03 §11C) | **Done on development data. Not passed.** See R4A above |
 | Portfolio-level random-ranking and longer-momentum controls | **Not run.** R3B has a gross random-ranking check |
@@ -203,4 +330,4 @@ The halt-free figures are a diagnostic, not an alternative result for this strat
 
 ## Verification
 
-For this report I recomputed the table values above from the [published aggregate](../examples/c3c/aggregate.json), including F's volatility, Sharpe ratio, drawdown and compounded months. The historical simulation itself needs private data and **was not rerun here**. C3C reports two identical full runs, and R4A reports reproducing the aggregate exactly. The [A3E audit](../review_tests/A3E-verification.md) independently checked C3C's code and published figures, but could not rerun the private data. R4A figures are taken from its report and have no independent review on `main`. Test results are in [READINESS.md](READINESS.md#checks-run-for-this-package).
+For this report I recomputed the table values above from the [published aggregate](../examples/c3c/aggregate.json), including F's volatility, Sharpe ratio, drawdown and compounded months. The historical simulation itself needs private data and **was not rerun here**. C3C reports two identical full runs, and R4A reports reproducing the aggregate exactly. The [A3E audit](../review_tests/A3E-verification.md) independently checked C3C's code and published figures, but could not rerun the private data. R4A, R4C and R4D figures are taken from their reports. None has an independent review on `main`. I recomputed WG's yearly returns from R4C's published months, and they reproduce both final returns. Test results are in [READINESS.md](READINESS.md#checks-run-for-this-package).
