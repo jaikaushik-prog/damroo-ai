@@ -75,9 +75,20 @@ def decisions(rows, prefix=PREFIX):
     return out
 
 
-def reconcile(rows):
-    """Every difference between a calendar and this reference, as readable lines."""
-    want, found, last = {r[0]: r[1:] for r in calendar()}, [], ""
+def windows(slots):
+    """Five-minute starts as readable trading windows, such as 09:15-15:30."""
+    out = []
+    for k in slots:
+        if out and out[-1][1] == k:
+            out[-1][1] = k+1
+        else:
+            out.append([k, k+1])
+    return ", ".join(f"{a//12:02d}:{a%12*5:02d}-{b//12:02d}:{b%12*5:02d}" for a, b in out)
+
+
+def reconcile(rows, reference=None):
+    """Every difference between a calendar and the reference, as readable lines."""
+    want, found, last = {r[0]: r[1:] for r in reference or calendar()}, [], ""
     seen = set()
     for day, slots, resolved in rows:
         if day <= last:
@@ -87,8 +98,7 @@ def reconcile(rows):
         if day not in want:
             found.append(f"{day}: listed, but the exchange was closed")
         elif list(slots) != want[day][0]:
-            found.append(f"{day}: {len(slots)} starts, expected {len(want[day][0])}"
-                         f" from {want[day][0][0]}")
+            found.append(f"{day}: hours {windows(slots)}, expected {windows(want[day][0])}")
         if resolved is not True:
             found.append(f"{day}: hours marked unresolved, the notices settle them")
     return found+[f"{d}: missing, the exchange was open" for d in want if d not in seen]
