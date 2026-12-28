@@ -1,0 +1,28 @@
+{
+  "schema": "fortitude.c4a.synthetic.v1",
+  "baseline": "51b166a842517283eacf32ed55214f3b6d771aa5",
+  "baseline_sha256": "462cd750023e1ce6964bb00bb7512050c57f4cfe7e73056bc8a3e42c7b69a770",
+  "protocol": "fortitude.c3c.protocol.v1",
+  "fixture": "c3a-ohlcv-v1",
+  "timezone": "Asia/Kolkata",
+  "origin": "2000-01-03",
+  "blocks": {
+    "formation": [
+      0,
+      380
+    ],
+    "alpha": [
+      380,
+      398
+    ],
+    "beta": [
+      398,
+      416
+    ]
+  },
+  "frequency": 5,
+  "phase": 4,
+  "carry": "features_only",
+  "assignment": "entry",
+  "historical_release": false
+}
