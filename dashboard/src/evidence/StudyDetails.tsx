@@ -195,8 +195,8 @@ export function Methodology() {
             <span className="kicker">C3B · Execution unavailable</span>
             <p>
               {study.verifiedKeys} verified dated exchange keys. The formal liquidity-ranked universe
-              could not be formed. No verified historical portfolio run is available. Net returns, trades
-              and equity curves remain pending.
+              could not be formed. C3C reports a separate exploratory simulation with assumed fills.
+              Verified execution remains unavailable.
             </p>
           </div>
           <p>

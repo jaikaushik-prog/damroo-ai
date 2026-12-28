@@ -1,0 +1,237 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+
+// Exercise the built app against the published file, independently of the TS adapter.
+export async function verifySimulation({
+  page,
+  click,
+  see,
+  text,
+  capture,
+  resize,
+  diagnostics,
+  closed,
+  button,
+  requests,
+}) {
+  const source = JSON.parse(await readFile('../examples/c3c/aggregate.json', 'utf8'))
+  const books = source.books.map((r, index) => ({
+    ...Object.fromEntries(source.columns.map((k, j) => [k, r[j]])),
+    index,
+  }))
+  const slider = page.getByRole('slider', { name: 'Historical NAV and confirmed drawdown' })
+  const setting = (label, value) =>
+    page.getByRole('combobox', { name: label, exact: true }).selectOption(String(value))
+  const at = async () => Number(await slider.getAttribute('aria-valuenow'))
+  await click('Open historical portfolio')
+  await slider.waitFor()
+  assert.equal(new URL(page.url()).hash, '#portfolio-simulation')
+  await diagnostics()
+  await see('As-stored prices and assumed fills.')
+  assert.doesNotMatch(await text(), /−13.40 bp|Gross five-session|₹|Case 0/)
+  assert.ok(!requests.some((u) => u.includes('/open-')))
+  await resize(1440, 900)
+  assert.match(await text(), /Halted 24 Sept? 2018/)
+  for (const v of ['91.52', '−8.48%', '−8.67%', '4.77%', '3.8442', '2 / 65']) await see(v)
+  assert.equal(await page.locator('[data-halt]').count(), 4)
+  assert.equal(await page.locator('[data-gap]').count(), 4)
+  for (const path of await page.locator('[data-path=F] path').all()) {
+    assert.equal((await path.getAttribute('d')).split('M').length, 6)
+  }
+  await page.mouse.move(0, 0)
+  await capture('simulation', true)
+  await click('Halt detail')
+  await slider.press('ArrowRight')
+  assert.equal(source.calendar[await at()], '2018-09-25')
+  await see('91.52')
+  await slider.evaluate((el) => el.blur())
+  await capture('halt', true)
+  await click('Next gap · 4')
+  await see('Unconfirmed')
+  assert.equal(source.calendar[await at()], '2017-06-27')
+  await slider.press('Home')
+  assert.equal(await at(), 0)
+  await slider.press('End')
+  assert.equal(await at(), source.calendar.length - 1)
+  await slider.hover()
+  assert.ok((await at()) > 0 && (await at()) < source.calendar.length - 1)
+  for (const [a, name] of [
+    ['M', 'Conventional momentum'],
+    ['B', 'Residual momentum'],
+    ['U', 'Ungated Fortitude'],
+    ['F', 'Fortitude'],
+  ]) {
+    await click('Focus ' + name)
+    const row = books.find((b) => b.arm === a && b.minimum === 60 && b.index in source.primary_nav)
+    assert.equal(source.calendar[await at()], row.halt)
+    assert.ok((await page.locator('.performance-strip').innerText()).includes(row.end_nav.toFixed(2)))
+    const monthCells = await page.locator('.months td').allInnerTexts()
+    const display = (n) => (n === null ? 'N/A' : (n > 0 ? '+' : '') + (n * 100).toFixed(3) + '%')
+    assert.deepEqual(
+      monthCells.filter((x) => x !== '—'),
+      source.monthly[row.index].map(display),
+    )
+  }
+  await click('Inspect F risk and exits')
+  assert.match(await text(), /Halt · 24 Sept? 2018/)
+  for (const v of [
+    '27 of 50',
+    '3.2375 NAV',
+    '18 / 172',
+    '65',
+    '4 unconfirmed closes',
+    '2,760',
+    '1,329',
+    '27 Jun 2017',
+  ])
+    await see(v)
+  await capture('risk-review', true)
+  await page.locator('.trade-details summary').click()
+  await see('19.22 × initial NAV')
+  await page.locator('.cohort-check summary').click()
+  assert.equal(await page.locator('.cohort-check tbody tr').count(), 11)
+  for (const row of source.endpoints.filter((r) => r[0] === 60)) {
+    const cells = await page
+      .locator('.cohort-check tbody tr')
+      .filter({ hasText: new RegExp('^' + row[1] + ' ·') })
+      .locator('td')
+      .allInnerTexts()
+    assert.deepEqual(cells, [
+      ...row.slice(2, 6).map(String),
+      (row[6] > 0 ? '+' : '') + (row[6] * 100).toFixed(3) + '%',
+    ])
+  }
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await click('Strategies')
+  await capture('strategies', true)
+  for (const b of books.filter(
+    (b) =>
+      b.sizing === 'ATR' &&
+      b.slippage_bp === 0 &&
+      b.fee_bp === 20 &&
+      b.execution === '09:20' &&
+      b.minimum === 60,
+  )) {
+    const tr = page.locator('[data-arm=' + b.arm + ']')
+    const cells = await tr.locator('td').allInnerTexts()
+    assert.equal(cells[0], b.end_nav.toFixed(2))
+    assert.equal(cells[1], (b.net_return > 0 ? '+' : '') + (b.net_return * 100).toFixed(2) + '%')
+    assert.equal(cells[7], (b.mean_exposure * 100).toFixed(2) + '%')
+  }
+  await click('Inspect O3 · Omit F3 · Defence')
+  await see('No halt')
+  await see('+31.19%')
+  await setting('Pairs', 58)
+  assert.match(await text(), /Halt · 22 Sept? 2017/)
+  await see('−7.79%')
+  await click('Verdict')
+  await see('48 / 48')
+  await see('23 / 24 ATR')
+  await see('+31.19%')
+  await see('−7.79%')
+  await capture('verdict', true)
+  await click('Cost stress')
+  await click('Reset to primary setting')
+  await see('−9.06%')
+  await see('−9.94%')
+  await capture('cost-stress', true)
+  await click('40 / 10 bp')
+  await see('Daily path unavailable')
+  assert.equal(await slider.count(), 0)
+  const bars = page.getByRole('slider', { name: 'Published monthly returns' })
+  await bars.press('End')
+  assert.equal(await bars.getAttribute('aria-valuenow'), '64')
+  await bars.press('Home')
+  await bars.press('ArrowRight')
+  assert.match(await bars.getAttribute('aria-valuetext'), /Sep 2016/)
+  await bars.evaluate((el) => el.blur())
+  await capture('summary-only', true)
+  await click('Show published 60/60 paths')
+  await slider.waitFor()
+  // Visit all 48 settings through real controls. Check exact selected values and path availability.
+  for (const minimum of [60, 58]) {
+    await setting('Pairs', minimum)
+    for (const execution of ['09:20', '09:25']) {
+      await setting('Time IST', execution)
+      for (const sizing of ['ATR', 'EW']) {
+        await setting('Sizing', sizing)
+        for (const fee_bp of [20, 40]) {
+          await setting('Fee / side', fee_bp)
+          for (const slippage_bp of [0, 5, 10]) {
+            await setting('Slip / side', slippage_bp)
+            const b = books.find(
+              (b) =>
+                b.arm === 'F' &&
+                b.minimum === minimum &&
+                b.sizing === sizing &&
+                b.slippage_bp === slippage_bp &&
+                b.fee_bp === fee_bp &&
+                b.execution === execution,
+            )
+            const fields = await page.locator('.performance-strip strong').allInnerTexts()
+            assert.deepEqual(fields, [
+              b.end_nav.toFixed(2),
+              (b.net_return * 100).toFixed(2) + '%',
+              (b.max_drawdown * 100).toFixed(2) + '%',
+              (b.mean_exposure * 100).toFixed(2) + '%',
+              b.fees.toFixed(4),
+              b.slippage.toFixed(4),
+              b.target_months + ' / ' + b.measured_months,
+            ])
+            assert.equal(await slider.count(), Number(b.index in source.primary_nav))
+          }
+        }
+      }
+    }
+  }
+  await click('Strategies')
+  await page.locator('.passive summary').click()
+  await see('Largest terminal weight')
+  await click('Previous step')
+  await see('−13.40 bp')
+  await click('Previous step')
+  await closed()
+  assert.ok(!requests.some((u) => u.includes('/open-')))
+  await click('Reset demo')
+  await resize(1366, 768)
+  await button('Stock B').waitFor()
+}
+
+export async function verifyTour({ page, click, see, button, closed, capture }) {
+  await click('Guide')
+  await capture('tour')
+  await click('Start 90-second tour')
+  await see('90s · 01/08')
+  await closed()
+  await click('Stock B')
+  await click('Check ranking')
+  await click('Omit F2')
+  await see('A +3.33')
+  await click('Inspect paths')
+  await see('Stock B leads by 57.0 bp')
+  await click('Assess risk')
+  await click('Review decision')
+  await closed()
+  await click('Reveal result')
+  await button('Next vote').waitFor()
+  await see('−₹10,785.60')
+  await click('Next vote')
+  await closed()
+  await click('Stock B')
+  await see('STAY OUT')
+  await click('Reveal result')
+  await button('Next case').waitFor()
+  await see('SIMPLE_BLOCK')
+  await click('Check history')
+  await see('−13.40 bp')
+  await click('View portfolio')
+  await page.locator('.timeplot').waitFor()
+  await see('90s · 08/08')
+  await see('−8.48%')
+  await click('Verdict')
+  await see('+31.19%')
+  await click('Return to desk')
+  await see('SIMPLE_BLOCK')
+  await click('Reset demo')
+  await closed()
+}

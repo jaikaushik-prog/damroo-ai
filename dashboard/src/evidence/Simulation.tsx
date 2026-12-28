@@ -1,0 +1,195 @@
+import { useState, useEffect } from 'react'
+import { AlertTriangle, RotateCcw } from 'lucide-react'
+import { Segments } from '../ui/base'
+import { primary, fees, slips, sizes, minima, times, key } from './settings'
+import type { Portfolio } from './portfolio'
+import type { Setting, Tracked, Active } from './settings'
+import { Performance } from './Performance'
+import { Strategies, RiskReview, CostStress, Verdict } from './SimulationViews'
+
+const tabs = ['Performance', 'Strategies', 'Risk review', 'Cost stress', 'Verdict'] as const
+type Tab = (typeof tabs)[number]
+let loaded: Portfolio | undefined
+
+// This is the validated public file emitted at build time. A load error
+// leaves the gross diagnostics and every synthetic case usable.
+export function Simulation() {
+  const [data, store] = useState(loaded)
+  const [failed, fail] = useState(false)
+  useEffect(() => {
+    if (loaded) return
+    let active = true
+    Promise.all([import('../../.generated/c3c.json?raw'), import('./portfolio')])
+      .then(([module, { parseAggregate }]) => {
+        if (!active) return
+        loaded = parseAggregate(JSON.parse(module.default))
+        store(loaded)
+      })
+      .catch(() => {
+        if (active) fail(true)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+  if (failed)
+    return (
+      <p role="alert" className="panel pad loss">
+        <AlertTriangle /> C3C simulation unavailable. The local aggregate is missing or incompatible with
+        fortitude.c3c.aggregate.v1. Rebuild from the reviewed publication.
+      </p>
+    )
+  if (!data)
+    return (
+      <p role="status" className="panel pad">
+        Checking the published C3C books…
+      </p>
+    )
+  return <Workspace data={data} />
+}
+
+function Option<T extends number | string>({
+  label,
+  items,
+  value,
+  set,
+  format = String,
+}: {
+  label: string
+  items: readonly T[]
+  value: T
+  set: (v: T) => void
+  format?: (v: T) => string
+}) {
+  return (
+    <label>
+      {label}
+      <select aria-label={label} value={value} onChange={(e) => set(items[e.target.selectedIndex])}>
+        {items.map((x) => (
+          <option key={x} value={x}>
+            {format(x)}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+function Workspace({ data }: { data: Portfolio }) {
+  const [tab, show] = useState<Tab>('Performance')
+  const [setting, set] = useState<Setting>(primary)
+  const [focus, choose] = useState<Tracked>('F')
+  const [detail, inspect] = useState<Active>('F')
+  const scenario = data.scenario(setting)
+  function change(s: Partial<Setting>) {
+    set({ ...setting, ...s })
+  }
+  function reset() {
+    set(primary)
+    choose('F')
+    inspect('F')
+  }
+  return (
+    <div className="simulation stack">
+      <div className="row sim-config">
+        <Segments items={tabs} label="Simulation view" value={tab} set={show} />
+        {tab === 'Verdict' ? (
+          <small>Frozen reference comparison · ATR · 09:20 IST · 20 bp fees · 0 bp slippage</small>
+        ) : (
+          <div className="settings" role="group" aria-label="Published scenario">
+            <Option
+              label="Pairs"
+              items={minima}
+              value={setting.minimum}
+              set={(minimum) => change({ minimum })}
+              format={(v) => v + '/60'}
+            />
+            <Option
+              label="Time IST"
+              items={times}
+              value={setting.execution}
+              set={(execution) => change({ execution })}
+            />
+            <Option
+              label="Fee / side"
+              items={fees}
+              value={setting.fee_bp}
+              set={(fee_bp) => change({ fee_bp })}
+              format={(v) => v + ' bp'}
+            />
+            <Option
+              label="Slip / side"
+              items={slips}
+              value={setting.slippage_bp}
+              set={(slippage_bp) => change({ slippage_bp })}
+              format={(v) => v + ' bp'}
+            />
+            <Option
+              label="Sizing"
+              items={sizes}
+              value={setting.sizing}
+              set={(sizing) => change({ sizing })}
+            />
+            <button
+              className="secondary icon"
+              onClick={reset}
+              aria-label="Reset to primary setting"
+              title="Reset to primary setting"
+            >
+              <RotateCcw />
+            </button>
+          </div>
+        )}
+      </div>
+      {tab === 'Performance' ? (
+        <Performance
+          key={key(setting)}
+          data={data}
+          scenario={scenario}
+          focus={focus}
+          choose={choose}
+          restore={() => change({ ...primary, minimum: setting.minimum })}
+          risk={() => {
+            inspect(focus)
+            show('Risk review')
+          }}
+        />
+      ) : tab === 'Strategies' ? (
+        <Strategies
+          scenario={scenario}
+          data={data}
+          inspect={(arm) => {
+            inspect(arm)
+            show('Risk review')
+          }}
+        />
+      ) : tab === 'Risk review' ? (
+        <RiskReview data={data} scenario={scenario} arm={detail} inspect={inspect} />
+      ) : tab === 'Cost stress' ? (
+        <CostStress
+          data={data}
+          scenario={scenario}
+          choose={(s) => {
+            set(s)
+            choose('F')
+            show('Performance')
+          }}
+        />
+      ) : (
+        <Verdict
+          data={data}
+          explore={(minimum) => {
+            set({ ...primary, minimum })
+            show('Strategies')
+          }}
+        />
+      )}
+      <div className="row references">
+        <span>
+          C3C · 51b166a · {data.calendar.length.toLocaleString('en-IN')} live dates · Aug 2016 – Dec 2021
+          · NAV starts at {data.start}
+        </span>
+        <span>Provisional pool · Unverified adjustments, identity, liquidity and fills</span>
+      </div>
+    </div>
+  )
+}

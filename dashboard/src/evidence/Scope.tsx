@@ -1,18 +1,20 @@
 import { BookOpenCheck, Layers, LockKeyhole } from 'lucide-react'
-import { study } from './development'
-import { portfolioResults, reserved } from './portfolio'
-
-export function EvidenceScope() {
+import { reserved } from './settings'
+export function EvidenceScope({
+  simulation,
+  change,
+}: {
+  simulation: boolean
+  change: (net: boolean) => void
+}) {
   return (
-    <div className="source-strip" aria-label="Evidence sources">
-      <span>
-        <BookOpenCheck />
-        {study.source}
-      </span>
-      <span>
-        <Layers />
-        {portfolioResults.source} <b>{portfolioResults.status}</b>
-      </span>
+    <div className="source-strip" role="group" aria-label="Evidence sources">
+      <button aria-pressed={!simulation} onClick={() => change(false)}>
+        <BookOpenCheck /> Historical gross selection diagnostics
+      </button>
+      <button aria-pressed={simulation} onClick={() => change(true)}>
+        <Layers /> Exploratory historical portfolio simulation
+      </button>
       <span>
         <LockKeyhole />
         {reserved.source} <b>{reserved.status}</b>

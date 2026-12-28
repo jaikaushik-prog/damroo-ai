@@ -37,6 +37,7 @@ import { Risk } from './screens/Risk'
 import './style.css'
 import './workflow.css'
 import './evidence/evidence.css'
+import './evidence/simulation.css'
 import './print.css'
 
 const tabs = [
@@ -49,13 +50,17 @@ const tabs = [
 type Tab = (typeof tabs)[number][0]
 // A link can open public evidence directly. No case or receipt is encoded in it.
 const evidenceHash = '#historical-evidence'
-const direct = window.location.hash === evidenceHash
+const simulationHash = '#portfolio-simulation'
+function linkedView(): ReviewView {
+  if (window.location.hash === simulationHash) return 'Portfolio Simulation'
+  return window.location.hash === evidenceHash ? 'Historical Evidence' : 'Decision Attribution'
+}
 function App() {
-  const [page, show] = useState<Tab>(direct ? 'Review' : 'Desk')
-  const [section, setSection] = useState<ReviewView>(
-    direct ? 'Historical Evidence' : 'Decision Attribution',
-  )
-  const history = page === 'Review' && section === 'Historical Evidence'
+  const [page, show] = useState<Tab>(linkedView() === 'Decision Attribution' ? 'Desk' : 'Review')
+  const [section, setSection] = useState<ReviewView>(linkedView)
+  const simulation = page === 'Review' && section === 'Portfolio Simulation'
+  const history = simulation || (page === 'Review' && section === 'Historical Evidence')
+  const [tour, startTour] = useState(false)
   const [guided, guide] = useState(true)
   const [id, caseId] = useState<Id>('01')
   const [fee, fees] = useState<Fee>(20)
@@ -72,22 +77,20 @@ function App() {
   const step = tabs.findIndex(([name]) => name === page)
   useEffect(() => {
     const url = new URL(window.location.href)
-    if (history) url.hash = evidenceHash
-    else if (url.hash === evidenceHash) url.hash = ''
+    if (history) url.hash = simulation ? simulationHash : evidenceHash
+    else if (url.hash === evidenceHash || url.hash === simulationHash) url.hash = ''
     if (url.href !== window.location.href) window.history.replaceState(null, '', url)
 
     function followLink() {
-      if (window.location.hash === evidenceHash) {
+      if (linkedView() !== 'Decision Attribution' || history) {
         modal(null)
         show('Review')
-        reviewSection('Historical Evidence')
-      } else if (history) {
-        reviewSection('Decision Attribution')
+        reviewSection(linkedView())
       }
     }
     window.addEventListener('hashchange', followLink)
     return () => window.removeEventListener('hashchange', followLink)
-  }, [history])
+  }, [history, simulation])
   function reviewSection(view: ReviewView) {
     setSection(view)
     window.scrollTo({ top: 0 })
@@ -112,6 +115,7 @@ function App() {
     go('Desk')
   }
   function reset() {
+    startTour(false)
     changeCase('01')
     fees(20)
     labFees(20)
@@ -136,6 +140,46 @@ function App() {
     setExample(v)
     go('Evidence')
   }
+  function beginTour() {
+    modal(null)
+    reset()
+    changeCase('02')
+    setExample('Shock')
+    startTour(true)
+  }
+  function openHistory(net: boolean) {
+    show('Review')
+    reviewSection(net ? 'Portfolio Simulation' : 'Historical Evidence')
+  }
+  const secondVote = tour && id === '03' && page === 'Desk'
+  const reviewing = tour && page === 'Review' && section === 'Decision Attribution'
+  const needsVote = tour && !pick && (page === 'Desk' || reviewing)
+  const revealStep = (reviewing || secondVote) && pick && !result
+  const stepNumber = history ? (simulation ? 7 : 6) + (tour ? 1 : 0) : secondVote ? 6 : step + 1
+  function advance() {
+    if (simulation) {
+      startTour(false)
+      go('Desk')
+    } else if (history) openHistory(true)
+    else if (needsVote) go('Desk')
+    else if (revealStep) void loadReceipt(fee)
+    else if (reviewing && id === '02') changeCase('03')
+    else if (page === 'Review' || secondVote) openHistory(false)
+    else go(tabs[step + 1][0])
+  }
+  const forward = simulation
+    ? 'Return to desk'
+    : history
+      ? 'View portfolio'
+      : needsVote
+        ? 'Choose on desk'
+        : revealStep
+          ? 'Reveal result'
+          : reviewing && id === '02'
+            ? 'Next vote'
+            : secondVote
+              ? 'Check history'
+              : tabs[step][3]
   const back = () => go('Desk')
   const unlock = () => loadReceipt(fee)
   const memo = () => modal('memo')
@@ -167,12 +211,23 @@ function App() {
           <div className="inline tools">
             {history ? (
               <span className="badge historical">
-                <Database /> Development
+                <Database /> {simulation ? 'Simulation' : 'Development'}
               </span>
             ) : (
               <span className="badge demo-source" aria-label="Synthetic demonstration">
                 <FlaskConical /> Synthetic<span> demonstration</span>
               </span>
+            )}
+            {!history && (
+              <button
+                className="secondary history-shortcut"
+                onClick={() => openHistory(true)}
+                title="Open historical portfolio"
+                aria-label="Open historical portfolio"
+              >
+                <Database />
+                <span>History</span>
+              </button>
             )}
             <button className="secondary" onClick={() => modal('guide')} aria-label="Guide">
               <BookOpen />
@@ -192,7 +247,7 @@ function App() {
       <main className="shell">
         <div className={'row controls' + (history ? ' study-scope' : '')}>
           {history ? (
-            <EvidenceScope />
+            <EvidenceScope simulation={simulation} change={openHistory} />
           ) : (
             <>
               <div className="inline">
@@ -201,7 +256,10 @@ function App() {
                   value={id}
                   items={ids}
                   set={(v) => {
-                    if (v !== id) changeCase(v)
+                    if (v !== id) {
+                      startTour(false)
+                      changeCase(v)
+                    }
                   }}
                   render={(v) => 'Case ' + v}
                 />
@@ -240,10 +298,15 @@ function App() {
               aria-label="Guided mode"
               title="Toggle guided mode"
               aria-pressed={guided}
-              onClick={() => guide(!guided)}
+              onClick={() => {
+                startTour(false)
+                guide(!guided)
+              }}
             >
               <Route />
-              {guided ? 'Guided · 0' + (history ? 6 : step + 1) + '/06' : 'Free navigation'}
+              {guided
+                ? (tour ? '90s · 0' : 'Guided · 0') + stepNumber + (tour ? '/08' : '/07')
+                : 'Free navigation'}
             </button>
             {guided && (
               <>
@@ -252,22 +315,23 @@ function App() {
                   disabled={step === 0}
                   aria-label="Previous step"
                   onClick={() =>
-                    history ? reviewSection('Decision Attribution') : go(tabs[step - 1][0])
+                    simulation
+                      ? openHistory(false)
+                      : history
+                        ? tour && id === '03'
+                          ? go('Desk')
+                          : reviewSection('Decision Attribution')
+                        : go(tabs[step - 1][0])
                   }
                 >
                   <ArrowLeft />
                 </button>
                 <button
                   className="secondary forward"
-                  onClick={() =>
-                    history
-                      ? go('Desk')
-                      : page === 'Review'
-                        ? reviewSection('Historical Evidence')
-                        : go(tabs[step + 1][0])
-                  }
+                  onClick={advance}
+                  disabled={needsVote && page === 'Desk'}
                 >
-                  {history ? 'Return to desk' : tabs[step][3]} <ArrowRight />
+                  {forward} <ArrowRight />
                 </button>
               </>
             )}
@@ -316,9 +380,11 @@ function App() {
         <footer className="row">
           <span>Fortitude · Portfolio Intelligence</span>
           <span>
-            {history
-              ? 'R3B · Gross price comparisons only · No verified execution'
-              : 'Synthetic demonstration · Historical portfolio simulation pending'}
+            {simulation
+              ? 'C3C · Exploratory historical portfolio simulation · Reserved evaluation sealed'
+              : history
+                ? 'R3B · Gross price comparisons only · No verified execution'
+                : 'Synthetic demonstration · Historical results in Review'}
           </span>
         </footer>
       </main>
@@ -351,29 +417,37 @@ function App() {
           ) : dialog === 'guide' ? (
             <>
               <p>
-                Understand what drives momentum. Decide where to allocate capital. Measure what your
-                decisions actually delivered.
+                Follow two committee votes and test the strategy against historical evidence. The tour
+                resets the demo at 20 bp. You control each reveal.
+              </p>
+              <button className="primary" onClick={beginTour}>
+                <Route />
+                Start 90-second tour
+              </button>
+              <p>
+                <strong>0–35 s</strong> · Vote for B in Case 02. Try Omit F2 and follow the shock through
+                the next 30 minutes. Test the gap on Risk.
               </p>
               <p>
-                <strong>Desk</strong> · Record the committee vote for the tenth slot. The Python strategy
-                keeps its own orders. Open the memo to compare your vote with its rationale.
+                <strong>35–60 s</strong> · Reveal the book in Review. Select Next vote, choose B again
+                and reveal what the gate did.
               </p>
               <p>
-                <strong>Stocks</strong> · Challenge the ranking. <strong>Evidence</strong> · Inspect
-                independent five-minute examples with the arrow keys. <strong>Risk</strong> · Test a gap
-                and check admission.
+                <strong>60–90 s</strong> · Check history for the gross selection test. Choose View
+                portfolio for the net simulation, inspect the halt and finish on Verdict.
               </p>
-              <p>
-                <strong>Review</strong> · Explicitly reveal the execution from the desk or review.
-                Reconcile the ticket to the whole book. Choose <strong>Check history</strong> to ask
-                whether reranking helped across measured development dates. Changing case starts a new
-                blind vote.
-              </p>
-              <p>
-                Each fee setting uses a separate report. The stress simulator and 31-session lab have
-                separate fee controls. One basis point is 0.01 percentage points. No live orders or
-                historical imports.
-              </p>
+              <details className="tour-details">
+                <summary>Navigation and data sources</summary>
+                <p>
+                  Use the top navigation freely or follow the arrows. Changing the case clears the vote.
+                  The memo compares your choice with the strategy’s fixed orders.
+                </p>
+                <p>
+                  The case, stress sandbox and research lab have separate fees. One basis point is 0.01
+                  percentage points. Open History for the published simulation and gross diagnostics. The
+                  reserved evaluation stays sealed.
+                </p>
+              </details>
             </>
           ) : (
             <>

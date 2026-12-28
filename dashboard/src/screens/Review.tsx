@@ -1,3 +1,4 @@
+import { Simulation } from '../evidence/Simulation'
 import { HistoricalEvidence } from '../evidence/HistoricalEvidence'
 import { ArrowLeft, LockKeyhole, ReceiptText } from 'lucide-react'
 import type { Result } from '../engine/load'
@@ -10,7 +11,7 @@ import { Memo } from '../ui/Memo'
 import { ResearchLab } from './ResearchLab'
 
 const views = ['Decision Attribution', 'Historical Evidence', 'Synthetic Research Lab'] as const
-export type ReviewView = (typeof views)[number]
+export type ReviewView = (typeof views)[number] | 'Portfolio Simulation'
 const names = { M: 'Conventional momentum', B: 'F1 only', F: 'Full strategy', U: 'Ungated strategy' }
 const money = (paise: number) => inr(paise / 100, 2, true)
 type Props = {
@@ -249,22 +250,34 @@ export function Review({
   section: view,
   change: set,
 }: Props) {
+  const simulation = view === 'Portfolio Simulation'
   const historical = view === 'Historical Evidence'
   return (
     <>
       <Head
-        title={historical ? 'Historical Evidence' : 'Decision Review'}
+        title={
+          simulation ? 'Portfolio simulation' : historical ? 'Historical Evidence' : 'Decision Review'
+        }
         sub={
-          historical
-            ? 'Did four-factor reranking improve five-session stock selection?'
-            : view === views[0]
-              ? 'Reconcile the final slot with the whole book and compare matched strategies.'
-              : 'Independent C2B fixture · 31 synthetic sessions · Eleven matched books.'
+          simulation
+            ? 'As-stored prices and assumed fills. Economic adjustments and investability are unverified.'
+            : historical
+              ? 'Did four-factor reranking improve five-session stock selection?'
+              : view === views[0]
+                ? 'Reconcile the final slot with the whole book and compare matched strategies.'
+                : 'Independent C2B fixture · 31 synthetic sessions · Eleven matched books.'
         }
       >
-        <Segments label="Review section" items={views} value={view} set={set} />
+        <Segments
+          label="Review section"
+          items={views}
+          value={simulation ? 'Historical Evidence' : view}
+          set={set}
+        />
       </Head>
-      {historical ? (
+      {simulation ? (
+        <Simulation />
+      ) : historical ? (
         <HistoricalEvidence />
       ) : view === 'Synthetic Research Lab' ? (
         <ResearchLab fee={labFee} set={labFees} />
@@ -344,7 +357,7 @@ export function CommitteePrint({
         </div>
       )}
       <div className="print-end">
-        Synthetic C2C decision · C2B portfolio ledger · INR · Historical performance pending
+        Synthetic C2C decision · C2B portfolio ledger · INR · Assumed fills · Illustrative decisions only
       </div>
     </article>
   )

@@ -4,7 +4,7 @@ Understand what drives momentum. Decide where to allocate capital. Measure what 
 
 Manage a synthetic ₹10 lakh portfolio over a five-session rebalance. Nine names are agreed. Two stocks gained 12% over 60 sessions. Give the last slot to A or B, or keep it in cash. Your vote opens the strategy’s decision memo. Only an explicit reveal opens the simulated results.
 
-Open **Review → Historical Evidence** at any point to see how four-factor selection compared with F1 alone across the historical development sample. This view has no case, fees, cash balance or synthetic trades. Opening it leaves the vote and reveal state intact.
+Select **History** in the top bar to open [the historical portfolio simulation](#historical-portfolio-simulation) in one click. **Review → Historical Evidence** opens the separate [gross selection diagnostics](#historical-evidence). The two historical views share a source switch. Neither view uses the committee’s vote, synthetic INR, fees or fills. Returning to the committee preserves its state.
 
 ![Portfolio Desk with the signal and blind choice visible](docs/decision.png)
 
@@ -18,10 +18,10 @@ From the repository root in PowerShell, run these commands in order.
 Set-Location dashboard
 npm.cmd ci
 npm.cmd run fixtures
-npm.cmd run dev -- --port 5175 --strictPort
+npm.cmd run dev -- --port 5176 --strictPort
 ```
 
-Open [the local desk](http://127.0.0.1:5175/) or jump directly to [Historical Evidence](http://127.0.0.1:5175/#historical-evidence). The link carries no vote or receipt. Use Ctrl+C to stop it. For subsequent launches from `dashboard` repeat the last command. If a preview already uses that port, choose another unused port and open the loopback URL Vite prints. On macOS or Linux use `cd dashboard` and `npm` in place of `npm.cmd`.
+Open [the local desk](http://127.0.0.1:5176/), [portfolio simulation](http://127.0.0.1:5176/#portfolio-simulation) or [gross diagnostics](http://127.0.0.1:5176/#historical-evidence). The links carry no vote or receipt. Use Ctrl+C to stop it. For subsequent launches from `dashboard` repeat the last command. If a preview already uses that port, choose another unused port and open the loopback URL Vite prints. On macOS or Linux use `cd dashboard` and `npm` in place of `npm.cmd`.
 
 ## Test and build
 
@@ -31,40 +31,62 @@ From `dashboard` after generating fixtures, run the following commands.
 npm.cmd test
 npm.cmd run build
 npm.cmd run browser
-npm.cmd run preview
+npm.cmd run preview -- --port 4176 --strictPort
 ```
 
 - The unit tests cover both fee runs, input errors, future mutations, gross versus net attribution, event timing, missing paths, paise and risk boundaries. [Development tests](tests/development.test.mjs) read the published Markdown in this repository and check the displayed estimates, both sets of intervals, coverage branches, gate denominators and verdicts. Keep the dashboard in its repository for these checks.
-- The build runs the adapter checks and TypeScript, then creates `dist/`. Serve that directory locally over HTTP. The default [preview URL](http://127.0.0.1:4173/) uses only bundled code, icons and fonts. No Python process or internet connection is needed for the built viewer.
+- The build runs the adapter checks and TypeScript, then creates `dist/`. Serve that directory locally over HTTP. The [local preview](http://127.0.0.1:4176/#portfolio-simulation) uses only bundled code, icons and fonts. No Python process or internet connection is needed for the built viewer.
 - Browser checks use Playwright Core with installed Microsoft Edge. For a different installed Chromium executable set `BROWSER_PATH`. The test starts an ephemeral loopback server, rejects external requests and writes captures to ignored `.browser/`. It checks all five screens, switching between historical and synthetic views before and after reveal, both F1 policies and interval methods, switches, chart cursors, handling of missing observations, lab views, stress controls, failed receipt loading, one-page A4 output and layouts from 360 to 1440 CSS pixels.
-- Run `npm.cmd run fixtures` again after changing the supplied generators or engine. A missing file or failed validation stops startup and build. No file upload or historical input route is available.
+- Run `npm.cmd run fixtures` again after changing the supplied generators or engine. A missing file or failed validation stops startup and build. There is no file upload or private data route.
+- [C3C tests](tests/portfolio.test.mjs) compare every field on every book, monthly returns, paths, peak-relative drawdown, differences and separate endpoint summaries to the checked-in aggregate. The [browser walkthrough](tests/simulation-browser.mjs) selects all 48 settings and checks the book strip, chart presence, unconfirmed dates, halt detail, cost stress, coverage reversal and guided tour. An unsupported module is tested on its own page.
 
 ## 90-second presenter guide
 
-Start with **Reset demo** at 20 bp per side. Use the guided arrows, or open any screen directly in the top navigation.
+Choose **Guide → [Start 90-second tour](docs/tour.png)**. This resets the demo to Case 02 at 20 bp per side. Use the top-right arrows at your own pace. You control each reveal. Free navigation and **Reset demo** remain available.
 
 | Time | Action and talking point |
 | --- | --- |
-| 0–15 s | [Portfolio Desk](docs/laptop.png) · Ask who gets slot ten. Pick Stock B. Show the [frozen ticket](docs/ticket.png) and click the **Stock B · Memo** shortcut. Close it without revealing. |
-| 15–30 s | [Stock Intelligence](docs/compare.png) · Select **Check ranking** then [Omit F2](docs/reversal.png). B’s 13.75-point advantage flips to A by 3.33 points. Restore **Equal weights**. F5 has zero ranking weight. |
-| 30–45 s | [Intraday Evidence](docs/paths.png) · Choose **Inspect paths** then **F3 · Shock**. Click both checkpoints. A leads by 3 bp at the shock. B leads by 57 bp after the follow-up. These are independent paths. |
-| 45–60 s | [Risk Management](docs/risk.png) · Select **Assess risk**. The smallest share ceiling binds. Move the hypothetical sale below ₹95, then try [reverse stress](docs/reverse.png) and explain the confirmed 8% closing halt. |
-| 60–75 s | [Decision Review](docs/review.png) · Choose **Review decision** then **Reveal decision attribution**. Stock B earns ₹4,131, the other nine lose ₹3,240 to fees and the book nets ₹891. Full beats F1 only by ₹4,491. |
-| 75–90 s | Select **Check history**. [Historical Evidence](docs/historical-laptop.png) asks whether reranking helped beyond the illustration. On 110 measured dates, four factors trailed F1 by 13.40 bp on average. The 95% interval includes zero. Switch to **58/60 Sensitivity** and show that the additional dates change the sign. |
+| 0–10 s | [Portfolio Desk](docs/laptop.png) · Two stocks earned 12%. Pick Stock B for the last slot. The [ticket](docs/ticket.png) fixes the risk before execution. |
+| 10–20 s | **Check ranking** · In [Stock Intelligence](docs/compare.png), [Omit F2](docs/reversal.png) changes B’s 13.75-point lead to a 3.33-point lead for A. Restore equal weights. |
+| 20–28 s | **Inspect paths** · In the independent [shock example](docs/paths.png), A leads by 3 bp initially. B leads by 57 bp after the follow-up. |
+| 28–35 s | **Assess risk** · In the [stress sandbox](docs/risk.png), move the hypothetical sale below the stop. The executable price determines the loss. |
+| 35–47 s | **Review decision → Reveal result** · The [adverse case](docs/review-loss.png) has a ₹95 stop and ₹92 exit. The ticket loses ₹7,545.60. The full book loses ₹10,785.60. |
+| 47–60 s | **Next vote** · Pick B again. Explain the gate and select **Reveal result**. [Case 03](docs/veto.png) stays in cash. The ₹891 upside is foregone, with zero realised loss. |
+| 60–69 s | **Check history** · [Gross selection](docs/historical-laptop.png) trailed F1 by 13.40 bp across 110 measured dates. The interval includes zero. |
+| 69–82 s | **View portfolio** · The [historical simulation](docs/simulation-laptop.png) starts at 100. Select [Halt detail](docs/halt.png). F halted in September 2018 and ended down 8.48%. |
+| 82–90 s | [Verdict](docs/verdict.png) · Removing F3 looks favourable under one coverage rule and loses under the other. There is no basis to promote that omission. |
 
 ### Additional checks for judges
 
-- In Case 01, switch the case fee to 40 bp. The independently sized ticket shrinks from 900 to 859 shares. It remains profitable while the portfolio loses ₹2,594.18.
+- After reset, [Case 01](docs/review.png) nets ₹891 on a ₹4,131 ticket and −₹3,240 elsewhere. Switch the case fee to 40 bp. The independently sized ticket shrinks from 900 to 859 shares. It remains profitable while the portfolio loses ₹2,594.18.
 - [Case 02](docs/loss.png) has the same signal as Case 01. The ₹95 stop fills at ₹92. At 20 bp the ticket loses ₹7,545.60 and the [portfolio loses ₹10,785.60](docs/review-loss.png). The gross five-session label still favours B.
 - [Case 03](docs/veto.png) admits no orders. The [gate comparison](docs/review-veto.png) shows a foregone ₹891 gain at 20 bp and a loss avoided at 40 bp. Realised portfolio net stays at zero.
 - The strategy’s full book always follows Python. If you vote A, the review shows A’s ticket separately when available in the F1-only book. Cash records your preference. Neither choice creates a new simulated portfolio. On the desk, use D1–D6 for the closing ledger and expand ranked decisions below it.
 - **Guided** toggles next and previous steps. Navigation preserves the case, vote, fees and reveal state. Switching the case fee uses the matching Python report and preserves an existing reveal. **Hide execution** reseals it. A different case clears the vote. **Reset demo** restores Case 01, guided mode and all three 20 bp settings.
 - Use the **Memo** shortcut after voting, then **Print memo**. Print locally or save a PDF. The [signal-only memo](docs/memo.png) gains execution and matched books only after reveal. Print output is designed for one A4 portrait page at default scale.
-- Inspect the [burst](docs/burst.png) and [recovery](docs/recovery.png) using playback or the arrow keys. Try missing bars and incomplete recovery. The [Synthetic Research Lab](docs/research.png) under Review contains separate matched, omission and coverage views. The lab uses only the 31-session fixture. Historical coverage has its own view.
+- Try [reverse stress](docs/reverse.png) for delayed exits. Inspect the [burst](docs/burst.png) and [recovery](docs/recovery.png) using playback or the arrow keys. Try missing bars and incomplete recovery. The [Synthetic Research Lab](docs/research.png) under Review contains separate matched, omission and coverage views. The lab uses only the 31-session fixture. Historical coverage has its own view.
+
+## Historical portfolio simulation
+
+**Exploratory historical portfolio simulation.** C3C uses as-stored prices and assumed execution on a provisional development pool. Security identity, adjustments, historical membership, depth, fills and investability remain unverified. No verified alpha claim follows. The historical unit is normalized NAV, starting at 100. No INR conversions or synthetic ledgers enter this view.
+
+![Matched historical NAV and confirmed drawdowns](docs/simulation.png)
+
+- **Performance** starts on the primary 60/60, ATR, 09:20 IST, 20 bp per side, zero slippage run. Select F, B, M or U to focus the chart, halt and monthly table. Drag or hover, use arrow keys for one close, Page Up or Down for 20 closes, and Home or End for the bounds. Circles mark halt closes. Amber stripes mark unconfirmed dates for the focused book. **Next gap** visits them. Each null breaks both lines. Drawdown divides a confirmed close by the highest confirmed NAV through that date and subtracts one.
+- [Strategies](docs/strategies.png) includes all 11 active arms and their losses. Select a row for its risk and monthly observations. F minus comparator uses the published percentage-point columns. MG and R have no published difference column. Under EW, open **BH10** separately for the arbitrary passive context and concentration warning.
+- [Risk review](docs/risk-review.png) distinguishes 27 stop overruns from 18 loss-budget breaches in primary F. The 8% threshold triggered on 24 September 2018. Liquidation could start only at the next scheduled execution time. Prices and costs could deepen losses. Maximum confirmed drawdown reached 8.67%. The book skipped 65 subsequently eligible panels. Their foregone continuous P&L is unknown. The separate fixed five-session diagnostic includes all measurable cohorts, even after a halt, and cannot estimate that P&L.
+- [Cost stress](docs/cost-stress.png) compares the six fee and slippage pairs at the selected coverage rule, time and sizing. Only 20/40 bp fees, 0/5/10 bp slippage, 09:20/09:25 IST, ATR/EW and 60/60 or 58/60 are available. Select a row to open its ledger. A higher fee can coincide with earlier liquidation and lower total charges.
+- [Verdict](docs/verdict.png) fixes both coverage rules at the primary time, sizing and costs. O3 returned +31.19% with no halt under 60/60 and −7.79% with a 2017 halt under 58/60. Mean exposure also changed from 17.03% to 2.41%. These overlapping scenarios cannot isolate factor skill. F lost money and halted in all 48 settings.
+
+### Publication and boundaries
+
+[Fortitude-C3C](../Fortitude-C3C.md) and the [contract](../examples/c3c/README.md) describe the [reviewed aggregate](../examples/c3c/aggregate.json) at `51b166a`. The [build check](scripts/portfolio.mjs) verifies `fortitude.c3c.aggregate.v1` and pins the parsed publication by SHA-256 before writing an ignored local projection. Changes to the published payload require review and an explicit pin update. The [adapter](src/evidence/portfolio.ts) maps column names, keeps zero-based book indices and checks the full setting grid, dates, units, nulls, comparisons and path availability. Unsupported data fails explicitly. The browser loads the aggregate and validator from the local build on demand. Missing or invalid data leaves other sources accessible.
+
+There are 528 active and 24 passive books, each with 65 monthly observations. Only eight daily NAV series exist across 1,338 dates, covering F, B, M and U at the primary time, fee, slippage and sizing under both coverage rules. [Other configurations](docs/summary-only.png) show discrete monthly returns and summaries. The app never reconstructs daily paths, orders, fills or missing marks. The 18 full-period outages and any stale portfolio closes have separate meanings. The first month is partial. Months in cash remain in the record.
 
 ## Historical Evidence
 
-The teal **Historical development diagnostics** label distinguishes this section from the amber **Synthetic demonstration**. **Previous step** restores decision attribution. Reopening history starts on 60/60 with the primary HAC interval. The **F1 pairs** switch changes the valid-pair requirement in the fixed 60-session window. **Block** shows the published alternative intervals. Neither control changes the committee case or recomputes a research result.
+The **Historical gross selection diagnostics** view contains the published R3B study. **Previous step** restores decision attribution. Reopening gross diagnostics starts on 60/60 with the primary HAC interval. The **F1 pairs** switch changes the valid-pair requirement in the fixed 60-session window. **Block** shows the published alternative intervals. Neither control changes the committee case or recomputes a research result.
 
 ![Strict five-session comparison with 95% intervals and the sample split](docs/historical.png)
 
@@ -78,8 +100,6 @@ The teal **Historical development diagnostics** label distinguishes this section
 | [Method](docs/methodology.png) | The unranked development pool had 446 retained provider labels across 2 February 2015 to 31 December 2021 IST. Eighteen missing sessions break 36 adjacent pairs. Dated identity, survivorship, adjustments, distributions, units, liquidity and executable prices remain unresolved. |
 
 [Published estimates](src/evidence/development.ts) are a typed transcription of [R3B](../Fortitude-R3B.md), the [aggregate tables](../r3b/evidence.md) and [C3B readiness findings](../Fortitude-C3B.md) at `a51203b`. They support gross development diagnostics only. Costs, funding, stops and fills are outside these comparisons. No daily series is reconstructed and the app makes no claim of a trading edge.
-
-**Modelled portfolio simulation — pending.** The [dashboard draft](src/evidence/portfolio.ts) uses `fortitude.dashboard.c3c.aggregate.v1`. Its row type follows the [C3C protocol](../examples/c3c/PROTOCOL.md) dimensions and uses fractional performance and NAV-unit costs. The only enabled state has an empty frozen array and no review revision. No importer, synthetic fallback or simulation output is enabled.
 
 **Reserved evaluation — sealed.** Only the status is displayed. There is no data path into this view.
 

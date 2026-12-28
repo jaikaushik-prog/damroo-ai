@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { study, policies, findings, ranks, composition, verdicts } from '../src/evidence/development.ts'
-import { portfolioResults, reserved } from '../src/evidence/portfolio.ts'
+import { reserved } from '../src/evidence/settings.ts'
 
 const doc = (file) =>
   readFileSync(new URL('../../' + file, import.meta.url), 'utf8')
@@ -197,14 +197,6 @@ test('published population, period, evidence gaps and inference floor', () => {
     assert.ok(readiness.includes(label))
   }
 })
-test('no modelled portfolios or reserved results can fill the pending interface', () => {
-  assert.deepEqual(portfolioResults, {
-    schema: 'fortitude.dashboard.c3c.aggregate.v1',
-    source: 'Modelled portfolio simulation',
-    status: 'Pending',
-    reviewRevision: null,
-    rows: [],
-  })
-  assert.throws(() => portfolioResults.rows.push({ source: 'synthetic' }))
+test('reserved results remain sealed', () => {
   assert.deepEqual(reserved, { source: 'Reserved evaluation', status: 'Sealed' })
 })

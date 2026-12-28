@@ -1,0 +1,818 @@
+/* Historical simulations use the existing terminal typography and surfaces. */
+.history-shortcut {
+  color: var(--aqua) !important;
+}
+.source-strip button {
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 550;
+  padding: 7px 12px;
+  border: 1px solid transparent;
+}
+.source-strip button:hover {
+  background: var(--lift);
+}
+.source-strip button[aria-pressed='true'] {
+  color: var(--aqua);
+  border-color: #315755;
+  background: var(--study-ink);
+}
+.source-strip button + span {
+  margin-left: 12px;
+}
+.study-scope + .hero p {
+  font-size: 14px;
+  max-width: none;
+}
+.simulation {
+  font-size: 14px;
+}
+.simulation .row {
+  flex-wrap: wrap;
+}
+.simulation .references {
+  margin: 0;
+}
+.simulation .segments button {
+  padding-inline: 11px;
+}
+.simulation .segments [aria-pressed='true'] {
+  color: var(--aqua);
+  background: var(--study-ink);
+}
+.sim-config {
+  padding-bottom: 1px;
+}
+.settings,
+.settings label,
+.book-legend,
+.book-legend button {
+  display: flex;
+  align-items: center;
+}
+.settings {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.settings label {
+  font-size: 12px;
+  color: var(--soft);
+  gap: 6px;
+}
+.settings select,
+.settings button {
+  min-height: 34px;
+  font-size: 13px;
+  padding-inline: 7px;
+  color: var(--ink);
+  background: var(--panel);
+}
+.settings .icon {
+  min-width: 32px;
+}
+.performance-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding-block: 15px;
+}
+.performance-strip .metric {
+  padding-left: var(--pad);
+  border-left: 1px solid var(--stroke);
+}
+.performance-strip .metric:first-child {
+  border: 0;
+}
+.performance-strip .metric strong {
+  font-size: 22px;
+}
+.performance-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.25fr) minmax(350px, 1fr);
+  gap: var(--gap);
+}
+.portfolio-plot {
+  padding: 14px var(--pad);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.book-legend {
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.book-legend button {
+  color: var(--soft);
+  gap: 5px;
+  padding: 6px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.book-legend button:hover,
+.book-legend button[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--lift);
+}
+.book-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.portfolio-plot .segments button {
+  padding: 5px 8px;
+  font-size: 12px;
+}
+.timeplot {
+  min-height: 324px;
+  flex: 1;
+}
+.timeplot text.plot-label {
+  fill: var(--ink);
+  font:
+    600 13px DM,
+    sans-serif;
+}
+.timeplot .tooltip {
+  width: 182px;
+  top: 14%;
+}
+.plot-controls {
+  border-top: 1px solid var(--stroke);
+  padding-top: 9px;
+  color: var(--soft);
+}
+.plot-controls .inline {
+  gap: 8px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.plot-controls .inline button {
+  min-width: 26px;
+  min-height: 26px;
+  border: 1px solid var(--border);
+}
+.plot-controls button:hover {
+  color: var(--ink);
+  background: var(--lift);
+}
+.plot-controls button:disabled {
+  opacity: 0.4;
+}
+.plot-controls button.link {
+  gap: 5px;
+}
+.missing-series {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 9px;
+  padding-top: 10px;
+  flex: 1;
+  border-top: 1px solid var(--stroke);
+}
+.missing-series p {
+  margin: 0;
+}
+.month-bars {
+  width: 100%;
+  border-bottom: 1px solid var(--stroke);
+  padding-bottom: 10px;
+}
+.month-bars .mono {
+  font-size: 14px;
+}
+.bar-plot {
+  display: flex;
+  width: 100%;
+  height: 110px;
+  cursor: crosshair;
+  touch-action: pan-y;
+  border-block: 1px solid var(--stroke);
+  margin: 8px auto 4px;
+}
+.bar-plot:focus-visible {
+  outline: 1px solid var(--aqua);
+}
+.bar-plot > div {
+  flex: 1;
+  position: relative;
+  color: #7994a7;
+}
+.bar-plot .chosen {
+  background: var(--stroke);
+  outline: 1px solid var(--border);
+}
+.bar-plot i {
+  position: absolute;
+  left: 10%;
+  width: 80%;
+  background: currentColor;
+  min-height: 1px;
+}
+.cohort-check p {
+  max-width: 100%;
+  margin-bottom: 8px;
+}
+.cohort-check tbody th {
+  font-weight: 500;
+}
+@media (max-height: 815px) {
+  .bar-plot {
+    height: 78px;
+  }
+}
+@media (max-width: 600px) {
+  .bar-plot {
+    height: 90px;
+  }
+  .month-bars h3 {
+    font-size: 15px;
+  }
+}
+.halt-story {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.halt-story h3 {
+  font-size: 23px;
+}
+.halt-story p,
+.risk-columns p,
+.opportunity p,
+.sim-notes p {
+  font-size: 14px;
+  line-height: 1.48;
+}
+.halt-story p {
+  margin: 0;
+}
+.halt-story .secondary {
+  margin-top: auto;
+}
+.return-list {
+  display: grid;
+  gap: 2px;
+}
+.return-list > * {
+  display: grid;
+  grid-template-columns: 1fr 68px 100px;
+  align-items: center;
+  text-align: right;
+  font-size: 13px;
+  gap: 9px;
+  padding: 10px 6px;
+}
+.return-list > *:first-child {
+  padding-block: 5px;
+  border-bottom: 1px solid var(--stroke);
+}
+.return-list small {
+  font-size: 12px;
+}
+.return-list button {
+  font: 12px var(--mono);
+  color: var(--soft);
+}
+.return-list button:hover,
+.return-list button[aria-pressed='true'] {
+  background: var(--lift);
+}
+.return-list > * > :first-child {
+  text-align: left;
+}
+.return-list button span:first-child {
+  font:
+    600 13px DM,
+    sans-serif;
+}
+.simulation .tablewrap {
+  margin-block: 10px;
+}
+.simulation .tablewrap:focus-visible {
+  outline: 1px solid var(--aqua);
+}
+.simulation .tablewrap :is(th, td) {
+  padding: 9px 8px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.simulation tbody tr:last-child th {
+  border-bottom: 0;
+}
+.simulation th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--panel);
+}
+.simulation .tablewrap th button {
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 550;
+}
+.simulation th button:hover {
+  color: var(--aqua);
+}
+.months .tablewrap td {
+  font-size: 12px;
+  color: var(--dim);
+}
+.months .tablewrap td.loss {
+  color: var(--red);
+}
+.months .tablewrap td.gain {
+  color: var(--lime);
+}
+.months :is(th, td) {
+  border: 2px solid var(--panel);
+}
+.compare-books th button b {
+  color: var(--aqua);
+  width: 22px;
+  text-align: left;
+  font: 13px var(--mono);
+}
+.compare-books svg {
+  opacity: 0.6;
+  max-width: 14px;
+  margin-left: 3px;
+}
+.compare-books [data-arm='F'] :is(td, th),
+.cost-matrix .selected-cost :is(td, th) {
+  background: #1a302f;
+}
+.compare-books [data-arm='O1'] :is(td, th) {
+  border-top: 2px solid var(--border);
+}
+.sim-notes,
+.pair-stats,
+.o3-books,
+.opportunity {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+}
+.sim-notes p {
+  max-width: none;
+}
+.sim-notes strong,
+.opportunity strong {
+  color: var(--ink);
+}
+.simulation summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--soft);
+}
+.simulation details[open] summary {
+  margin-bottom: 14px;
+}
+.passive .months {
+  margin-top: var(--pad);
+}
+.passive p {
+  max-width: none;
+}
+.risk-columns,
+.conclusion-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.risk-columns h2 {
+  margin: 12px 0;
+  font-size: 22px;
+}
+.risk-columns h3 {
+  color: var(--soft);
+  font-size: 16px;
+}
+.risk-columns p,
+.risk-columns small {
+  margin-top: 12px;
+  display: block;
+}
+.risk-columns small {
+  color: var(--b);
+}
+.opportunity {
+  align-items: center;
+}
+.gate-counts {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.gate-counts .metric strong {
+  font-size: 18px;
+}
+.simulation .cost-matrix :is(td, th) {
+  padding-block: 16px;
+}
+.stress-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.stress-bar span {
+  background: var(--lift);
+  display: flex;
+  justify-content: flex-end;
+  width: clamp(80px, 10vw, 165px);
+  height: 9px;
+  border-radius: 2px;
+  margin-right: auto;
+}
+.stress-bar i {
+  display: block;
+  background: var(--red);
+  border-radius: 2px;
+}
+.conclusion-grid {
+  grid-template-columns: 0.82fr 1.18fr;
+}
+.conclusion-grid .finding {
+  margin-block: 17px;
+}
+.conclusion-grid p {
+  margin-bottom: 12px;
+}
+.o3-books {
+  margin: 18px 0;
+  gap: 12px;
+}
+.o3-books button {
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--pad);
+  background: var(--lift);
+  border: 1px solid var(--border);
+  color: var(--soft);
+  font-weight: 500;
+}
+.o3-books button:hover {
+  border-color: var(--aqua);
+}
+.o3-books button span:first-child {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  color: var(--ink);
+}
+.o3-books b {
+  font: 650 36px var(--heading);
+  letter-spacing: -0.04em;
+}
+@media (max-width: 1400px) {
+  .tools .demo-source > span {
+    display: none;
+  }
+  .settings {
+    gap: 8px;
+  }
+  .settings label {
+    gap: 4px;
+  }
+  .sim-config .segments button {
+    padding-inline: 8px;
+  }
+  .source-strip button {
+    padding-inline: 9px;
+  }
+  .simulation .tablewrap :is(th, td) {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+}
+@media (min-width: 1001px) and (max-height: 815px) {
+  .simulation {
+    --pad: 16px;
+    --gap: 12px;
+  }
+  .sim-config .segments button {
+    padding-block: 6px;
+  }
+  .performance-strip {
+    padding-block: 10px;
+  }
+  .performance-strip .metric strong {
+    font-size: 20px;
+  }
+  .timeplot {
+    min-height: 262px;
+  }
+  .portfolio-plot {
+    padding-block: 10px;
+    gap: 6px;
+  }
+  .halt-story {
+    gap: 8px;
+  }
+  .halt-story .secondary {
+    min-height: 32px;
+  }
+  .halt-story h3 {
+    font-size: 20px;
+  }
+  .return-list > * {
+    padding: 6px;
+  }
+  .simulation .compare-books :is(th, td) {
+    padding-block: 6px;
+  }
+  .risk-columns .detail {
+    padding-block: 6px;
+  }
+  .risk-columns h2 {
+    font-size: 20px;
+    margin: 8px 0;
+  }
+  .simulation .cost-matrix :is(td, th) {
+    padding-block: 12px;
+  }
+}
+@media (max-width: 1250px) {
+  .source-strip button {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .settings label {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .settings {
+    align-items: flex-end;
+  }
+  .settings select {
+    min-height: 30px;
+  }
+  .performance-strip .metric {
+    padding-left: 11px;
+  }
+  .performance-strip .metric small {
+    font-size: 12px;
+  }
+  .book-legend button span {
+    display: none;
+  }
+  .simulation .segments button {
+    padding-inline: 7px;
+  }
+  .risk-columns h2 {
+    font-size: 19px;
+  }
+  .history-shortcut span {
+    display: none;
+  }
+  .study-scope + .hero {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 1000px) {
+  .performance-grid,
+  .risk-columns,
+  .conclusion-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .performance-strip {
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 14px;
+  }
+  .performance-strip .metric:nth-child(5) {
+    border: 0;
+  }
+  .sim-config .segments {
+    flex-wrap: wrap;
+  }
+  .book-legend button span {
+    display: inline;
+  }
+  .halt-story p {
+    max-width: none;
+  }
+  .settings {
+    gap: 13px;
+  }
+  .settings label {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+  .source-strip button + span {
+    margin-left: 0;
+  }
+  .risk-columns p {
+    max-width: none;
+  }
+  .simulation .tablewrap:has(table) {
+    margin-inline: 0;
+  }
+}
+@media (max-width: 760px) {
+  .opportunity,
+  .sim-notes,
+  .pair-stats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .settings label {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+  .source-strip {
+    gap: 6px;
+  }
+  .portfolio-plot {
+    padding-inline: 10px;
+  }
+  .portfolio-plot .segments {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .book-legend button {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  .simulation .tablewrap table {
+    min-width: unset;
+  }
+  .settings {
+    gap: 8px;
+  }
+  .simulation .compare-books th button {
+    white-space: normal;
+    text-align: left;
+    min-width: 142px;
+    justify-content: flex-start;
+  }
+  .compare-books th button svg {
+    display: none;
+  }
+  .sim-config .segments button {
+    font-size: 12px;
+  }
+  .timeplot .tooltip {
+    top: 17%;
+  }
+  .performance-strip .metric strong {
+    font-size: 18px;
+  }
+  .performance-strip {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .performance-strip .metric {
+    grid-column: span 2;
+  }
+  .performance-strip .metric:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .performance-strip .metric:nth-child(5) {
+    border-left: 1px solid var(--stroke);
+  }
+  .performance-strip .metric:nth-child(4),
+  .performance-strip .metric:nth-child(6) {
+    border: 0;
+  }
+  .return-list > * {
+    grid-template-columns: 1fr 60px 88px;
+    gap: 6px;
+    padding-inline: 3px;
+  }
+  .return-list button {
+    font-size: 11px;
+  }
+  .return-list button span:first-child {
+    font-size: 12px;
+  }
+  .return-list small {
+    font-size: 11px;
+  }
+  .o3-books {
+    grid-template-columns: 1fr;
+  }
+  .source-strip button {
+    white-space: normal;
+    text-align: left;
+  }
+  .simulation .row.detail {
+    flex-wrap: nowrap;
+  }
+}
+@media (max-width: 510px) {
+  .tools .secondary.history-shortcut {
+    min-width: 27px;
+    padding-inline: 4px;
+  }
+  .tools {
+    gap: 5px;
+  }
+  .tools .badge.historical {
+    font-size: 10px;
+  }
+  .performance-strip .metric small {
+    font-size: 11px;
+  }
+  .performance-strip .metric strong {
+    font-size: 16px;
+  }
+  .settings {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .settings label {
+    font-size: 11px;
+  }
+  .settings select {
+    width: 100%;
+  }
+  .settings .icon {
+    min-height: 30px;
+  }
+  .simulation .sim-config .segments {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: 100%;
+  }
+  .sim-config .segments button {
+    white-space: normal;
+    padding: 6px 2px;
+    text-wrap: balance;
+    font-size: 11px;
+  }
+  .sim-config .segments button:first-child {
+    grid-column: span 2;
+  }
+  .sim-config .segments button:nth-child(2) {
+    grid-column: span 2;
+  }
+  .sim-config .segments button:nth-child(3) {
+    grid-column: span 1;
+  }
+  .sim-config .segments button:nth-child(4) {
+    grid-column: span 3;
+  }
+  .sim-config .segments button:last-child {
+    grid-column: span 2;
+  }
+  .book-legend {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .book-legend button {
+    justify-content: flex-start;
+  }
+  .source-strip span {
+    padding: 0;
+  }
+  .plot-controls .inline {
+    gap: 5px;
+  }
+  .plot-controls .inline span {
+    font-size: 11px;
+  }
+  .timeplot {
+    min-height: 310px;
+  }
+  .source-strip button {
+    gap: 5px;
+    padding: 5px 4px;
+  }
+  .source-strip button svg {
+    max-width: 14px;
+  }
+  .study-scope + .hero p {
+    font-size: 13px;
+  }
+  .timeplot text {
+    font-size: 10px;
+  }
+  .timeplot text.plot-label {
+    font-size: 11px;
+  }
+  .timeplot .tooltip {
+    font-size: 11px;
+  }
+}
+.tour-details {
+  border-top: 1px solid var(--stroke);
+  padding-top: 13px;
+}
+.tour-details summary {
+  cursor: pointer;
+  color: var(--aqua);
+  font-size: 14px;
+}
+.tour-details p {
+  margin-top: 10px;
+  font-size: 14px;
+}

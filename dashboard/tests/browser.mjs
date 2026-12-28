@@ -1,3 +1,4 @@
+import { verifySimulation, verifyTour } from './simulation-browser.mjs'
 import { chromium } from 'playwright-core'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
@@ -28,7 +29,7 @@ try {
   const executablePath = process.env.BROWSER_PATH
   browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'msedge' })
   const page = await browser.newPage({ reducedMotion: 'reduce' })
-  page.setDefaultTimeout(4500)
+  page.setDefaultTimeout(14000)
   const errors = [],
     requests = []
   page.on('pageerror', (error) => errors.push(error.message))
@@ -91,6 +92,8 @@ try {
   await see('−13.40 bp')
   assert.doesNotMatch(await text(), /₹|Outcome hidden|Revealed/)
   assert.ok(!requests.some((url) => url.includes('/open-')))
+  await click('View portfolio')
+  await page.locator('.timeplot').waitFor()
   await click('Return to desk')
   await button('Stock A').waitFor()
   await page.waitForURL(origin + '/')
@@ -143,9 +146,8 @@ try {
       .click()
   const nav = (name) => page.getByRole('navigation').getByRole('button', { name }).click()
   const diagnostics = async () => {
-    await see('Historical development diagnostics')
-    await see('Modelled portfolio simulation')
-    await see('Pending')
+    await see('Historical gross selection diagnostics')
+    await see('Exploratory historical portfolio simulation')
     await see('Reserved evaluation')
     await see('Sealed')
     assert.doesNotMatch(
@@ -155,6 +157,18 @@ try {
     assert.equal(await page.locator('.context,.print-sheet,.waterfall,.clock,.account').count(), 0)
     assert.equal(await page.getByRole('group', { name: 'Cost per side' }).count(), 0)
   }
+  await verifySimulation({
+    page,
+    click,
+    see,
+    text,
+    capture,
+    resize,
+    diagnostics,
+    closed,
+    button,
+    requests,
+  })
   await closed()
   await fits('.ticket')
   await fits('.shortcuts')
@@ -313,6 +327,8 @@ try {
   await page.getByText(/Foregone net gain/).waitFor()
   await click('Check history')
   await diagnostics()
+  await click('View portfolio')
+  await page.locator('.timeplot').waitFor()
   await click('Return to desk')
   await click('Next case')
   await page.mouse.move(1, 1)
@@ -375,8 +391,8 @@ try {
   await click('Coverage')
   await see('100 / 100')
   await click('Evidence')
-  await see('Historical strategy performance · Pending')
-  assert.doesNotMatch(await text(), /117 \/ 267|−13.40 bp|Historical development diagnostics/)
+  await see('Verified historical execution · Unavailable')
+  assert.doesNotMatch(await text(), /117 \/ 267|−13.40 bp|Historical gross selection diagnostics/)
   await standaloneFee(40)
   await click('Portfolios')
   assert.doesNotMatch(await text(), /F · Net P&L\s*\+₹1,366/)
@@ -425,7 +441,7 @@ try {
   await capture('review', true)
   await click('Check history')
   await diagnostics()
-  await see('Guided · 06/06')
+  await see('Guided · 06/07')
   for (const value of [
     '110 / 117',
     '55 / 110',
@@ -502,7 +518,7 @@ try {
   await capture('methodology', true)
   await click('Previous step')
   await see('+₹4,491.00')
-  assert.doesNotMatch(await text(), /−13.40 bp|Historical development diagnostics/)
+  assert.doesNotMatch(await text(), /−13.40 bp|Historical gross selection diagnostics/)
   assert.equal(await page.locator('.context [aria-pressed=true]').innerText(), '20 bp')
   await fee(40)
   await page.getByText('+₹3,590.62', { exact: true }).first().waitFor()
@@ -519,6 +535,7 @@ try {
   await click('Reset demo')
   await closed()
   await button('Stock B').waitFor()
+  await verifyTour({ page, click, see, button, closed, capture })
   for (const [w, h] of [
     [1440, 900],
     [1366, 768],
@@ -563,6 +580,29 @@ try {
           }
           if (w === 390) await capture('mobile-' + tab, true)
         }
+        await click('Exploratory historical portfolio simulation')
+        for (const tab of ['Performance', 'Strategies', 'Risk review', 'Cost stress', 'Verdict']) {
+          await click(tab)
+          await diagnostics()
+          await noOverflow('C3C ' + tab + ' ' + w)
+          if (tab === 'Performance' && (w === 1366 || w === 1440)) {
+            await fits('.performance-grid')
+            if (w === 1366) await capture('simulation-laptop')
+          }
+          if (tab === 'Performance') {
+            for (const portfolio of ['Conventional momentum', 'Fortitude']) {
+              await click('Focus ' + portfolio)
+              await ready()
+              const gap = await page.locator('.timeplot').evaluate((el) => {
+                const label = el.querySelector('.plot-label').getBoundingClientRect()
+                const halt = el.querySelector('.halt-tag').getBoundingClientRect()
+                return halt.left - label.right
+              })
+              assert.ok(gap > 2, 'Chart annotations overlap at ' + w + ' px')
+            }
+          }
+          if (w === 390) await capture('mobile-' + tab, true)
+        }
         await click('Decision Attribution')
       }
       if (w === 390) await capture('mobile-' + name, true)
@@ -590,6 +630,29 @@ try {
   assert.match(await missing.locator('body').innerText(), /−13.40 bp/)
   assert.doesNotMatch(await missing.locator('body').innerText(), /Execution unavailable|₹/)
   await missing.close()
+  // Exercise the unsupported-report state without changing the build or synthetic data.
+  const invalid = await browser.newPage()
+  await invalid.route('**/*', (route) => {
+    const url = route.request().url()
+    requests.push(url)
+    if (!url.startsWith(origin + '/')) {
+      errors.push('External request')
+      return route.abort()
+    }
+    if (url.includes('/assets/c3c-'))
+      return route.fulfill({
+        contentType: 'text/javascript',
+        body: 'export default \'{"schema":"unsupported"}\'',
+      })
+    return route.continue()
+  })
+  await invalid.goto(origin + '/#portfolio-simulation')
+  await invalid.getByRole('alert').waitFor({ timeout: 14000 })
+  assert.match(await invalid.locator('body').innerText(), /fortitude\.c3c\.aggregate\.v1/)
+  assert.doesNotMatch(await invalid.locator('body').innerText(), /₹|91\.52/)
+  await invalid.getByRole('button', { name: 'Historical gross selection diagnostics' }).click()
+  assert.match(await invalid.locator('body').innerText(), /−13.40 bp/)
+  await invalid.close()
   assert.deepEqual(errors, [])
   console.log('Screen walkthrough passed · ' + requests.length + ' loopback requests · 0 external')
 } finally {

@@ -53,17 +53,17 @@ export function ResearchLab({ fee, set }: { fee: Fee; set: (v: Fee) => void }) {
       {missing ? (
         <div className="layout">
           <section className="panel pad stack">
-            <h2>Historical strategy performance · Pending</h2>
+            <h2>Verified historical execution · Unavailable</h2>
             <p>
-              Open Historical Evidence for the published pre-gate diagnostics. These synthetic examples
-              test portfolio accounting. They cannot establish alpha, statistical significance or
-              predictive accuracy.
+              Open Historical Evidence for gross diagnostics and the separate exploratory portfolio
+              simulation. These synthetic examples test portfolio accounting. They cannot establish
+              alpha, statistical significance or predictive accuracy.
             </p>
             <div>
               {[
                 'Net lift over gated F1',
                 'Adjusted alpha · 95% interval',
-                'Portfolio-level attribution',
+                'Verified execution and capacity',
                 '20-session block bootstrap',
                 'Holm-adjusted omission tests',
                 'Persistent noise controls',

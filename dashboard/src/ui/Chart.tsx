@@ -32,7 +32,7 @@ function scale(values: Series) {
 
 // Nulls always start a new segment. Coordinates are in rendered pixels so
 // the same x scale and cursor align the price, histogram and market panes.
-function linePath(v: Series, x: (i: number) => number, y: (v: number) => number) {
+export function linePath(v: Series, x: (i: number) => number, y: (v: number) => number) {
   return v.map((n, i) => (n == null ? '' : (v[i - 1] == null ? 'M' : 'L') + x(i) + ',' + y(n))).join('')
 }
 export function Spark({ lines }: { lines: Trace[] }) {

@@ -1,3 +1,4 @@
+import { publishedPortfolio } from './portfolio.mjs'
 import { attribution } from '../src/engine/attribution.ts'
 import { gateExample } from '../src/engine/gates.ts'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -46,3 +47,7 @@ for (const fee of [20, 40]) {
 requireValid(JSON.stringify(desk['01']) === JSON.stringify(desk['02']), 'Future leak at signal')
 save('desk', { desk, paths: meta.illustration.paths })
 save('research', lab)
+
+// Separate from both synthetic projections and gross R3B diagnostics.
+const published = new URL('../../examples/c3c/aggregate.json', import.meta.url)
+save('c3c', publishedPortfolio(readFileSync(published, 'utf8')))
