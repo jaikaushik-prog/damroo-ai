@@ -248,6 +248,54 @@ class Protocol(unittest.TestCase):
                                           for f in (20, 40) for s in (0, 5, 10)})
 
 
+class SignOff(unittest.TestCase):
+    """What R5D's calendar review can take from public evidence, fixed before any run."""
+    HISTORY = "3e5d9bae33d28bee5a50f6747288db1bc87d68cb792c80f0c00d65e6d4d638a3"   # 1,713 dates
+    TARGET = "e09fb935979041a83dd6935cbc3f4877d55b4f8c8271e216084845543c8d2b8a"    # 494 dates
+    GAPS = "961cf46335e6520cf83d9355e8aaa9086bf107a3afba4961551bcb4a78521bad"      # 18 dates
+    PREDICTED = ["2022-03-10", "2022-09-28", "2023-04-18", "2023-07-28", "2023-11-06"]
+
+    @classmethod
+    def setUpClass(cls):
+        from fortitude.c4b.engine import development_clock
+        clock, rows = development_clock(), a4d.calendar()
+        cls.history, cls.target = [str(s.day) for s in clock], [r[0] for r in rows]
+        cls.regular = [s.regular for s in clock]+[len(r[1]) == 75 for r in rows]
+        audit = json.loads((ROOT/"outputs/c1c-diagnosis.json").read_text(encoding="utf8"))
+        cls.gaps = [m["day"] for m in audit["calendar"]["missing"]]
+
+    def cycle(self, live):
+        """C1C's pattern: every 101st calendar day, counting 1 January 2015 as day 1."""
+        days = (date(2015, 1, 1)+timedelta(days=101*k-1) for k in range(1, 40))
+        return [str(d) for d in days if str(d) in set(live)]
+
+    def eligible(self, gaps, signals, allowed):
+        """Signals with a complete enough 60-return window if whole-market gaps were all."""
+        days = self.history+self.target
+        bad = {days.index(d) for d in gaps}
+        return [i for i in signals if self.regular[i] and i not in bad
+                and sum(j in bad or j-1 in bad for j in range(i-59, i+1)) <= allowed]
+
+    def test_public_digests(self):
+        for dates, n, want in ((self.history, 1713, self.HISTORY), (self.target, 494, self.TARGET),
+                               (self.gaps, 18, self.GAPS)):
+            self.assertEqual((len(dates), a4d.digest(dates)), (n, want))
+
+    def test_the_pattern_explains_development_and_predicts_five_validation_gaps(self):
+        self.assertEqual(set(self.gaps)-set(self.cycle(self.history)), {"2016-01-01"})
+        self.assertLessEqual(set(self.cycle(self.history)), set(self.gaps))
+        self.assertEqual(self.cycle(self.target), self.PREDICTED)
+
+    def test_expected_coverage_if_the_pattern_continues(self):
+        """The rule reproduces R3B's published 117 panels before it is applied to 2022-2023."""
+        development = [i for i in range(self.history.index("2016-08-08"), 1713) if i % 5 == 4]
+        self.assertEqual((len(development), len(self.eligible(self.gaps, development, 0))), (267, 117))
+        inside = [i for i in range(1712, 2207-6) if i % 5 == 4]
+        both = self.gaps+self.PREDICTED
+        self.assertEqual([len(inside), len(self.eligible(both, inside, 0)),
+                          len(self.eligible(both, inside, 2))], [98, 35, 95])
+
+
 class CalendarRehearsal(unittest.TestCase):
     """The true 2022-2023 session list and seam, with invented prices for 65 invented names.
 
@@ -367,6 +415,74 @@ class CalendarRehearsal(unittest.TestCase):
     def test_report_arithmetic(self):
         self.wg, self.ranked, self.compared = True, (*a4c.CONTROL, "WG"), ("F", "WG", "B", "M")
         a4c.check_report(self, self.r, self.clock, self.w.lo)
+
+    def review(self):
+        """R5D's calendar record and the matching report, with fictional release digests."""
+        r, lo = deepcopy(self.r), self.w.lo
+        days = [str(s.day) for s in self.clock]
+        r.update(block="validation", provenance=dict(
+            source="historical", history=["development"], release_sha256="a"*64))
+        return r, dict(schema="fortitude.r5d.calendar.v1", block="validation",
+                       release_sha256="a"*64, history=days[:lo], target=days[lo:],
+                       **{k: list(r["audit"][k]) for k in ("history_unobserved",
+                                                           "target_unobserved")})
+
+    def test_r5d_accepts_c4e_output_and_refuses_a_wrong_review(self):
+        """The date checks alone. The approval path stays closed."""
+        from c1b.custody import BLOCKS
+        from r5b.calendar_audit import verify_clock
+        r, good = self.review()
+        self.assertEqual(verify_clock(r, good, BLOCKS), dict(
+            status="verified", history_sessions=1713, target_sessions=494,
+            history_unobserved_count=self.ORIGIN+1, target_unobserved_count=2))
+        h, t = good["history"], good["target"]
+        before, inside = good["history_unobserved"], good["target_unobserved"]
+        for name, wrong in {
+                "target day lost": dict(target=t[:-1]), "history day lost": dict(history=h[1:]),
+                "target day changed": dict(target=[*t[:-1], "2023-12-30"]),
+                "outage lost": dict(target_unobserved=inside[1:]),
+                "outage added": dict(target_unobserved=sorted([*inside, t[9]])),
+                "history outage lost": dict(history_unobserved=before[1:]),
+                "outage on the wrong side": dict(history_unobserved=[*before, inside[0]],
+                                                 target_unobserved=inside[1:]),
+                "null list": dict(target_unobserved=None),
+                "another release": dict(release_sha256="b"*64),
+                "another block": dict(block="reserved")}.items():
+            with self.subTest(name), self.assertRaises(ValueError):
+                verify_clock(r, {**good, **wrong}, BLOCKS)
+
+    def test_known_limit_r5d_does_not_compare_ordinary_history_dates(self):
+        """The report omits them, so sign-off must check SignOff.HISTORY instead."""
+        from c1b.custody import BLOCKS
+        from r5b.calendar_audit import verify_clock
+        r, review = self.review()
+        k = review["history"].index("2021-02-26")
+        review["history"][k] = "2021-02-27"          # a Saturday without trading
+        self.assertEqual(verify_clock(r, review, BLOCKS)["status"], "verified")
+        self.assertNotEqual(a4d.digest(review["history"]), SignOff.HISTORY)
+
+    def test_full_length_report_passes_s3b_and_r5d_statistics(self):
+        """Moved back 28 years so that it stays on the open synthetic route."""
+        from r5b import analyze
+        from submission.evaluation import verify
+        back = lambda d: d and f"{int(d[:4])-28}{d[4:]}"                        # noqa: E731
+        r = deepcopy(self.r)
+        r.update(block="alpha", calendar=list(map(back, r["calendar"])),
+                 months=list(map(back, r["months"])), provenance=dict(
+                     source="synthetic", history=["formation"], python="3.13.14",
+                     release_sha256="a"*64, engine_sha256=ENGINE))
+        for k in ("history_unobserved", "target_unobserved"):
+            r["audit"][k] = list(map(back, r["audit"][k]))
+        for rows, columns, name in (("books", "columns", "halt"),
+                                    ("halt_splits", "halt_columns", "trigger")):
+            at = r[columns].index(name)
+            for row in r[rows]:
+                row[at] = back(row[at])
+        self.assertEqual(len(verify(r)), 120)
+        out = analyze(r)
+        self.assertEqual((out["sessions"], out["scheduled"], len(out["comparisons"])), (494, 99, 120))
+        self.assertEqual(out["calendar_audit"]["target_unobserved_count"], 2)
+        self.assertIn("partial_marks", {f for c in out["comparisons"] for f in c["flags"]})
 
 
 if __name__ == "__main__":
