@@ -92,7 +92,11 @@ class Fingerprint(unittest.TestCase):
         checks = json.loads((ROOT/"examples/c4c/checks.json").read_text())
         info = preflight()
         self.assertEqual((info["engine_sha256"], checks["engine_sha256"]), (ENGINE, ENGINE))
-        self.assertEqual(info["approved"], [])
+        self.assertEqual(info["approved"], sorted(a4c.OWNER["fortitude.c4c"]))
+        # The registry is outside the fingerprint, so approving a release changes no engine code.
+        from fortitude.c4c import adapter
+        with mock.patch.object(adapter, "APPROVED", {}):
+            self.assertEqual(preflight(), info | {"approved": []})
 
 
 class Outages(unittest.TestCase):

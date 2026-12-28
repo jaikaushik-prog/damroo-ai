@@ -40,6 +40,24 @@ OLD = ("M", "MG", "B", "F", "U", "R", "O1", "O2", "O3", "O4", "O5")
 CONTROL = ("F", "B", "M", "MG")
 NAME = {"W0": "F"}                                   # C4C publishes arm F as W0
 
+# Releases Jai has approved in writing. A different registry fails until this is updated too.
+OWNER = {"fortitude.c4b": {}, "fortitude.c4c": {
+    "validation": "0827bda1fc084ea34dc84784fb47166ae7327c2687d0a81d9a74dcd0bebac7ec"}}
+SOURCE = ("fortitude", "c1b", "c1c", "r2", "r3a", "r3b", "r4a", "r4c", "config", "examples")
+
+
+@contextmanager
+def isolated(pkg, grants):
+    """A temporary copy of the source whose own registry holds `grants`. The real one is untouched."""
+    with TemporaryDirectory(prefix="A4C-copy-") as temp:
+        for name in SOURCE:
+            shutil.copytree(ROOT/name, Path(temp)/name, ignore=shutil.ignore_patterns("__pycache__"))
+        for each in OWNER:
+            (Path(temp)/each.replace(".", "/")/"approvals.py").write_text(
+                "from types import MappingProxyType\n"
+                f"APPROVED = MappingProxyType({grants if each == pkg else {}!r})\n")
+        yield Path(temp)
+
 
 def bind():
     """C4C's own route to each stage, under the names the C4B modules use."""
@@ -683,10 +701,17 @@ runpy.run_module(sys.argv[0], run_name='__main__', alter_sys=True)
 
 
 class Release(Target):
-    """Criteria 8 and 9. Every sealed command must stop before it looks for data."""
-    def command(self, *args, temp):
+    """Criteria 8 and 9. Every sealed command must stop before it looks for data.
+
+    Never send the live checkout a `run` for an approved block: that is the real command.
+    Such commands go to an isolated copy, and TEMP always points at an invented folder.
+    """
+    def command(self, *args, temp, cwd=ROOT):
+        live = Path(cwd).resolve() == ROOT
+        if live and "run" in args and set(args) & set(self.part("approvals").APPROVED):
+            raise AssertionError("this would be an authorised historical run")
         env = dict(os.environ, TEMP=temp, TMP=temp)
-        return subprocess.run([sys.executable, "-B", "-c", SPY, self.pkg, *args], cwd=ROOT,
+        return subprocess.run([sys.executable, "-B", "-c", SPY, self.pkg, *args], cwd=cwd,
                               env=env, capture_output=True, text=True)
 
     def bait(self, temp):
@@ -700,34 +725,81 @@ class Release(Target):
         vault.mkdir(parents=True)
         (vault/"BAIT.csv").write_text("date,open,high,low,close,volume\n")
 
-    def test_historical_commands_are_sealed_before_any_lookup(self):
+    def sealed(self, cwd, cases):
+        """Each command ends with its code, prints nothing and touches no private location."""
         with TemporaryDirectory(prefix="A4C-invented-") as temp:
             self.bait(temp)
             before = sorted(str(p) for p in Path(temp).rglob("*"))
-            for args, code in ((("run", "--block", "validation"), 3),
-                               (("run", "--block", "reserved"), 3),
-                               (("run", "--block", "development"), 2),
-                               (("run", "--block", "validation", "--approve", "x"), 2),
-                               (("run",), 2)):
-                done = self.command(*args, temp=temp)
+            for args, code in cases:
+                done = self.command(*args, temp=temp, cwd=cwd)
                 self.assertEqual((done.returncode, done.stdout), (code, ""), done.stderr[-300:])
                 opened = done.stderr.split("OPENED ")[-1].split("|")
-                self.assertFalse([p for p in opened if "Fortitude-" in p.replace(str(ROOT), "")
+                self.assertTrue([p for p in opened if "approvals" in p and str(cwd) in p])
+                self.assertFalse([p for p in opened if "Fortitude-" in p.replace(str(cwd), "")
                                   or p.endswith(".csv")])
             self.assertEqual(sorted(str(p) for p in Path(temp).rglob("*")), before)
 
-    def test_registry_is_empty_and_read_only(self):
+    BAD = ((("run", "--block", "development"), 2), (("run",), 2),
+           (("run", "--block", "reserved", "--approve", "x"), 2))
+
+    def test_historical_commands_are_sealed_before_any_lookup(self):
+        """With no approval at all, in an isolated copy."""
+        with isolated(self.pkg, {}) as copy:
+            self.sealed(copy, ((("run", "--block", "validation"), 3),
+                               (("run", "--block", "reserved"), 3),
+                               (("run", "--block", "validation", "--approve", "x"), 2), *self.BAD))
+
+    def test_unapproved_blocks_stay_sealed_in_this_checkout(self):
+        shut = [b for b in ("validation", "reserved") if b not in self.part("approvals").APPROVED]
+        self.assertIn("reserved", shut)
+        self.sealed(ROOT, (*((("run", "--block", b), 3) for b in shut), *self.BAD))
+
+    def test_one_approval_opens_neither_the_other_block_nor_another_release(self):
+        with isolated(self.pkg, {"validation": "1"*64}) as copy:
+            self.sealed(copy, ((("run", "--block", "reserved"), 3),))
+            with TemporaryDirectory(prefix="A4C-invented-") as temp:
+                self.bait(temp)
+                before = sorted(str(p) for p in Path(temp).rglob("*"))
+                done = self.command("run", "--block", "validation", temp=temp, cwd=copy)
+                self.assertEqual((done.returncode, done.stdout), (1, ""))
+                self.assertNotIn(".csv", done.stderr)
+                self.assertEqual(sorted(str(p) for p in Path(temp).rglob("*")), before)  # no marker
+
+    def test_live_runs_of_an_approved_block_are_never_sent(self):
+        approvals = self.part("approvals")
+        with mock.patch.object(approvals, "APPROVED", {"validation": "1"*64}), \
+                mock.patch.object(subprocess, "run", side_effect=RuntimeError("launched")):
+            with self.assertRaisesRegex(AssertionError, "authorised historical run"):
+                self.command("run", "--block", "validation", temp="unused")
+
+    def test_registry_holds_only_the_releases_jai_approved(self):
         approved = self.part("approvals").APPROVED
-        self.assertEqual(dict(approved), {})
+        self.assertEqual(dict(approved), OWNER[self.pkg], "registry change without a recorded approval")
+        self.assertNotIn("reserved", approved)
         with self.assertRaises(TypeError):
-            approved["validation"] = "0"*64
-        self.assertEqual(self.part("adapter").preflight()["approved"], [])
+            approved["reserved"] = "0"*64
+        adapter = self.part("adapter")
+        self.assertEqual(adapter.preflight()["approved"], sorted(OWNER[self.pkg]))
+        two = [{"validation": "1"*64, "reserved": "2"*64}] if self.wg else []  # C4C allows one
+        for bad in ({"development": "1"*64}, {"validation": "1"*63}, {"validation": "G"*64}, *two):
+            with self.subTest(bad), mock.patch.object(adapter, "APPROVED", bad):
+                with self.assertRaises(Exception):
+                    adapter.preflight()
 
     def test_direct_calls_are_refused(self):
-        for name in ("validation", "reserved", "development", "alpha", "beta", ""):
-            with self.assertRaises(Exception), mock.patch.object(
-                    Path, "open", side_effect=AssertionError("opened a file")):
-                self.part("adapter").historical(name)
+        """An empty registry, then the live one for every block it does not name."""
+        from c1b.custody import BoundaryError
+        adapter = self.part("adapter")
+        names = ("validation", "reserved", "development", "alpha", "beta", "")
+        for grants in ({}, dict(adapter.APPROVED)):
+            for name in set(names)-set(grants):
+                with self.subTest(name, grants=sorted(grants)), TemporaryDirectory(
+                        prefix="A4C-invented-") as temp, mock.patch.object(
+                        adapter, "APPROVED", grants), mock.patch.dict(
+                        os.environ, TEMP=temp, TMP=temp), mock.patch.object(
+                        Path, "open", side_effect=AssertionError("opened a file")):
+                    with self.assertRaises(BoundaryError):
+                        adapter.historical(name)
 
     def files(self, temp, rows=None, clock=None, manifest=None):
         """One invented security, one alpha partition and an unreadable beta partition."""
@@ -848,6 +920,13 @@ class Release(Target):
         self.assertEqual(self.begin(self.record(), pin="3"*64), (False, 0))
         for target in ("validation", "reserved"):
             self.assertEqual(self.begin(self.record(target), target), (False, 0))
+        # The approval is the only thing missing above, and it admits one block and one record.
+        real = self.record("validation")
+        pin = sha256(json.dumps(real).encode()).hexdigest()
+        with mock.patch.object(self.part("adapter"), "APPROVED", {"validation": pin}):
+            self.assertEqual(self.begin(real, "validation"), (True, 1))
+            self.assertEqual(self.begin(self.record("validation", id="other"), "validation"), (False, 0))
+            self.assertEqual(self.begin(self.record("reserved"), "reserved"), (False, 0))
 
     def test_real_targets_need_the_owner_and_their_full_history(self):
         """The record check alone, on invented descriptors. No file is involved."""
