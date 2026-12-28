@@ -656,8 +656,7 @@ class Rehearsal(Target):
         r = self.part("report").build(self.w, panel, self.frames, self.plans, {})
         words = ("outage", "absent", "empty", "unobserved")
         shown = [v for k, v in r["audit"].items() if any(w in k for w in words)]
-        if not shown:
-            self.skipTest("open finding A4C-2: the export does not count sessions without data")
+        self.assertTrue(shown, "A4C-2 is back: the export hides sessions without data")
         self.assertIn(shown[0], (1, [gone], [r["calendar"][5]]))
 
     def test_published_checksum(self):
@@ -713,7 +712,8 @@ class Release(Target):
                 done = self.command(*args, temp=temp)
                 self.assertEqual((done.returncode, done.stdout), (code, ""), done.stderr[-300:])
                 opened = done.stderr.split("OPENED ")[-1].split("|")
-                self.assertFalse([p for p in opened if "Fortitude-" in p or p.endswith(".csv")])
+                self.assertFalse([p for p in opened if "Fortitude-" in p.replace(str(ROOT), "")
+                                  or p.endswith(".csv")])
             self.assertEqual(sorted(str(p) for p in Path(temp).rglob("*")), before)
 
     def test_registry_is_empty_and_read_only(self):
@@ -926,8 +926,7 @@ class Release(Target):
         known = {"fortitude/c3c/__main__.py", "r4c/replay.py", "fortitude/c4b/approvals.py"}
         self.assertTrue(all(f.endswith("__init__.py") or f in known for f in loose), loose)
         loose -= {"fortitude/c4b/approvals.py"}      # the other registry, exempt by design
-        if loose:                                    # passes outright once A4C-1 is fixed
-            self.skipTest("open finding A4C-1: "+", ".join(sorted(loose)))
+        self.assertEqual(loose, set(), "A4C-1 is back")
 
 
 # ---------------------------------------------------------------- does the suite notice?

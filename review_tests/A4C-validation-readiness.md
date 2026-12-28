@@ -1,5 +1,7 @@
 # A4C · Validation readiness audit of C4B and C4C
 
+> **Update.** C4E (`75ee3d9`) closed all three findings below. The current verdict is in [A4F](A4F-readiness.md). The rest of this page is the original audit of `aeff739`.
+
 **Verdict: not ready for release.** I found no lookahead, block contamination, ranking error or accounting error in C4C at `aeff739`. Two confirmed defects in the release safeguards and one untested stage should be closed first. Both historical blocks stay sealed. Everything here used invented prices, public dates and published aggregates.
 
 **The private validation record prepared in [C4D](../Fortitude-C4D.md) should not be approved as it stands.** It is tied to the C4C revision that has defect A4C-1. Fixing that changes the engine digest, so the record must be rebuilt and [R5A](../Fortitude-R5A.md), which freezes `aeff739`, must name the new revision. The manifest and calendar can stay the same.
