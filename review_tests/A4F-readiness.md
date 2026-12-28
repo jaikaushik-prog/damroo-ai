@@ -19,7 +19,7 @@ For A4C-3 I checked what can be checked in public:
 
 - C4E's comparison accepts an independently built reference on invented data. It stops on every error I planted: each score column, coverage count, row order, a lost row, gate, pool, a lost signal, all 11 ranked arms and the WG weights.
 - The row and panel counts equal those [R3B](../Fortitude-R3B.md) published earlier. The 4,182 and 1,900 selection counts follow from 380 panels.
-- The receipt is prose. It says the final code was used but does not print the engine digest. Publishing the command's one-line JSON would settle that. It is not a blocker.
+- The receipt is prose. It says the final code was used but does not print the engine digest. **Settled since:** [C4F](../Fortitude-C4F.md) published the one-line JSON, and its engine digest is the approved one.
 
 ## Other checks
 
