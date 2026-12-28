@@ -1,0 +1,11 @@
+{
+  "schema": "fortitude.c4c.checks.v1",
+  "c4b_commit": "2407ce5d3542d9a20b46eaf36a68373a96eac6c9",
+  "r4c_commit": "57e1407ba85c30975a8c1fd168885abf633e09f7",
+  "python": "3.13.14",
+  "engine_sha256": "8564203770d3eb6dc1fbfd2144066dd17c6d4019e99efb6c91e31ffb09fc4245",
+  "synthetic_sha256": {
+    "alpha": "fa1a87386ad974f286a7b8c20348659415a064ddbac84d15ce636273d718327b",
+    "beta": "68410542ec8863137b49d5f0111858f27b954fa5fe7967a7d08478ad63e9c87d"
+  }
+}
