@@ -1,6 +1,6 @@
 # A4G · Calendar sign-off for R5D
 
-**Three of R5D's four date lists are verified. The fourth, `target_unobserved`, needs one authorised local scan that has not been run.** The scan reads private files, so it needs Jai's permission or Jai can run it personally. I have not opened those files or checked that they exist.
+**Status, 28 December 2026: the independent sign-off is complete for the current private release.** The scan, the review and the comparison with C4F are done, and the two reviews are identical. The evidence stays private. If the release record changes, the sign-off is void and these steps start again. The rest of this page is the procedure as it was followed.
 
 **How this fits with C4F.** [C4F](../Fortitude-C4F.md) already holds a private draft review, which Codex 1 built from the earlier C4D timestamp inventory without reopening the data. That draft is the claim to be checked, not the independent evidence. The reviewer must finish step 3 before opening it.
 
