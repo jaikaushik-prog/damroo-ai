@@ -1,0 +1,30 @@
+{
+  "schema": "fortitude.c4b.checks.v1",
+  "baseline": "ae511204e502ea347f21e11c791eb0ce9ad8a60b",
+  "python": "3.13.14",
+  "engine_sha256": "d5500e6bad249f84e2231dac6ca4073bc78960313d91a7f62176b53a6cbd97da",
+  "synthetic_sha256": {
+    "alpha": "faf260053d28c94b79ed52d9dc652b5079d01c7ca7ebfb0aeab772799492d42e",
+    "beta": "a29a50e5f895b73cf97c543f7dd77b678133d822fc643518d9c2c488111bb05f"
+  },
+  "parity": {
+    "books": 552,
+    "comparisons": 48,
+    "frozen_stock_rows": 73413,
+    "live_closes": 1338,
+    "matched": true,
+    "monthly_rows": 552,
+    "precision": 9,
+    "schema": "fortitude.c4b.parity.v1",
+    "source": "guarded_development"
+  },
+  "reader_parity": {
+    "atr_comparisons": 645,
+    "live_steps": 1713,
+    "matched": true,
+    "path_comparisons": 3189,
+    "schema": "fortitude.c4b.reader-parity.v1",
+    "source": "guarded_development",
+    "streams": 3
+  }
+}
