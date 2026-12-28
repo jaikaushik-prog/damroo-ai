@@ -1,4 +1,5 @@
-"""Standalone R5A statistical diagnostics on invented C4C aggregates."""
+"""R5A diagnostics with separate synthetic and owner-authorized entry points."""
 from .diagnostics import analyze
+from .guarded import analyze_authorized
 
-__all__ = ["analyze"]
+__all__ = ["analyze", "analyze_authorized"]

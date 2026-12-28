@@ -1,4 +1,4 @@
-"""Synthetic statistical handoff. S3B owns presentation and submission reporting."""
+"""Statistical diagnostics. S3B owns presentation and submission reporting."""
 from .contrasts import compare, gap
 from .inference import BLOCK, DRAWS, SEED, starts, unavailable
 from .schema import (CLOCKS, GRID, KEYS, MATCHED, PAIRS, POLICIES, REFERENCE,
@@ -72,8 +72,8 @@ def robustness(rows):
     return result
 
 
-def _analyze(doc):
-    cells, splits = decode(doc)
+def _analyze(doc, *, authorization=None):
+    cells, splits = decode(doc, authorization=authorization)
     draws = starts(len(doc["calendar"]))
     rows, checks = [], {}
     for a, b in PAIRS:
@@ -87,7 +87,7 @@ def _analyze(doc):
     strict, relaxed = (cells[q, *REFERENCE]["WG"] for q in POLICIES)
     coverage = {str(q): support(doc, q) for q in POLICIES}
     coverage["WG_60_minus_58"] = compare(doc, strict, relaxed, draws)
-    return dict(schema="fortitude.r5b.diagnostics.v1", source="synthetic", block=doc["block"],
+    return dict(schema="fortitude.r5b.diagnostics.v1", source=doc["provenance"]["source"], block=doc["block"],
                 sessions=len(doc["calendar"]), scheduled=doc["audit"]["scheduled"],
                 rejected_boundary=doc["audit"]["rejected_boundary"],
                 bootstrap=dict(seed=SEED, draws=DRAWS, block_sessions=BLOCK),

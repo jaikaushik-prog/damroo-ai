@@ -47,14 +47,19 @@ def table(doc, fields, rows, size):
         yield key, record
 
 
-def check_header(doc):
+def check_header(doc, authorization=None):
     require(doc["schema"] == "fortitude.c4c.aggregate.v1", "wrong schema")
     p = doc["provenance"]
-    require(p["source"] == "synthetic" and doc["block"] in ("alpha", "beta"),
-            "only synthetic blocks are supported")
+    if authorization is None:
+        require(p["source"] == "synthetic" and doc["block"] in ("alpha", "beta"),
+                "only synthetic blocks are supported")
+        require(p["history"] == (["formation"] if doc["block"] == "alpha"
+                                  else ["formation", "alpha"]))
+    else:
+        from .guarded import verify_historical
+
+        verify_historical(doc, *authorization)
     require(isinstance(p["python"], str) and p["python"])
-    require(p["history"] == (["formation"] if doc["block"] == "alpha"
-                              else ["formation", "alpha"]))
     for key in ("release_sha256", "engine_sha256"):
         require(re.fullmatch("[0-9a-f]{64}", p[key]))
     require(doc["starting_nav"] == 100 and doc["coefficients"] ==
@@ -63,7 +68,9 @@ def check_header(doc):
     require(days and days == sorted(set(days)))
     for day in days:
         stamp = date.fromisoformat(day)
-        require(stamp.year < 2015 and stamp.isoformat() == day, "invented dates only")
+        require(stamp.isoformat() == day, "non-canonical date")
+        if authorization is None:
+            require(stamp.year < 2015, "invented dates only")
     require(doc["months"] == list(dict.fromkeys(d[:7] for d in days)))
     signals, first = doc["signals"], doc["first_index"]
     require(count(first) and signals == sorted(set(signals)))
@@ -126,8 +133,8 @@ def check_book(doc, index, row, reference):
     return row | dict(status=status, nav=nav, pnl=pnl)
 
 
-def decode(doc):
-    check_header(doc)
+def decode(doc, *, authorization=None):
+    check_header(doc, authorization)
     require(len(doc["primary_nav"]) == 10)
     require(all(len(doc[key]) == 120 for key in ("reasons", "monthly", "monthly_pnl")))
     cells = {k: {} for k in GRID}
@@ -143,4 +150,9 @@ def decode(doc):
         require(other in COMPARATORS and (key, other) not in splits)
         agree(row["net_pp"], gaps[key]["WG-"+other+"_pp"])
         splits[key, other] = row
+    if authorization is not None:
+        # No historical tables reach the statistical routines until C4E is verified.
+        from .guarded import require_calendar_contract
+
+        require_calendar_contract()
     return cells, splits
