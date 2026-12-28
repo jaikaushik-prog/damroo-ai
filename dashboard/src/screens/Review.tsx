@@ -153,7 +153,11 @@ export function ExecutionFacts({ result: r, pick }: { result: Result; pick: Pick
           <Row label="Stock B · quantity × entry">
             {t.buy.quantity} × {inr(t.buy.price)}
           </Row>
-          <Row label="Stop / execution">
+          <Row
+            label={
+              t.sell.reason === 'STOP_OPEN' ? 'SELL · Stop / execution' : 'SELL · Stop / scheduled exit'
+            }
+          >
             {inr(t.stop)} / {inr(t.sell.price)}
           </Row>
           <Row label="Gross P&L / fees">
@@ -254,32 +258,51 @@ export function Review({
 }: Props) {
   const simulation = view === 'Portfolio Simulation'
   const historical = view === 'Historical Evidence'
+  const sections = (
+    <Segments
+      label="Review section"
+      items={views}
+      value={simulation ? 'Historical Evidence' : view}
+      set={set}
+    />
+  )
+  if (simulation) return <Simulation {...simulationTabs}>{sections}</Simulation>
   return (
     <>
       <Head
         title={
-          simulation ? 'Portfolio simulation' : historical ? 'Historical Evidence' : 'Decision Review'
+          historical
+            ? 'Did the ranking improve selection?'
+            : view === views[0]
+              ? 'What did the decision deliver?'
+              : 'How do the simulated books compare?'
         }
         sub={
-          simulation
-            ? 'As-stored prices and assumed fills. Economic adjustments and investability are unverified.'
-            : historical
-              ? 'Did four-factor reranking improve five-session stock selection?'
-              : view === views[0]
-                ? 'Reconcile the final slot with the whole book and compare matched strategies.'
-                : 'Independent C2B fixture · 31 synthetic sessions · Eleven matched books.'
+          historical ? (
+            'No conclusive improvement over residual momentum. These five-session returns exclude costs.'
+          ) : view === views[0] ? (
+            result ? (
+              <>
+                <strong className={tone(result.attribution.full)}>
+                  Full book {money(result.attribution.full)}.
+                </strong>{' '}
+                {result.ticket
+                  ? 'Stock B contributed ' + money(result.ticket.net) + ' after fees.'
+                  : 'The gate prevented entry. No trade or loss was booked.'}
+              </>
+            ) : pick ? (
+              'The order decision is frozen. Reveal the result to see what happened.'
+            ) : (
+              'Vote on the desk before opening the simulated result.'
+            )
+          ) : (
+            'The lab uses an independent 31-session fixture. Its fees affect only these eleven books.'
+          )
         }
       >
-        <Segments
-          label="Review section"
-          items={views}
-          value={simulation ? 'Historical Evidence' : view}
-          set={set}
-        />
+        {sections}
       </Head>
-      {simulation ? (
-        <Simulation {...simulationTabs} />
-      ) : historical ? (
+      {historical ? (
         <HistoricalEvidence />
       ) : view === 'Synthetic Research Lab' ? (
         <ResearchLab fee={labFee} set={labFees} />

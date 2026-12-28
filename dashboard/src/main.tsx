@@ -42,6 +42,7 @@ import type { SimulationTab } from './evidence/Simulation'
 import { TourCue, TourGuide } from './ui/Tour'
 import './evidence/diagnostic.css'
 import './tour.css'
+import './polish.css'
 import './print.css'
 
 const tabs = [
@@ -178,6 +179,12 @@ function App() {
     show('Review')
     reviewSection(net ? 'Portfolio Simulation' : 'Historical Evidence')
   }
+  const blindTour = tour && !pick
+  const forwardButton = useRef<HTMLButtonElement>(null)
+  function vote(value: Pick | null) {
+    select(value)
+    if (tour && value) requestAnimationFrame(() => forwardButton.current?.focus({ preventScroll: true }))
+  }
   const secondVote = tour && id === '03' && page === 'Desk'
   const reviewing = tour && page === 'Review' && section === 'Decision Attribution'
   const needsVote = tour && !pick && (page === 'Desk' || reviewing)
@@ -240,7 +247,7 @@ function App() {
     tour && simulation && !verdict
       ? why
         ? 'See verdict'
-        : 'Why we lost?'
+        : 'Explain loss'
       : testOmission
         ? 'Test without F2'
         : seeFollow
@@ -280,7 +287,11 @@ function App() {
                 aria-label={title}
                 title={title}
                 aria-current={page === name ? 'page' : undefined}
-                onClick={() => go(name)}
+                disabled={blindTour && name !== 'Desk'}
+                onClick={() => {
+                  if (tour && name !== page) startTour(false)
+                  go(name)
+                }}
               >
                 <Icon />
                 <span>{name}</span>
@@ -298,10 +309,24 @@ function App() {
                 <FlaskConical /> Synthetic<span> demonstration</span>
               </span>
             )}
-            {!history && (
+            {!tour && page === 'Desk' && (
+              <button
+                className="primary tour-entry"
+                aria-label="Launch 90-second presentation"
+                onClick={beginTour}
+                title="Start a fresh 90-second tour"
+              >
+                <Route />
+                90s<span> tour</span>
+              </button>
+            )}
+            {!history && !blindTour && (
               <button
                 className="secondary history-shortcut"
-                onClick={() => openHistory(true)}
+                onClick={() => {
+                  startTour(false)
+                  openHistory(true)
+                }}
                 title="Open historical portfolio"
                 aria-label="Open historical portfolio"
               >
@@ -331,18 +356,22 @@ function App() {
           ) : (
             <>
               <div className="inline">
-                <Segments
-                  label="Decision case"
-                  value={id}
-                  items={ids}
-                  set={(v) => {
-                    if (v !== id) {
-                      startTour(false)
-                      changeCase(v)
-                    }
-                  }}
-                  render={(v) => 'Case ' + v}
-                />
+                {tour ? (
+                  <span className="tour-case">Case {id} · Committee vote</span>
+                ) : (
+                  <Segments
+                    label="Decision case"
+                    value={id}
+                    items={ids}
+                    set={(v) => {
+                      if (v !== id) {
+                        startTour(false)
+                        changeCase(v)
+                      }
+                    }}
+                    render={(v) => 'Case ' + v}
+                  />
+                )}
                 <span className="clock">
                   <Clock3 /> {dateLabel(data.date, true)} · 15:30 IST
                 </span>
@@ -357,6 +386,7 @@ function App() {
                   <span className="muted">Pick pending</span>
                 )}
                 <Fees
+                  scope="Case"
                   fee={fee}
                   set={(v) => {
                     if (v === fee) return
@@ -376,7 +406,7 @@ function App() {
             <button
               className="link"
               aria-label="Guided mode"
-              title="Toggle guided mode"
+              title={tour ? 'Exit tour' : 'Toggle guided mode'}
               aria-pressed={guided}
               onClick={() => {
                 startTour(false)
@@ -401,6 +431,7 @@ function App() {
                   <ArrowLeft />
                 </button>
                 <button
+                  ref={forwardButton}
                   className="secondary forward"
                   onClick={advance}
                   disabled={needsVote && page === 'Desk'}
@@ -413,6 +444,10 @@ function App() {
         </div>
         {tour && (
           <TourCue
+            exit={() => {
+              startTour(false)
+              guide(false)
+            }}
             stage={stepNumber}
             voted={!!pick}
             result={history ? null : result}
@@ -431,9 +466,13 @@ function App() {
             data={data}
             pick={pick}
             result={result}
-            choose={select}
+            blindTour={blindTour}
+            choose={vote}
             gate={() => modal('gate')}
-            inspect={inspect}
+            inspect={(v) => {
+              startTour(false)
+              inspect(v)
+            }}
             compare={() => go('Stocks')}
             review={() => go('Review')}
             hide={hide}
@@ -452,7 +491,10 @@ function App() {
             data={data}
             result={result}
             back={back}
-            inspect={inspect}
+            inspect={(v) => {
+              startTour(false)
+              inspect(v)
+            }}
           />
         )}
         {page === 'Evidence' && (
@@ -461,7 +503,10 @@ function App() {
             checkpoint={tour && example === 'Shock' ? (followed ? 'follow' : 'shock') : undefined}
             initial={example}
             back={back}
-            onExample={setExample}
+            onExample={(v) => {
+              if (v !== 'Shock') startTour(false)
+              setExample(v)
+            }}
           />
         )}
         {page === 'Risk' && <Risk data={data} fee={stressFee} setFee={stressFees} />}
@@ -469,7 +514,10 @@ function App() {
           <Review
             simulationTabs={{ tab, show: openTab }}
             section={section}
-            change={reviewSection}
+            change={(v) => {
+              if (v !== section) startTour(false)
+              reviewSection(v)
+            }}
             data={data}
             pick={pick}
             result={result}

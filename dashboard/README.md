@@ -4,7 +4,9 @@ Understand what drives momentum. Decide where to allocate capital. Measure what 
 
 Manage a synthetic ₹10 lakh portfolio over a five-session rebalance. Nine names are agreed. Two stocks gained 12% over 60 sessions. Give the last slot to A or B, or keep it in cash. Your vote opens the strategy’s decision memo. Only an explicit reveal opens the simulated results.
 
-Select **History** in the top bar to open [the historical portfolio simulation](#historical-portfolio-simulation) in one click. **Review → Historical Evidence** opens the separate [gross selection diagnostics](#historical-evidence). The two historical views share a source switch. Neither view uses the committee’s vote, synthetic INR, fees or fills. Returning to the committee preserves its state.
+For the recording, select **90s tour** on the opening desk or use the [offline launcher](#offline-judge-demo-on-windows). Both start a fresh vote. See the [timed script](#90-second-presenter-guide).
+
+Outside the blind tour vote, select **History** in the top bar to open [the historical portfolio simulation](#historical-portfolio-simulation) in one click. **Review → Historical Evidence** opens the separate [gross selection diagnostics](#historical-evidence). The two historical views share a source switch. Neither view uses the committee’s vote, synthetic INR, fees or fills. Returning to the committee preserves its state.
 
 ![Portfolio Desk with the signal and blind choice visible](docs/decision.png)
 
@@ -52,26 +54,34 @@ npm.cmd run preview -- --port 4176 --strictPort
 
 - The unit tests cover both fee runs, input errors, future mutations, gross versus net attribution, event timing, missing paths, paise and risk boundaries. [Development tests](tests/development.test.mjs) read the published Markdown in this repository and check the displayed estimates, both sets of intervals, coverage branches, gate denominators and verdicts. Keep the dashboard in its repository for these checks.
 - The build runs the adapter checks and TypeScript, then creates `dist/`. Serve that directory locally over HTTP. The [local preview](http://127.0.0.1:4176/#portfolio-simulation) uses only bundled code, icons and fonts. No Python process or internet connection is needed for the built viewer.
-- Browser checks use Playwright Core with installed Microsoft Edge. For a different installed Chromium executable set `BROWSER_PATH`. The test starts an ephemeral loopback server, rejects external requests and writes captures to ignored `.browser/`. It checks all five screens, switching between historical and synthetic views before and after reveal, both F1 policies and interval methods, switches, chart cursors, handling of missing observations, lab views, stress controls, failed receipt loading, one-page A4 output and layouts from 360 to 1440 CSS pixels.
+- Browser checks use Playwright Core with installed Microsoft Edge. For a different installed Chromium executable set `BROWSER_PATH`. The test starts an ephemeral loopback server, rejects external requests and writes captures to ignored `.browser/`. It checks all five screens, switching between historical and synthetic views before and after reveal, both F1 policies and interval methods, switches, chart cursors, handling of missing observations, lab views, stress controls, failed receipt loading, one-page A4 output and layouts from 360 to 1920 CSS pixels. The presentation runs end to end at 390×844, 1366×768, 1440×900 and 1920×1080. The checks verify the blind ballot, keyboard controls, gate lock, replay of the first vote, independent fee labels and the main charts fitting desktop viewports.
 - Run `npm.cmd run fixtures` again after changing the supplied generators or engine. A missing file or failed validation stops startup and build. There is no file upload or private data route.
 - [C3C tests](tests/portfolio.test.mjs) compare every field on every book, monthly returns, paths, peak-relative drawdown, differences and separate endpoint summaries to the checked-in aggregate. The [browser walkthrough](tests/simulation-browser.mjs) selects all 48 settings and checks the book strip, chart presence, unconfirmed dates, halt detail, cost stress, coverage reversal and guided tour. An unsupported module is tested on its own page.
 
 ## 90-second presenter guide
 
-Start from the offline launcher or **Guide → [Start 90-second tour](docs/tour.png)**. Both begin with a blind Case 02 at 20 bp per side. The ten prompts show suggested timings. Advance with the highlighted button, or focus it and press Enter. The tour never runs a timer or reveals a result automatically.
+Start from the offline launcher, **90s tour** on the opening desk or **Guide → [Start 90-second tour](docs/tour.png)**. All begin with a blind Case 02 at 20 bp per side. The ten prompts show suggested timings. Advance with the highlighted button, or focus it and press Enter. The tour never runs a timer or reveals a result automatically.
+
+Record at 1440×900 or [1920×1080](docs/desktop.png) with the browser in full screen at 100% zoom. The [1366×768 desk](docs/laptop.png) also fits the key decision. During each blind vote the engine pick, entry gate, shortcuts, memo and other screens stay closed. Vote to unlock them, or choose **Exit tour** to explore freely. The [mobile ballot](docs/mobile-tour.png) comes before the chart. After voting, use Enter on the highlighted action. Pause before each reveal.
 
 | Time | Action and talking point |
 | --- | --- |
-| 0–9 s | [Portfolio Desk](docs/laptop.png) · Ask which of two 12% winners deserves the final slot. Vote B to follow the [ticket](docs/ticket.png). |
-| 9–18 s | **Check ranking → Test without F2** · B leads by 13.75 points. [Removing the durability vote](docs/reversal.png) puts A ahead by 3.33. The real order stays frozen. |
+| 0–9 s | [Portfolio Desk](docs/tour-desk.png) · Ask which of two 12% winners deserves the final slot. Vote B to follow the [ticket](docs/tour-ticket.png). |
+| 9–18 s | **Check ranking → Test without F2** · B leads by 13.75 points. [Removing the durability vote](docs/tour-stocks.png) puts A ahead by 3.33. The real order stays frozen. |
 | 18–27 s | **Inspect paths → Advance 30 min** · On the [independent shock sketch](docs/tour-shock.png), A leads by 3 bp, then B leads by 57 bp. These paths did not generate the scores. |
-| 27–33 s | **Assess risk** · Move the [sandbox sale price](docs/risk.png) below the stop to show how a gap can exceed the risk budget. |
-| 33–44 s | **Review decision → Reveal result** · The [adverse case](docs/review-loss.png) has a ₹95 stop and ₹92 exit. The ticket loses ₹7,545.60 and the full book loses ₹10,785.60. |
-| 44–55 s | **Next vote** · Pick B again, explain the gate and select **Reveal result**. [Case 03](docs/veto.png) stays in cash. ₹891 of upside was foregone. Realised loss was zero. |
-| 55–62 s | **Check history** · [Gross selection](docs/historical-laptop.png) trailed F1 by 13.40 bp across 110 measured dates. The interval includes zero. |
-| 62–70 s | **View portfolio** · The [historical simulation](docs/simulation-laptop.png) starts at 100. F halted in September 2018 and ended down 8.48%. |
-| 70–83 s | **Why we lost?** · [Trace the result](docs/loss-laptop.png) to price losses and fees. The halt kept F out of 65 later admits. Disabling it deepened F’s drawdown and still left it behind B and M. |
-| 83–90 s | **See verdict** · [O3 reverses with coverage](docs/verdict.png). O4 reverses with a five-minute change. These results establish no selection advantage. |
+| 27–33 s | **Assess risk** · Move the [sandbox sale price](docs/tour-risk.png) below the stop to show how a gap can exceed the risk budget. |
+| 33–44 s | **Review decision → Reveal result** · The [adverse case](docs/tour-review.png) has a ₹95 stop and ₹92 exit. The ticket loses ₹7,545.60 and the full book loses ₹10,785.60. |
+| 44–55 s | **Next vote** · Pick B again, explain the gate and select **Reveal result**. [Case 03](docs/tour-veto.png) stays in cash. ₹891 of upside was foregone. Realised loss was zero. |
+| 55–62 s | **Check history** · [Gross selection](docs/tour-gross.png) trailed F1 by 13.40 bp across 110 measured dates. The interval includes zero. |
+| 62–70 s | **View portfolio** · The [historical simulation](docs/tour-simulation.png) starts at 100. F halted in September 2018 and ended down 8.48%. |
+| 70–83 s | **Explain loss** · [Trace the result](docs/tour-diagnosis.png) to price losses and fees. The halt kept F out of 65 later admits. Disabling it deepened F’s drawdown and still left it behind B and M. |
+| 83–90 s | **See verdict** · [O3 reverses with coverage](docs/tour-verdict.png). O4 reverses with a five-minute change. These results establish no selection advantage. |
+
+### Fee controls and decision terms
+
+- **Case fee** selects the corresponding 20 or 40 bp per-side Python report. The vote reveals the strategy’s [order terms](docs/ticket.png), including the size, entry limit, stop distance and planned budget. SELL appears only where the report supports a sale. With a veto, there is no order. The unused risk budget is a policy limit.
+- **Sandbox fee** belongs to the [independent stress example](docs/risk.png). **Lab fee** selects the [31-session research fixture](docs/research.png). Both are per side. Neither changes the case. Historical fees are separate again and only select published C3C settings.
+- [Stock Intelligence](docs/compare.png) explains the rank calculation under **How the scores work**. [Intraday Evidence](docs/paths.png) places the immediate response above **Event rules and formula**. The five-minute examples are standalone sketches and generated neither the case tickets nor historical scores.
 
 ### Additional checks for judges
 
@@ -103,7 +113,7 @@ Start from the offline launcher or **Guide → [Start 90-second tour](docs/tour.
 
 Choose **60/60** or [**58/60**](docs/no-halt.png) for the paired comparison only. Select F, B, M or U for the halt date and exposure change. Circles mark the published permanent-halt results. Diamonds mark the diagnostic without that rule. Each comparison holds 09:20, ATR, 20 bp per side and zero slippage fixed. Differences come from R4A before rounding. Only summary results were published for the no-halt books. Their higher exposure could deepen losses. They do not estimate the value of a bounded restart.
 
-The [A3E review](../review_tests/A3E-verification.md) distinguishes B’s 27 September 2017 halt from its last sale on 28 September. F still led by 0.92 points at the latter close. It fell behind while B was in cash. Strict O4 returned −8.07% at 09:20 and +34.34% at 09:25. In the fixed five-session study, F and B had 82 complete admitted cohorts out of 89, whereas M and U had 106 out of 115 including veto and short-history dates. MG supplies the conventional comparison on admitted dates. [R4B](../Fortitude-R4B.md) assessed readiness only. WG and bounded recovery results stay disabled pending reviewed aggregates.
+The [A3E review](../review_tests/A3E-verification.md) distinguishes B’s 27 September 2017 halt from its last sale on 28 September. F still led by 0.92 points at the latter close. It fell behind while B was in cash. Strict O4 returned −8.07% at 09:20 and +34.34% at 09:25. In the fixed five-session study, F and B had 82 complete admitted cohorts out of 89, whereas M and U had 106 out of 115 including veto and short-history dates. MG supplies the conventional comparison on admitted dates. [R4B](../Fortitude-R4B.md) assessed readiness only. WG and bounded recovery results stay disabled in this dashboard. Later research reports do not change this release’s reviewed C3C and R4A inputs.
 
 The [forensic checks](tests/forensics.test.mjs) verify both policies and all four displayed portfolios against the published tables, including dates, exposure, change, return and drawdown. The [offline browser walkthrough](tests/browser.mjs) also checks the two manual reveals, toggles, keyboard controls and source separation.
 

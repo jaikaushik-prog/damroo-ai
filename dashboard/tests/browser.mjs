@@ -67,7 +67,7 @@ try {
   }
   await resize(1366, 768)
   await page.goto(origin + '/#historical-evidence')
-  await page.getByRole('heading', { name: 'Historical Evidence' }).waitFor()
+  await page.getByRole('heading', { name: 'Did the ranking improve selection?' }).waitFor()
   await see('−13.40 bp')
   assert.doesNotMatch(await text(), /₹|Outcome hidden|Revealed/)
   assert.ok(!requests.some((url) => url.includes('/open-')))
@@ -83,7 +83,11 @@ try {
     const rect = await page.locator(selector).boundingBox()
     assert.ok(
       rect && rect.y >= 0 && rect.y + rect.height <= page.viewportSize().height,
-      selector + ' clipped',
+      selector +
+        ' clipped at ' +
+        Math.round(rect?.y + rect?.height) +
+        ' on ' +
+        page.viewportSize().width,
     )
   }
   const noOverflow = async (name) => {
@@ -134,7 +138,7 @@ try {
       /₹|Outcome hidden|Revealed|Case 0|Stock [AB]|SYNTHETIC DEMONSTRATION/,
     )
     assert.equal(await page.locator('.context,.print-sheet,.waterfall,.clock,.account').count(), 0)
-    assert.equal(await page.getByRole('group', { name: 'Cost per side' }).count(), 0)
+    assert.equal(await page.getByRole('group', { name: /fee per side/i }).count(), 0)
   }
   await verifySimulation({
     page,
@@ -153,6 +157,12 @@ try {
   await fits('.shortcuts')
   await fits('.account')
   await capture('laptop')
+  await click('Launch 90-second presentation')
+  await closed()
+  await click('Exit tour')
+  await click('Stock Intelligence')
+  await see('B +13.75')
+  await click('Reset demo')
   await click('Guide')
   await page.keyboard.press('Escape')
   await page.locator('.funnel button').click()
@@ -166,6 +176,8 @@ try {
   await chart.press('End')
   await click('Stock A')
   await see('BUY · Stock B')
+  for (const v of ['900 shares', '≤ ₹102.00', '₹5,000', '₹5.00 below fill', 'No print or above limit'])
+    await see(v)
   await fits('.ticket')
   await closed()
   await capture('ticket')
@@ -202,6 +214,8 @@ try {
   await click('Assess risk')
   await see('median turnover')
   await see('−₹4,867.20')
+  for (const scope of ['Case', 'Sandbox'])
+    await page.getByRole('group', { name: scope + ' fee per side' }).waitFor()
   await see('ADMIT')
   await click('Simple veto')
   await see('DISCRETIONARY_BLOCK')
@@ -223,7 +237,7 @@ try {
   await closed()
   await see('Stock A')
   await click('Previous step')
-  await see('Risk Management')
+  await see('How much can we lose beyond the stop?')
   await click('Guided mode')
   assert.equal(await button('Previous step').count(), 0)
   await nav('Decision Review')
@@ -363,6 +377,7 @@ try {
   await click('Synthetic Research Lab')
   await see('+₹1,366.40')
   await see('Partial · excluded')
+  await page.getByRole('group', { name: 'Lab fee per side' }).waitFor()
   await capture('research', true)
   await click('Omissions')
   await click('O2 · Omit F2')
@@ -514,8 +529,18 @@ try {
   await click('Reset demo')
   await closed()
   await button('Stock B').waitFor()
-  await verifyTour({ page, click, see, button, closed, capture })
+  for (const [width, height] of [
+    [1366, 768],
+    [1440, 900],
+    [1920, 1080],
+    [390, 844],
+  ]) {
+    await resize(width, height)
+    await verifyTour({ page, click, see, button, closed, capture, fits, noOverflow, origin })
+    console.log('Tour passed · ' + width)
+  }
   for (const [w, h] of [
+    [1920, 1080],
     [1440, 900],
     [1366, 768],
     [1152, 768],
@@ -639,7 +664,7 @@ try {
   await invalid.goto(origin + '/#portfolio-simulation')
   await invalid.getByRole('alert').waitFor({ timeout: 14000 })
   assert.match(await invalid.locator('body').innerText(), /fortitude\.c3c\.aggregate\.v1/)
-  assert.doesNotMatch(await invalid.locator('body').innerText(), /₹|91\.52/)
+  assert.doesNotMatch(await invalid.locator('body').innerText(), /₹|91\.52|lost money|demonstrated edge/)
   await invalid.getByRole('button', { name: 'Historical gross selection diagnostics' }).click()
   assert.match(await invalid.locator('body').innerText(), /−13.40 bp/)
   await invalid.close()

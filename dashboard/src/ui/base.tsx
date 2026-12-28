@@ -26,12 +26,22 @@ export function Segments<T extends string | number>({
     </div>
   )
 }
-export function Fees({ fee, set }: { fee: Fee; set: (v: Fee) => void }) {
+export function Fees({
+  fee,
+  set,
+  scope,
+}: {
+  fee: Fee
+  set: (v: Fee) => void
+  scope: 'Case' | 'Sandbox' | 'Lab'
+}) {
   return (
     <div className="inline">
-      <small>Per side</small>
+      <span className="fee-scope" title={scope + ' fees per executed side'}>
+        {scope} fee<span> / side</span>
+      </span>
       <Segments
-        label="Cost per side"
+        label={scope + ' fee per side'}
         items={[20, 40] as const}
         value={fee}
         set={set}
@@ -118,7 +128,7 @@ export function Modal({
     </dialog>
   )
 }
-export function Head({ title, sub, children }: { title: string; sub: string; children?: ReactNode }) {
+export function Head({ title, sub, children }: { title: string; sub: ReactNode; children?: ReactNode }) {
   return (
     <div className="hero row">
       <div>

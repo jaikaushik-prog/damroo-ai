@@ -39,8 +39,25 @@ export function Compare({
   return (
     <>
       <Head
-        title="Stock Intelligence"
-        sub="Trace the last slot from conventional momentum to four-factor selection."
+        title="Which stock shows stronger momentum?"
+        sub={
+          <span aria-live="polite">
+            {Math.abs(delta) < 1e-8 ? (
+              'The two candidates tie on the active factors.'
+            ) : (
+              <>
+                <strong className={delta > 0 ? 'amber' : 'blue'}>
+                  Stock {delta > 0 ? 'B' : 'A'} leads by {num(Math.abs(delta))} points.
+                </strong>{' '}
+                {active.length === 4
+                  ? 'Durability gives B its largest advantage.'
+                  : active.length === 3 && !active.includes('f2')
+                    ? 'Removing durability reverses the ranking. The official decision stays fixed.'
+                    : 'The local weights change the scores only.'}
+              </>
+            )}
+          </span>
+        }
       >
         <button className="secondary" onClick={back}>
           <ArrowLeft /> Decision ticket
@@ -74,7 +91,7 @@ export function Compare({
       <div className="layout">
         <section className="panel pad stack compare-body">
           <div className="row">
-            <h2>Local percentile contributions</h2>
+            <h2>What drives the lead?</h2>
             <div className="row toggles">
               <button className="link" onClick={() => set([...factors])}>
                 <RotateCcw /> Equal weights
@@ -163,14 +180,19 @@ export function Compare({
               O2 selection.
             </p>
           </div>
-          <small>
-            These controls reweight the pair locally. Official omission ledgers in the separate Synthetic
-            Research Lab use Python orders and fills. O1 also removes the F1 screen.
-          </small>
+          <details className="method-details">
+            <summary>How the scores work · Local percentiles</summary>
+            <p>
+              Each rank measures the stock’s position within the shortlist. Multiply it by 100 and the
+              active weight for its contribution in points. These controls reweight the pair locally.
+              Official omission ledgers in the Synthetic Research Lab use Python orders and fills. O1
+              also removes the F1 screen.
+            </p>
+          </details>
         </section>
         <aside className="stack">
           <section className="panel pad stack">
-            <h2>F1 to full · pre-gate</h2>
+            <h2>Who enters the portfolio?</h2>
             <div className="chips">
               {together.map((id) => (
                 <span key={id}>{id}</span>

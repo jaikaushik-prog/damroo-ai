@@ -74,7 +74,7 @@ export function Strategies({ scenario: s, data, inspect }: Context & { inspect: 
     <>
       <section className="panel pad compare-books">
         <div className="row">
-          <h2>Matched portfolios</h2>
+          <h2>Which portfolios finished ahead?</h2>
           <small>Net over full period · F minus each arm in percentage points</small>
         </div>
         <div className="tablewrap" tabIndex={0}>
@@ -316,7 +316,7 @@ export function CostStress({
     <>
       <section className="panel pad cost-matrix">
         <div className="row">
-          <h2>Fortitude under six cost assumptions</h2>
+          <h2>How sensitive are returns to costs?</h2>
           <small>
             {s.setting.minimum}/60 · {s.setting.execution} IST · {s.setting.sizing} · Each side charged
             independently
@@ -410,7 +410,7 @@ export function Verdict({
     <>
       <div className="conclusion-grid">
         <section className="panel pad">
-          <h2>Fortitude across the frozen grid</h2>
+          <h2>How often did Fortitude lose?</h2>
           <div className="finding loss">
             <TrendingDown />
             {losses.length} / {runs.length}
@@ -465,10 +465,10 @@ export function Verdict({
         </p>
       </div>
       <div className="research-hold">
-        <strong>Awaiting reviewed aggregates</strong>
+        <strong>Outside this comparison</strong>
         <button disabled>WG · Fixed group weights</button>
         <button disabled>Bounded recovery</button>
-        <small>R4B assessed readiness only.</small>
+        <small>Separate studies · Results disabled in this demo.</small>
       </div>
     </>
   )
@@ -518,8 +518,8 @@ function Cohorts({ data, minimum }: { data: Portfolio; minimum: Setting['minimum
       <p className="cohort-note">
         <strong>Different measurement dates.</strong> F and B use admitted dates only ({sample('F')}{' '}
         complete). M and U include other dates ({sample('M')} complete), including vetoes and
-        insufficient gate history. Their means cannot be compared on the same dates. Use MG for
-        conventional momentum on the admitted dates.
+        insufficient gate history. The reported means cover different dates. Use MG for conventional
+        momentum on the admitted dates.
       </p>
     </details>
   )

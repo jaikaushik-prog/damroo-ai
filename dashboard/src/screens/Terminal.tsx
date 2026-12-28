@@ -8,7 +8,7 @@ import {
   ReceiptText,
   Wallet,
 } from 'lucide-react'
-import { budget, type Pick } from '../math/decision'
+import { budget, rationale, type Pick } from '../math/decision'
 import { Memo } from '../ui/Memo'
 import { paths, type Result } from '../engine/load'
 import type { Decision } from '../engine/views'
@@ -18,6 +18,7 @@ import { Chart, Spark } from '../ui/Chart'
 import { colors, Legend, Metric, Row, Segments } from '../ui/base'
 
 type Props = {
+  blindTour: boolean
   data: Decision
   pick: Pick | null
   choose: (pick: Pick | null) => void
@@ -75,6 +76,7 @@ function PriceChart() {
 function Ticket({ data: d, pick, result, choose, compare, reveal, hide, next, review }: Props) {
   const { order: o } = d
   const ticket = result?.ticket
+  const decision = pick ? rationale(d) : null
   if (result)
     return (
       <div className="ticket stage">
@@ -122,7 +124,7 @@ function Ticket({ data: d, pick, result, choose, compare, reveal, hide, next, re
           </>
         ) : (
           <>
-            <h2>STAY OUT</h2>
+            <h2 className="amber">STAY OUT · Hold cash</h2>
             <p>F5 blocked new exposure before any ticket was created. Stock B still ranked tenth.</p>
             <div>
               <Row label="Strategy">{d.reasons.F}</Row>
@@ -143,40 +145,51 @@ function Ticket({ data: d, pick, result, choose, compare, reveal, hide, next, re
         </div>
       </div>
     )
-  if (pick)
+  if (pick && decision)
     return (
-      <div className="ticket stage">
+      <div className={'ticket stage decision-ticket ' + (o ? 'admitted' : 'blocked')}>
         <div className="row">
           <span className="eyebrow">Your pick · {pick === 'Cash' ? pick : 'Stock ' + pick}</span>
           <button className="link" onClick={() => choose(null)}>
             Try again
           </button>
         </div>
-        <div>
-          <small>Fortitude decision</small>
-          <h2 className={'big ' + (o ? 'gain' : 'amber')}>{o ? 'BUY · Stock B' : 'STAY OUT'}</h2>
+        <div className="order-action">
+          <h2 className={'big ' + (o ? 'gain' : 'amber')}>
+            {o ? 'BUY · Stock ' + decision.selected : 'STAY OUT'}
+          </h2>
+          <span>{o ? 'Limit order' : 'Keep cash'}</span>
         </div>
         <p>
-          {o
-            ? `B wins on durability and shock defence. Entry is limited to ${dateLabel(d.entry)} at 09:15 IST.`
-            : 'B leads the pair, but F5 blocks all new entries. No order was frozen.'}
-        </p>
-        <div>
-          <Row label="Scores · A / B">
-            {['A', 'B'].map((k) => num(d.ranking.find((x) => x.id === k)!.score * 100)).join(' / ')}
-          </Row>
           {o ? (
             <>
-              <Row label="Frozen size · limit">
-                {o.quantity} shares · ≤ {inr(o.limit, 0)}
-              </Row>
+              <strong>{decision.support.label.split(' · ')[1]}</strong> gives {decision.selected} its
+              largest advantage. The market gate is open for {dateLabel(d.entry)} at 09:15 IST only.
+            </>
+          ) : (
+            <>
+              {decision.selected} leads by {num(decision.delta)} points. The market gate vetoes all new
+              entries for this rebalance.
+            </>
+          )}
+        </p>
+        <div>
+          {o ? (
+            <>
+              <div className="order-terms">
+                <Metric label="Frozen order">{o.quantity} shares</Metric>
+                <Metric label="Entry limit">≤ {inr(o.limit)}</Metric>
+                <Metric label="Risk · 0.5%">{inr(budget(d), 0)}</Metric>
+              </div>
               <Row label="Stop · 2 × ATR">{inr(o.distance)} below fill</Row>
-              <Row label="Planned risk budget">{inr(budget(d), 0)} · 0.5%</Row>
+              <Row label="Cancel entry">No print or above limit</Row>
             </>
           ) : (
             <>
               <Row label="F5 gate">{d.reasons.F}</Row>
               <Row label="New orders">0</Row>
+              <Row label="Entry limit / stop">No ticket</Row>
+              <Row label="Risk budget · unused">{inr(budget(d), 0)}</Row>
             </>
           )}
         </div>
@@ -200,7 +213,7 @@ function Ticket({ data: d, pick, result, choose, compare, reveal, hide, next, re
         </span>
       </div>
       <div>
-        <h2>Who gets the last slot?</h2>
+        <h2>Cast your vote</h2>
         <p>Nine names are agreed. Allocate the last slot for the next five sessions.</p>
       </div>
       <div>
@@ -370,19 +383,33 @@ export function Terminal(props: Props) {
       <div className="hero row">
         <div>
           <h1>
-            Two stocks. Both up <em>{pct(d.momentum, 0)}.</em>
+            Which <em>{pct(d.momentum, 0)}</em> winner gets the last slot?
           </h1>
-          <p>Same return over 60 sessions. Which deserves the final allocation?</p>
+          <p>
+            {!pick
+              ? 'Both gained the same amount over 60 sessions. One relied more on a single jump.'
+              : result
+                ? result.ticket
+                  ? 'The sale is complete. Compare the ticket with the whole book.'
+                  : 'The portfolio stayed in cash. The ungated book shows the alternative.'
+                : d.gate
+                  ? 'The ticket fixes size, price and risk before execution.'
+                  : 'The market gate keeps the portfolio in cash despite a clear ranking.'}
+          </p>
         </div>
         <div className="funnel">
           <Metric label="Eligible">{d.breadth}</Metric>
           <Metric label="Shortlist">{d.ranking.length}</Metric>
           <Metric label="Position limit">{d.selections.F.length}</Metric>
-          <button onClick={props.gate}>
-            <Metric label="F5 · Admission" cls={d.gate ? 'gain' : 'amber'}>
-              {d.gate ? 'Open' : 'Blocked'} <CircleHelp />
-            </Metric>
-          </button>
+          {props.blindTour ? (
+            <Metric label="Entry gate">Sealed</Metric>
+          ) : (
+            <button onClick={props.gate}>
+              <Metric label="F5 · Admission" cls={d.gate ? 'gain' : 'amber'}>
+                {d.gate ? 'Open' : 'Blocked'} <CircleHelp />
+              </Metric>
+            </button>
+          )}
         </div>
       </div>
       <div className="layout home">
@@ -391,7 +418,7 @@ export function Terminal(props: Props) {
           <Ticket key={result ? 'filled' : (pick ?? 'blind')} {...props} />
         </aside>
       </div>
-      <Shortcuts inspect={inspect} />
+      {!props.blindTour && <Shortcuts inspect={inspect} />}
       <Portfolio key={result ? 'open' : 'signal'} result={result} data={d} />
       {pick && (
         <section className="panel pad stack">

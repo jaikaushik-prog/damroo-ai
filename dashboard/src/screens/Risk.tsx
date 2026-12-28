@@ -38,23 +38,27 @@ export function Risk({ data, fee, setFee }: { data: Decision; fee: Fee; setFee: 
   return (
     <>
       <Head
-        title="Risk Management"
-        sub="Independent stress sandbox · ₹10,00,000 peak · ₹100 assumed entry · ₹95 stop."
+        title={portfolio ? 'When would the portfolio halt?' : 'How much can we lose beyond the stop?'}
+        sub={
+          <>
+            <strong className={stale && portfolio ? 'amber' : now > boundary ? 'loss' : 'gain'}>
+              {portfolio ? status : inr(-now / 100) + ' at a ' + inr(price) + ' sale.'}
+            </strong>{' '}
+            Independent sandbox · ₹10 lakh peak · ₹100 entry · ₹95 stop. Separate from case fees.
+          </>
+        }
       >
         <div className="inline">
-          <small>Sandbox fees</small>
-          <Fees fee={fee} set={setFee} />
+          <Fees scope="Sandbox" fee={fee} set={setFee} />
         </div>
       </Head>
       <div className="layout exposure">
         <aside className="panel pad stack">
           <div className="row">
-            <h2>01 · Allocation limits</h2>
+            <h2>How much can we allocate?</h2>
             <ShieldCheck className="gain" />
           </div>
-          <p>
-            How much capital can we allocate? The smallest whole-share ceiling binds at the signal close.
-          </p>
+          <p>The lowest of these three limits sets the share count at the signal close.</p>
           <div>
             {limits.map((n, i) => (
               <div key={i} className={'constraint ' + (n === quantity ? 'gain' : '')}>
@@ -86,7 +90,7 @@ export function Risk({ data, fee, setFee }: { data: Decision; fee: Fee; setFee: 
           </small>
         </aside>
         <section className="panel pad stack">
-          <h2>02 · What if the stop is exceeded?</h2>
+          <h2>What happens at the exit?</h2>
           <div className="row">
             <Segments label="Stress mode" items={modes} value={mode} set={change} />
             <span
@@ -263,7 +267,7 @@ function GatePanel({ data }: { data: Decision }) {
   return (
     <section className="panel pad stack admission">
       <div className="row">
-        <h2>03 · Should new exposure be admitted?</h2>
+        <h2>Should we take new risk?</h2>
         <Segments
           label="Market gate example"
           items={Object.keys(choices) as Example[]}

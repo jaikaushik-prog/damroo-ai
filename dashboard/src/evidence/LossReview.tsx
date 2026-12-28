@@ -24,7 +24,7 @@ function Breakdown({ data }: { data: Portfolio }) {
     <section className="panel loss-account" aria-label="Strict Fortitude loss breakdown">
       <div className="loss-equation">
         <div className="row">
-          <h2>Why did we lose?</h2>
+          <h2>Where the money went</h2>
           <small>F · 60/60 · NAV from {data.start}</small>
         </div>
         <div className="loss-arithmetic">
@@ -221,7 +221,7 @@ export function LossReview({ data, verdict }: { data: Portfolio; verdict: () => 
         </p>
         <p>
           <strong>Participation carried risk.</strong> Without the halt, F still trailed B and M at both
-          coverage levels. No bounded restart was tested.
+          coverage levels. R4A did not test a bounded restart.
         </p>
       </div>
     </>

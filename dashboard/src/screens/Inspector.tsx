@@ -171,8 +171,29 @@ export function Inspector({
   return (
     <>
       <Head
-        title="Intraday Evidence"
-        sub="Illustrative five-minute paths · These synthetic events did not produce the C2C scores or tickets."
+        title={
+          [
+            'Does one burst explain the gain?',
+            'Did the stock hold up after the shock?',
+            'Who kept the gain after recovery?',
+          ][idx]
+        }
+        sub={
+          <>
+            <strong>
+              {readout
+                ? idx === 0
+                  ? 'A relies more on one burst.'
+                  : idx === 1
+                    ? 'B kept more of its initial defence.'
+                    : 'B held more relative strength.'
+                : idx === 1 && status === 'Follow-up pending'
+                  ? 'A leads at the shock. The follow-up is pending.'
+                  : status + '.'}
+            </strong>{' '}
+            Independent illustration only. These paths generated no scores or tickets.
+          </>
+        }
       >
         <button className="secondary" onClick={back}>
           <ArrowLeft /> Decision ticket
@@ -341,7 +362,12 @@ export function Inspector({
             </span>
           </div>
           <h2>{title}</h2>
-          <p>{detail}</p>
+          {readout && (
+            <div className="reading">
+              <p>{readout}</p>
+            </div>
+          )}
+          {!readout && <p>{detail}</p>}
           {idx === 0 ? (
             <div>
               <Row label="Valid runs">{j.valid} / 70</Row>
@@ -402,12 +428,7 @@ export function Inspector({
               ))}
             </div>
           )}
-          {readout && (
-            <div className="reading">
-              <span className="eyebrow">Investment interpretation</span>
-              <p>{readout}</p>
-            </div>
-          )}
+
           {variant === 'Missing bar' && through >= [15, 34, 41][idx] && (
             <p className="amber">
               {
@@ -424,14 +445,17 @@ export function Inspector({
               All bars were observed. The market never recovered by 15:30, so this trip does not count.
             </p>
           )}
-          <div className="callout stack tight">
-            <b>{formula}</b>
-            <p>{minima}</p>
-          </div>
-          <small>
-            β = 1 · Residuals subtract market moves in log bp. This single day cannot establish a factor
-            score.
-          </small>
+          <details className="method-details">
+            <summary>Event rules and formula · F{idx + 2}</summary>
+            {readout && <p>{detail}</p>}
+            <div className="callout stack tight">
+              <b>{formula}</b>
+              <p>{minima}</p>
+            </div>
+            <small>
+              β = 1 · Subtract the market move in log bp. A single day cannot establish a factor score.
+            </small>
+          </details>
         </aside>
       </div>
     </>

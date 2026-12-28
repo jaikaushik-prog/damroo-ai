@@ -239,48 +239,115 @@ export async function verifySimulation({
   await button('Stock B').waitFor()
 }
 
-export async function verifyTour({ page, click, see, button, closed, capture }) {
-  await click('Guide')
-  await capture('tour')
-  await click('Start 90-second tour')
+export async function verifyTour({
+  page,
+  click,
+  see,
+  button,
+  closed,
+  capture,
+  fits,
+  noOverflow,
+  origin,
+}) {
+  const width = page.viewportSize().width
+  async function shot(name, selector) {
+    await noOverflow('Tour ' + name + ' ' + width)
+    if (selector && width >= 1366) await fits(selector)
+    if (width === 1440) {
+      await page.mouse.move(0, 0)
+      await capture('tour-' + name)
+    }
+    if (width === 1920 && name === 'desk') await capture('desktop')
+    if (width === 390 && name === 'desk') await capture('mobile-tour')
+  }
+  async function blindVote() {
+    await closed()
+    for (const title of [
+      'Stock Intelligence',
+      'Intraday Evidence',
+      'Risk Management',
+      'Decision Review',
+    ]) {
+      assert.ok(await button(title).isDisabled())
+    }
+    assert.equal(await page.locator('.shortcuts,.funnel button,.print-sheet,.memo,.ranks').count(), 0)
+    assert.equal(await button('Open historical portfolio').count(), 0)
+    assert.doesNotMatch(
+      await page.locator('body').innerText(),
+      /BUY ·|STAY OUT|F5_BLOCK|SIMPLE_BLOCK|Blocked|Stock [AB] leads|13\.75|A \+3\.33|45\.25|46\.25|60\.00/,
+    )
+  }
+  if (width === 1366) {
+    await click('Guide')
+    await capture('tour')
+    await click('Start 90-second tour')
+  } else if (width === 1440) {
+    await page.goto(origin + '/#tour')
+    await page.reload()
+    await page.getByRole('status').first().waitFor()
+  } else await click('Launch 90-second presentation')
   await see('90s · 01/10')
-  await closed()
-  await click('Stock B')
+  await blindVote()
+  await shot('desk', '.ticket')
+  await button('Stock B').press('Enter')
+  await see('BUY · Stock B')
+  await shot('ticket', '.ticket')
+  if (width === 1366) {
+    await click('Try again')
+    await blindVote()
+    await click('Stock B')
+  }
   await click('Check ranking')
   await see('B +13.75')
   await button('Test without F2').press('Enter')
   await see('A +3.33')
+  await shot('stocks', '.factorlist')
   await click('Inspect paths')
   await see('Stock A leads by 3.0 bp')
   await see('Follow-up pending')
   await click('Advance 30 min')
   await see('Stock B leads by 57.0 bp')
-  await capture('tour-shock')
+  await shot('shock', '.checkpoints')
   await click('Assess risk')
+  await shot('risk', '.stress')
   await click('Review decision')
   await closed()
   await click('Reveal result')
   await button('Next vote').waitFor()
   await see('−₹10,785.60')
+  await shot('review', '.waterfall')
   await click('Next vote')
-  await closed()
+  await blindVote()
+  if (width === 1366) {
+    await click('Previous step')
+    await see('−₹10,785.60')
+    await click('Next vote')
+    await blindVote()
+  }
   await click('Stock B')
   await see('STAY OUT')
   await click('Reveal result')
   await button('Next case').waitFor()
   await see('SIMPLE_BLOCK')
+  await see('Foregone gain')
+  await shot('veto', '.ticket')
   await click('Check history')
   await see('−13.40 bp')
+  await shot('gross', '.comparisons')
   await click('View portfolio')
   await page.locator('.timeplot').waitFor()
   await see('90s · 08/10')
   await see('−8.48%')
-  await click('Why we lost?')
+  await shot('simulation', '.performance-grid')
+  await click('Explain loss')
   await see('90s · 09/10')
   await see('−8.4824')
+  await shot('diagnosis', '.halt-comparison')
   await click('See verdict')
   await see('90s · 10/10')
   await see('+31.19%')
+  await shot('verdict', '.audit-reading')
   await click('Return to desk')
   await see('SIMPLE_BLOCK')
   await click('Reset demo')

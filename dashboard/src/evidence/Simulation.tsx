@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, type ReactNode } from 'react'
 import { AlertTriangle, RotateCcw } from 'lucide-react'
-import { Segments } from '../ui/base'
+import { Head, Segments } from '../ui/base'
 import { primary, fees, slips, sizes, minima, times, key } from './settings'
 import type { Portfolio } from './portfolio'
 import type { Setting, Tracked, Active } from './settings'
@@ -23,7 +23,7 @@ let loaded: Portfolio | undefined
 
 // This is the validated public file emitted at build time. A load error
 // leaves the gross diagnostics and every synthetic case usable.
-export function Simulation(navigation: SimulationNavigation) {
+export function Simulation({ children, ...navigation }: SimulationNavigation & { children: ReactNode }) {
   const [data, store] = useState(loaded)
   const [failed, fail] = useState(false)
   useEffect(() => {
@@ -42,20 +42,47 @@ export function Simulation(navigation: SimulationNavigation) {
       active = false
     }
   }, [])
-  if (failed)
-    return (
-      <p role="alert" className="panel pad loss">
-        <AlertTriangle /> C3C simulation unavailable. The local aggregate is missing or incompatible with
-        fortitude.c3c.aggregate.v1. Rebuild from the reviewed publication.
-      </p>
-    )
-  if (!data)
-    return (
-      <p role="status" className="panel pad">
-        Checking the published C3C books…
-      </p>
-    )
-  return <Workspace data={data} {...navigation} />
+  const { tab } = navigation
+  const allLost =
+    data && [...data.scenarios.values()].every((s) => s.books.F.net_return < 0 && s.books.F.halt)
+  return (
+    <>
+      <Head
+        title={
+          tab === 'Verdict'
+            ? 'Is there a reliable edge?'
+            : tab === 'Why we lost'
+              ? 'Why did we lose?'
+              : 'How did the portfolio perform?'
+        }
+        sub={
+          <>
+            {allLost && (
+              <strong className="loss">
+                {tab === 'Verdict' ? 'No demonstrated edge. ' : ''}Fortitude lost money and halted in
+                every setting.{' '}
+              </strong>
+            )}
+            As-stored prices and assumed fills.
+          </>
+        }
+      >
+        {children}
+      </Head>
+      {failed ? (
+        <p role="alert" className="panel pad loss">
+          <AlertTriangle /> C3C simulation unavailable. The local aggregate is missing or incompatible
+          with fortitude.c3c.aggregate.v1. Rebuild from the reviewed publication.
+        </p>
+      ) : !data ? (
+        <p role="status" className="panel pad">
+          Checking the published C3C books…
+        </p>
+      ) : (
+        <Workspace data={data} {...navigation} />
+      )}
+    </>
+  )
 }
 
 function Option<T extends number | string>({

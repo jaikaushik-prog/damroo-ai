@@ -46,8 +46,8 @@ export function ResearchLab({ fee, set }: { fee: Fee; set: (v: Fee) => void }) {
       <div className="row options">
         <Segments label="Research section" items={views} value={tab} set={switchTo} />
         <span className="clock">
-          <LockKeyhole /> Independent lab fee
-          <Fees fee={fee} set={set} />
+          <LockKeyhole /> Independent fixture
+          <Fees scope="Lab" fee={fee} set={set} />
         </span>
       </div>
       {missing ? (

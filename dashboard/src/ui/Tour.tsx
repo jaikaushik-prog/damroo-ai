@@ -4,12 +4,14 @@ import { inr } from '../math/format'
 
 const times = ['0–9', '9–18', '18–27', '27–33', '33–44', '44–55', '55–62', '62–70', '70–83', '83–90']
 export function TourCue({
+  exit,
   stage,
   voted,
   result,
   omitted,
   followed,
 }: {
+  exit: () => void
   stage: number
   voted: boolean
   result: Result | null
@@ -21,10 +23,10 @@ export function TourCue({
       case 1:
         return voted
           ? 'Read the frozen ticket. Check the ranking before revealing execution.'
-          : 'Vote for Stock A, Stock B or cash. The ninth slot is filled. The tenth is yours.'
+          : 'Vote for A, B or cash. The ranking and market gate stay sealed until you choose.'
       case 2:
         return omitted
-          ? 'The lead reversed. This local test leaves the official ticket unchanged.'
+          ? 'Compare A’s and B’s scores. Inspect the shock to see how relative strength can fade.'
           : 'Test without F2. Does the lead survive when one exceptional burst carries no penalty?'
       case 3:
         return followed
@@ -54,13 +56,16 @@ export function TourCue({
       case 9:
         return 'Separate losses already incurred from later opportunities. Compare drawdowns before judging the higher returns.'
       default:
-        return 'Coverage and execution time can reverse the result. The development evidence establishes no selection edge.'
+        return 'Coverage and execution time can reverse the result. The historical evidence is inconclusive.'
     }
   }
   return (
     <div className="tour-cue" role="status" aria-atomic="true">
       <span className="tour-clock">{times[stage - 1]} s</span>
       <span>{prompt()}</span>
+      <button className="link exit-tour" onClick={exit}>
+        Exit tour
+      </button>
       <span aria-hidden className="tour-progress">
         {times.map((v, i) => (
           <i key={v} className={i < stage ? 'done' : ''} />
