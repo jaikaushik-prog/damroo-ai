@@ -2,9 +2,9 @@
 
 **Portfolio intelligence for evaluating momentum decisions in NSE equities.** Built for Dumroo Problem 1, the five-factor decision challenge. Historical simulation only, with no live orders.
 
-> **Current finding.** The full system **lost 8.48% after costs** in its primary 2016–2021 development simulation, behind the F1-only baseline (−7.39%) and ordinary momentum (−7.06%). We claim no trading edge. No out-of-sample test has been run.
+> **Current finding.** The full system **lost 8.48% after costs** in its primary 2016–2021 development simulation, behind the F1-only baseline (−7.39%) and ordinary momentum (−7.06%). We claim no trading edge. **The final unseen test has not been run.**
 
-**For judges:** [One-page note](submission/ONE-PAGER.md) · [Backtest report](submission/BACKTEST-REPORT.md) · [Demo script](submission/DEMO-SCRIPT.md) · [Questions and answers](submission/JUDGE-QA.md) · [Readiness](submission/READINESS.md)
+**For judges:** [One-page design note and AI log](submission/ONE-PAGER.md) · [Backtest report](submission/BACKTEST-REPORT.md) · [Demo script](submission/DEMO-SCRIPT.md) · [Questions and answers](submission/JUDGE-QA.md) · [Readiness](submission/READINESS.md)
 
 ## The problem
 
@@ -12,23 +12,23 @@ Two stocks can show the same 60-session gain and carry very different risks. One
 
 ## The product
 
-A local dashboard walks through one portfolio decision. You vote on the last slot, see which factors drove the ranking, inspect the risk limits, then reveal what happened. Losses and vetoes are included. A separate view shows historical evidence.
+A local dashboard walks through one portfolio decision. You vote on the last slot, see which factors drove the ranking, inspect the risk limits, then reveal what happened. Losses and vetoes are included. Select **History** to see the historical portfolio simulation, including all 48 settings of the full system.
 
-![Decision Review showing a synthetic loss reconciled to the whole portfolio](dashboard/docs/review-loss.png)
+![Historical portfolio simulation showing the full system down 8.48% and halted in September 2018](dashboard/docs/simulation-laptop.png)
 
-*Synthetic example. A stop at ₹95 filled at ₹92, and the F1-only portfolio lost less.*
+*Historical development simulation with as-stored prices and assumed fills.*
 
 ## Five factors
 
-| Factor | Question | Role |
-|---|---|---|
-| F1 Market-adjusted momentum | How strong is the stock after removing market exposure? | Screens the top 30% and votes |
-| F2 Durability | Did the gain depend on one half hour? | Votes |
-| F3 Persistent defence | Did relative strength last 30 minutes after a market shock? | Votes |
-| F4 Recovery strength | Did the stock keep a gain after the market fell and recovered? | Votes |
-| F5 Market stability | Are volatility and breadth safe enough to enter? | Admits or blocks new positions |
+| Factor | Why it might matter | Role | Did it help? |
+|---|---|---|---|
+| F1 Market-adjusted momentum | Raw momentum can be hidden market exposure | Screens the top 30% and votes | Not shown |
+| F2 Durability | A gain from one half hour may not last | Votes | Most encouraging, inconclusive |
+| F3 Persistent defence | Early strength in a market shock can fade | Votes | Adverse, uncertain |
+| F4 Recovery strength | Holding a gain through a market round trip may show demand | Votes | Inconclusive, unstable |
+| F5 Market stability | New positions may fail in stressed markets | Admits or blocks entries | Inconclusive |
 
-F1–F4 have equal votes. F5 currently uses a simple rule, and the planned hidden Markov model was deferred. Exact definitions are in the [research protocol](Fortitude-P03-Five-Factor-Protocol.md).
+F1–F4 have equal votes. F5 currently uses a simple rule, and the planned hidden Markov model was deferred. Exact definitions are in the [research protocol](Fortitude-P03-Five-Factor-Protocol.md), and the evidence is in the [report](submission/BACKTEST-REPORT.md#did-each-factor-help).
 
 ## How it works
 
@@ -55,7 +55,17 @@ flowchart LR
 | Dashboard | [`dashboard`](dashboard/README.md) |
 | Tests | [`tests`](tests), [`review_tests`](review_tests) |
 
-The dashboard uses synthetic cases and published historical aggregates. It does not yet show the C3C portfolio results.
+The dashboard shows synthetic cases and published historical results. It never reads private data.
+
+## Trading rules
+
+| Rule | Setting |
+|---|---|
+| Entry | Next session at the 09:20 bar close, no more than 2% above the signal price |
+| Exit | Five sessions later, or earlier on a stop or halt |
+| Position size | At most ten positions and 10% each, reduced where needed to keep the planned loss within 0.5% before slippage |
+| Profit target | 1% a month |
+| Maximum loss | 0.5% planned per trade, and a permanent halt at an 8% portfolio drawdown. Gaps can exceed both |
 
 ## Quickstart
 
@@ -73,10 +83,10 @@ On Windows, use `py -3.13` if `python` points to another version. For the dashbo
 Set-Location dashboard
 npm.cmd ci
 npm.cmd run fixtures
-npm.cmd run dev -- --port 5175 --strictPort
+npm.cmd run dev -- --port 5176 --strictPort
 ```
 
-Then open <http://127.0.0.1:5175/>. Installing and generating fixtures took about five minutes in our check.
+Then open <http://127.0.0.1:5176/> and choose **Guide → Start 90-second tour**. The [historical simulation](http://127.0.0.1:5176/#portfolio-simulation) has its own link. If port 5176 is busy, choose another.
 
 ## Historical findings
 
@@ -87,17 +97,22 @@ Development data only, using as-stored prices and assumed fills.
 | Full system, after costs | −8.48%, maximum drawdown −8.67%, halted September 2018 |
 | Against F1 alone and raw momentum | Behind by 1.09 and 1.43 percentage points |
 | Across all 48 settings | Every full-system run lost money |
+| Profitable sales | 86 of 172, 50% |
 | Monthly target of 1% | Met in 2 of 65 months |
 | Stock choice before costs | −13.40 bp against F1 on 110 dates, 95% interval −57.07 to +30.27. Inconclusive |
 | Later diagnosis with the halt disabled | F +7.78%, F1 alone +23.49%. Exploratory only, and F still trailed |
+| Same 82 decisions, after fees | −24.80 bp against F1. The interval includes zero |
 | Removing F3 | +31.19% under one coverage rule, −7.79% under the other. Not adopted |
+| Removing F4 | −8.07% with 09:20 fills, +34.34% with 09:25 fills. Not adopted |
+
+Most portfolios halted on different dates, so total returns cannot rank the factors. F was 0.38 points ahead of F1 alone when that portfolio hit its halt on 27 September 2017, and 0.92 ahead the next day once it had sold out. F fell behind afterwards.
 
 ## Limitations
 
 - Historical membership, corporate actions, rupee units and executable liquidity are unverified. Survivorship bias is likely.
 - A [stricter study](Fortitude-C3B.md) requiring verified inputs could not admit a single trade.
 - Eighteen trading sessions are missing from the source data.
-- 2022 onwards has not been opened for performance. An early quality scan did read those files, so the reserve is not pristine.
+- **The final unseen test is pending.** 2022 onwards has not been opened for performance. An early quality scan did read those files, so the reserve is not pristine.
 
 ## Evidence
 
@@ -107,7 +122,7 @@ Development data only, using as-stored prices and assumed fills.
 | Stock-choice studies | [R3B](Fortitude-R3B.md), [R3C](Fortitude-R3C.md) |
 | Diagnosis of the loss | [R4A](Fortitude-R4A.md) |
 | Data quality | [C1](outputs/C1.md), [C1B](outputs/C1B.md), [C1C](outputs/C1C.md) |
-| Independent review | [A3D verification](review_tests/A3D-verification.md) |
+| Independent review | [Factors and gate](review_tests/A3D-verification.md), [portfolio simulation](review_tests/A3E-verification.md) |
 | Decisions and AI use | [DECISIONS.md](DECISIONS.md), [AI_LOG.md](AI_LOG.md) |
 
 ---

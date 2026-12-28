@@ -96,3 +96,12 @@ python -B -m unittest discover -s tests -p "test_c3c.py" -v
 ```
 
 Independent runs with Python hash seeds 119 and 23 reproduced the same serialized aggregate. The first command checks the published aggregate. The second emits the full JSON. The third runs 21 synthetic and aggregate checks without private data. No tuning, model fitting, validation or held-out data use occurred.
+
+## Reporting clarification · 28 December 2026
+
+Added after the [A3E audit](review_tests/A3E-verification.md), which passed the accounting, execution, leakage and reporting checks and failed the research interpretation. **No result, protocol, configuration or source above has changed.** These notes affect how the comparisons should be read. Every figure comes from the [published aggregate](examples/c3c/aggregate.json) or [R4A](Fortitude-R4A.md).
+
+- **F and B on two dates in September 2017.** B triggered its halt at the close on 27 September, with F at 93.219 and B at 92.840. F was 0.38 points ahead. On 28 September B sold its remaining positions and closed at 92.606, while F closed at 93.526. F was then 0.92 points ahead. Both figures are correct for their own date. B stayed in cash from there, F kept trading until its own halt in September 2018, and the final gap became −1.09 points. That gap arose while only F was exposed to the market.
+- **Terminal returns cannot rank the arms or the factors.** Of 528 active books, 514 halted, on different dates. The omission results mix selection with halt timing.
+- **O4 is unstable to execution time.** Removing F4 lost 8.07% at 09:20, with a September 2017 halt. With 09:25 execution as the only change, it never halted and made the largest gain of all active books. The discussion above omits this. The gain became a loss at 40 bp and under 58/60 coverage. O1 moved the other way, from +17.35% to −7.18%. O4 is not promoted. [All four settings are tabulated here](submission/BACKTEST-REPORT.md#removing-one-factor-from-the-portfolio).
+- **The cohort table mixes two sets of dates.** F and B use the same 82 complete cohorts out of 89 admitted. M and U use 106 out of 115, which include dates the gate vetoed or could not assess. The F and M means of 0.402% and 0.462% are therefore not a same-date comparison. On the 82 shared cohorts R4A reports F behind B by 24.80 bp and behind M by 34.61 bp after limits and fees. Both 95% intervals include zero.

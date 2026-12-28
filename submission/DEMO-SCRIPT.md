@@ -2,47 +2,42 @@
 
 **Position.** Fortitude is portfolio intelligence for evaluating momentum decisions. It shows why a stock was chosen, what the risk rules did, and whether the method has held up historically. It is not presented as a profitable strategy.
 
-The 90-second length comes from [TASKS.md](../TASKS.md). Confirm the official limit on the portal.
+The brief asks for "a short demo" and sets no length. Ninety seconds is our choice, matched to the dashboard's guided tour. **The recording is pending.**
 
 ## Setup
 
-1. Start the dashboard using the [quickstart](../README.md#quickstart). Click **Reset demo**, then select **Case 02** at **20 bp**.
-2. Open the [backtest report](BACKTEST-REPORT.md#primary-result) in a second tab. The dashboard does not show the C3C portfolio result yet.
-3. Keep the amber **Synthetic demonstration** label in frame during the case.
+1. Start the dashboard with the [quickstart](../README.md#quickstart) and open <http://127.0.0.1:5176/>.
+2. Choose **Guide → Start 90-second tour**. It resets to Case 02 at 20 bp and shows `90s · 01/08`.
+3. Use the green button at the top right to move on. Keep the **Synthetic demonstration** and **Simulation** labels in frame.
 
 ## Script
 
-| Time | On screen | Say |
+| Time | Step and action | Say |
 |---|---|---|
-| 0–12 s | Desk, Case 02 | "Two stocks, both up twelve percent. One slot left. Momentum alone can't separate them. Fortitude asks how each one got there. This case is synthetic." |
-| 12–28 s | Stocks, then **Omit F2** | "Stock A made its gain in one jump. Stock B climbed steadily, so the full ranking picks B. Remove that one factor and the choice flips to A. You can see exactly what drove the decision." |
-| 28–45 s | Desk, vote, then **Reveal execution** | "We buy B at one hundred with a stop at ninety-five. It gaps down and sells at ninety-two. The ticket loses seven thousand five hundred and forty-five rupees. The stop cut the position, but it couldn't guarantee the price." |
-| 45–57 s | Review, **Reveal decision attribution** | "The whole book loses ten thousand seven hundred and eighty-five. Using F1 alone would have lost only three thousand six hundred. Here, our extra factors made things worse, and the review says so." |
-| 57–72 s | **Check history** | "Does that happen in real data? Across 110 measured development decisions, four factors trailed F1 by thirteen basis points on average. The interval includes zero, so it's inconclusive." |
-| 72–85 s | Report tab, primary result | "In a separate simulation with costs and assumed fills, the full system lost eight and a half percent. Its drawdown rule stopped trading in September 2018." |
-| 85–90 s | Report tab | "Fortitude shows when a momentum idea hasn't earned your capital. The final test period is still unopened." |
+| 0–10 s | 1 · Desk. Choose **Stock B** | "Two stocks, both up twelve percent, and one slot left. We pick B. This case is synthetic." |
+| 10–21 s | 2 · **Check ranking**, then **Omit F2** | "A made its gain in one jump. B climbed steadily, so the full ranking prefers B. Remove that factor and the choice flips to A." |
+| 21–30 s | 3 · **Inspect paths** | "After a market shock, A looks stronger at first. Thirty minutes later, B leads." |
+| 30–37 s | 4 · **Assess risk** | "Size is capped by planned loss. But a stop can't guarantee a price." |
+| 37–50 s | 5 · **Review decision**, then **Reveal result** | "Here's the proof. The stop was ninety-five and the sale was at ninety-two. The book lost nearly ten thousand eight hundred rupees, three times what F1 alone lost." |
+| 50–59 s | 6 · **Next vote**, **Stock B**, **Reveal result** | "Next case. We vote B again, but the market gate blocks every order. It stays in cash and misses a small gain." |
+| 59–69 s | 7 · **Check history** | "Now real history. Over 110 decisions, our four-factor ranking trailed F1 by thirteen basis points. That's inconclusive." |
+| 69–81 s | 8 · **View portfolio** | "With costs and assumed fills, the system lost eight and a half percent. The drawdown rule stopped it in September 2018." |
+| 81–90 s | **Verdict** | "It lost in all forty-eight settings, and we show that. The final unseen test hasn't been run." |
 
-## What exists and what is planned
+## What exists and what is pending
 
 | Status | Item |
 |---|---|
-| Works now | Five dashboard screens, three synthetic cases, 20 and 40 bp runs, blind vote and reveal, factor omission, stress controls, printable memo, and R3B gross historical diagnostics |
-| Works now, outside the dashboard | C3C simulation as a [report](../Fortitude-C3C.md) and [reviewed JSON](../examples/c3c/aggregate.json) |
-| Planned, D4 | Showing C3C portfolio results in the dashboard. At `51b166a` its [interface](../dashboard/src/evidence/portfolio.ts) is an empty "Pending" state |
-| Not run | Validation and reserved evaluation |
-
-If D4 lands and is checked before recording, show the C3C result there instead of in the report tab. Do not describe it as working before then.
+| Works now | Five dashboard screens, three synthetic cases, the guided tour, gross historical diagnostics, and the C3C historical portfolio simulation with all 48 settings |
+| Pending | The demo recording |
+| Pending | Validation (2022–2023), reserved evaluation (2024–2025) and the data adapter both need |
 
 ## Lines to avoid
 
 - "Beats the market", "generates alpha" or "proven out of sample".
 - "The stop limits the loss to 0.5%". That is a planned budget, and gaps can exceed it.
 - "Real trades". Every historical fill is assumed.
-- Quoting the +7.78% halt-free diagnostic as a result. F1 alone did better in the same diagnostic.
-- Quoting the +31.19% result without F3 on its own. It turned into −7.79% under the other coverage rule.
+- Any gain from removing F3 or F4 on its own. F3's omission reversed with the coverage rule, and F4's with a five-minute timing change.
+- The +7.78% diagnostic without the halt as if it were a result. F1 alone did better in the same diagnostic.
 
-## Alternative risk example
-
-**Case 03** shows the market gate blocking all orders. At 20 bp it gave up an ₹891 gain. At 40 bp it avoided a ₹2,594.18 loss. Both outcomes are synthetic.
-
-**Sources.** Synthetic figures: [case guide](../examples/dashboard/README.md) and [dashboard guide](../dashboard/README.md). Historical figures: [R3B](../Fortitude-R3B.md) and [C3C](../Fortitude-C3C.md). Spoken rupee amounts drop the paise. The timing has not been rehearsed.
+**Sources.** Synthetic figures: [case guide](../examples/dashboard/README.md) and [dashboard guide](../dashboard/README.md). Historical figures: [R3B](../Fortitude-R3B.md) and [C3C](../Fortitude-C3C.md). Rupee amounts are rounded when spoken: the exact book loss is ₹10,785.60, against ₹3,600.00 for F1 alone. The timing has not been rehearsed.
