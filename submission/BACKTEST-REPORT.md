@@ -82,6 +82,7 @@ F was tested at 48 settings. **Every one lost money and halted.** The main setti
 | Main setting | 60/60, strict | 58/60, relaxed |
 |---|---:|---:|
 | F net return | −8.48% | −8.69% |
+| M net return, raw momentum | −7.06% | −5.44% |
 | F minus B | −1.09 pp | −1.75 pp |
 | F minus M | −1.43 pp | −3.25 pp |
 | WG minus F, experiment | +32.78 pp | −0.48 pp |

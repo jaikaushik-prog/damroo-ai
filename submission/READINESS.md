@@ -1,8 +1,8 @@
 # Fortitude | Submission readiness
 
-Reassessed on 28 December 2026 against `main` at `01b8861` and the official Problem 1 brief. The brief was read privately and is not in this repository.
+Reassessed on 28 December 2026 against `main` at `a941631` and the official Problem 1 brief. The brief was read privately and is not in this repository.
 
-**Nearly ready.** The code, report, one-page note, project description, dashboard and demo script are in place, and the validation results are published. What remains is Jai's: record the demo, review the one-page note, and submit. The 2024–2025 test is sealed.
+**Ready for Jai's final review and submission.** The code, report, one-page note, project description and dashboard are in place. The validation results are published and shown in the dashboard, and the narrated demo is recorded. What remains is to confirm the portal, check the recording link, review the one-page note and submit. The 2024–2025 test is sealed.
 
 ## Remaining checklist, in priority order
 
@@ -13,10 +13,11 @@ The brief gives the end time as **19:00 IST on 28 December 2026**. [START-HERE](
 | ☐ | **1. Confirm the portal** | Jai | Exact deadline, accepted formats, and whether an entry can be edited |
 | ☑ | **2. Publish the validation export** | Codex 1, with Jai's approval | Done at `01b8861` |
 | ☑ | **3. Fill in the validation figures** | Claude Code | Done. [How they are checked](#how-the-validation-figures-are-checked) |
-| ☐ | **4. Record the demo** | Jai | Follow the [script](DEMO-SCRIPT.md). Check the link while signed out |
-| ☐ | **5. Review the [one-page note](ONE-PAGER.md)** | Jai | It must be a truthful account of AI use, mistakes and human choices |
-| ☐ | **6. Check the final commit** | Jai or an assistant | Run the quickstart from a fresh clone |
-| ☐ | **7. Submit** | Jai | Paste the [project description](PROJECT-DESCRIPTION.md). Save the confirmation |
+| ☑ | **4. Record the narrated demo** | Jai | Done, as Jai confirmed |
+| ☐ | **5. Check the recording link** | Jai | Upload it, then open the link while signed out. It is not in this repository yet |
+| ☐ | **6. Review the [one-page note](ONE-PAGER.md)** | Jai | It must be a truthful account of AI use, mistakes and human choices |
+| ☐ | **7. Check the final commit** | Jai or an assistant | Run the quickstart from a fresh clone |
+| ☐ | **8. Submit** | Jai | Paste the [project description](PROJECT-DESCRIPTION.md). Save the confirmation |
 
 ### The reserved test
 
@@ -39,7 +40,7 @@ Ratings are our own judgement, not predicted scores.
 | Backtest quality | 25 | Partial | Rules fixed first, one validation run on data kept aside, costs, every setting and loss published, and an [audit](../review_tests/A3E-verification.md) that passed the accounting, execution and leakage checks | The original system lost in both periods, validation covers only two years, and the last period is sealed. Prices, membership and fills are unverified |
 | Code quality | 20 | Strong | Standard-library Python, broad tests, independent audits, working setup, and a one-run lock on evaluation data | One [minor counting defect](../review_tests/A3E-verification.md) remains in the development engine, with no effect on published books. The evaluation runners fix it. No automated checks on push |
 | Risk management | 15 | Partial | Target, loss limit per trade and overall, size cap, gate, and breaches reported | 18 of 172 development sales and 12 of 140 validation sales exceeded their planned loss. The permanent halt left long periods in cash. A restart policy exists only as synthetic research |
-| Demo and explanation, with the AI log | 15 | Partial | One-page note, ten-step guided tour, a Weighting screen that explains our best-looking experiment, and a matching script | **Demo not recorded.** Script not rehearsed |
+| Demo and explanation, with the AI log | 15 | Partial | One-page note, ten-step guided tour, a dashboard view of the [validation results](../dashboard/docs/demo-1080p/15-validation.png), and a recorded narrated demo | The recording is not linked here yet, and the assistants have not reviewed it |
 
 The brief says a missed profit target will not cost points if the testing is honest and well explained. That makes clear reporting of the losses important.
 
@@ -57,7 +58,7 @@ The brief says a missed profit target will not cost points if the testing is hon
 | Data kept unseen until a final test | **Partly met.** 2022–2023 was kept back, then run once and published. 2024–2025 is still sealed. An early quality scan read both | [Validation results](BACKTEST-REPORT.md#validation-results-20222023) |
 | Working code with setup instructions | Met. Historical runs need private data | [Quickstart](../README.md#quickstart) |
 | Report: profit by period, win rate, largest drawdown, results against targets | Met | [Summary](BACKTEST-REPORT.md#summary-for-the-brief) |
-| Short demo | **Pending recording** | [Script](DEMO-SCRIPT.md) |
+| Short demo | Recorded. Link to be added to the entry | [Script](DEMO-SCRIPT.md), [screens](../dashboard/docs/demo-1080p/README.md) |
 | One page: design, limits, omissions and AI log | Draft ready, one A4 page. Needs Jai's review | [One-page note](ONE-PAGER.md) |
 | Historical or simulated data only, no real money | Met | No broker connection |
 | Bonus: a factor of your own, and where it came from | Possible with F2, F3 or F4. It adds no points | [Question 26](JUDGE-QA.md#design-and-ai) |
@@ -78,7 +79,7 @@ The brief says a missed profit target will not cost points if the testing is hon
 |---|---|
 | Reserved evaluation, 2024–2025 | Sealed. Not approved, not run |
 | Factor removals on unseen data (C4B) | Not run. No approval |
-| Demo recording | Not done |
+| Demo link | Recorded. Upload and signed-out check not confirmed |
 
 ## Checks run for this package
 
@@ -90,9 +91,9 @@ Run on Windows 11 with Python 3.13.14 and Node, in an isolated checkout. The ful
 | Independent review tests, `review_tests/` | All passed, apart from one that A3E marks as an expected failure and three that do not apply. The approval-related checks in A4C and A4F were fixed at `3169fee` |
 | R2, R3A, R3B, R3C, R4A, R4C, R4D, C1B, C1C, R5B | 22, 29, 19, 17, 17, 15, 10, 21, 9 and 26 passed |
 | Runners after validation | C4C refuses the reserved block. C4B refuses both blocks. I did not run C4C's validation command |
-| Dashboard fixtures, tests and build | Passed, with 147/147 tests, at `01b8861` |
-| Ten-step tour in Edge | Passed at eight screen sizes with no external requests |
-| Demo script in Edge | All ten steps, then the Weighting tab, worked at 1440×900 and 1920×1080 |
+| Dashboard fixtures, tests and build | Passed, with 165/165 tests, at `a941631` |
+| Ten-step tour in Edge | Passed at eight screen sizes with no external requests at `01b8861`. D8 records its own browser checks in the [AI log](../AI_LOG.md) |
+| Demo script in Edge | All ten steps, then the Weighting tab, worked at 1440×900 and 1920×1080 at `01b8861` |
 | R4C and R4D figures in the report | All match their source reports |
 | Validation figures | Every table matches the approved export. The main claims are recomputed from it |
 | Development headline figures | Recomputed from the [published JSON](../examples/c3c/aggregate.json). Unchanged |
@@ -106,6 +107,6 @@ Run on Windows 11 with Python 3.13.14 and Node, in an isolated checkout. The ful
 - The other historical runs, which need private data. R3B, R3C, R4A, R4C and R4D figures come from their reports.
 - Double-clicking `Start-Fortitude.cmd`. I started the server it uses from a command line.
 - macOS and Linux, and the README's C1 audit command.
-- Demo timing. The script has about 250 spoken words for 119 seconds.
+- The recording itself, including its timing. The script has about 250 spoken words for 119 seconds.
 
 **For the A3E owner.** One A3E test requires the C3C report to omit the +34.34% figure. The [C3C clarification](../Fortitude-C3C.md#reporting-clarification--28-december-2026) therefore describes that result and links to the number instead of printing it. That assertion can now be retired.

@@ -2,42 +2,82 @@
 
 **Two stocks are both up 12%. Which gain is more likely to last?**
 
-Fortitude helps a portfolio manager question a momentum trade before making it. It reads five-minute NSE prices to show *how* each gain was made, recommends BUY, HOLD, SELL or STAY OUT with reasons, and sets a loss budget for each trade. Then it tests its own advice against history and reports the answer, even when the answer is no.
+A return tells you how far a stock moved, not how it got there. Fortitude reads the five-minute path behind each gain on India's NSE, turns it into five factors, and gives a portfolio manager one clear decision: BUY, HOLD, SELL or STAY OUT, with the reasons and the risk.
 
-[![The Portfolio Desk: two stocks with the same 12% gain, one from a single jump and one from a steady climb](dashboard/docs/decision.png)](#quickstart)
+[![The Portfolio Desk: two stocks with the same 12% gain, one from a single jump and one from a steady climb](dashboard/docs/decision.png)](#see-it-in-90-seconds)
 
 *The decision screen, with invented prices. You vote before seeing the system's choice.*
 
-## The result in 30 seconds
+## What we found
 
-**Our original system lost money in both periods, and we say so.** It is called W0. WG is an experiment with different factor weights, designed after we saw W0 lose. WG made a small gain in validation, but the evidence is too weak to rely on.
+**In validation on 2022–2023, our experimental weighting, WG, made money and beat both our baseline and ordinary momentum.**
 
-| Period | Data rule | W0, original | WG, experiment |
-|---|---|---:|---:|
-| **Development**, 2016–2021 | Strict (60/60) | **−8.48%** | +24.29% |
-| | Relaxed (58/60) | −8.69% | −9.17% |
-| **Validation**, 2022–2023 | Strict (60/60) | **−1.73%** | +2.65% |
-| | Relaxed (58/60) | −4.38% | +1.27% |
-| **Final test**, 2024–2025 | | Sealed | Sealed |
+| +2.65% | +4.38 points | 24 of 24 |
+|:---:|:---:|:---:|
+| WG's return after costs | WG's lead over W0, our baseline | Settings where WG beat ordinary momentum. It also beat W0 in all 24 |
 
-*Simulated returns after costs of 20 bp per side, with assumed fills and unverified price data. The periods are separate and must not be added together.*
+We fixed the rules first and ran validation once. The full picture, after costs of 20 bp per side:
 
-- **We could have led with +24.29%.** Our own checks turned it into −9.17% with one small change to the data rule, so it stayed an experiment.
-- **Validation was run once, with the rules fixed first.** WG beat W0 in all 24 settings, but the main 95% interval includes zero, and at double the fee WG made money in only 1 of 12.
-- **The simplest version was hard to beat.** W0 trailed a one-factor version of itself in every validation setting.
-- **We claim no trading edge.**
+| Period | Data rule | W0, baseline | WG, experiment | Ordinary momentum |
+|---|---|---:|---:|---:|
+| **Validation**, 2022–2023 | Strict (60/60), main | −1.73% | **+2.65%** | −2.10% |
+| | Relaxed (58/60) | −4.38% | +1.27% | −5.68% |
+| **Development**, 2016–2021 | Strict (60/60), main | −8.48% | +24.29% | −7.06% |
+| | Relaxed (58/60) | −8.69% | −9.17% | −5.44% |
+| **Final test**, 2024–2025 | | Sealed | Sealed | Sealed |
+
+**What this does and doesn't show**
+
+- **WG is promising, not proven.** It made money in 11 of 24 settings: 10 of 12 at 20 bp per side, but 1 of 12 at 40 bp. The main 95% interval for its daily lead over W0 includes zero.
+- **W0 is still our submitted system, and it lost money in both periods.** In validation it also trailed a simpler version, using F1 alone, in every setting. We designed WG after seeing W0's development loss, so WG stays an experiment.
+- **WG reversed under the relaxed rule in development**, where it lost more than momentum did. That is why we show both rules every time.
+- **The 8% loss limit stopped every validation portfolio** by February 2023. W0 and WG each reached the 1% monthly target in 3 of 24 months.
+
+*Simulated returns with assumed fills and unverified price data. The 24 settings share one history, so they are not separate tests. Don't add the periods together. We claim no trading edge.*
+
+## What is different here
+
+- **It looks at how a gain was made.** F2 asks if it came from one burst, F3 if it survived a market shock, and F4 if it held after the market recovered.
+- **You decide first.** You vote on the last portfolio slot before the system shows its choice or the outcome.
+- **It tests its own advice.** Every setting is published, losses included, and a separate AI assistant checked the engine through its public interface.
+
+## See it in 90 seconds
+
+**No installation:** look through the validation screens.
+
+[![Validation screen: WG up 2.65%, W0 down 1.73% and momentum down 2.10%, with monthly returns for five portfolios](dashboard/docs/demo-1080p/15-validation.png)](dashboard/docs/demo-1080p/15-validation.png)
+
+| Screen | What to look for |
+|---|---|
+| [Validation results](dashboard/docs/demo-1080p/15-validation.png) | WG against W0, momentum and two other portfolios, month by month |
+| [Lead in every setting](dashboard/docs/demo-1080p/18-lift.png) | WG minus W0 across all 24 settings |
+| [Costs](dashboard/docs/demo-1080p/17-costs.png) | Where WG makes money, and where higher fees remove the gain |
+| [Loss limit](dashboard/docs/demo-1080p/19-halt.png) | When each portfolio stopped, and how much of the lead came before |
+| [Confidence](dashboard/docs/demo-1080p/20-confidence.png) | The intervals, including the main one that crosses zero |
+| [Development loss](dashboard/docs/demo-1080p/12-loss-attribution.png) | Where W0 lost its 8.48% |
+| [Why WG is experimental](dashboard/docs/demo-1080p/23-experimental.png) | The limits on what the result means |
+
+[All 33 screens, in demo order](dashboard/docs/demo-1080p/README.md)
+
+**Try it yourself:** you need Python 3.13 and Node 22.18 or newer. On Windows, from the repository root:
+
+```powershell
+Set-Location dashboard
+npm.cmd ci
+npm.cmd run fixtures
+npm.cmd run dev -- --port 5176 --strictPort
+```
+
+1. Open the tour at <http://127.0.0.1:5176/#tour> and **vote for Stock A or Stock B**.
+2. Follow the green button through ten steps, from the decision to the historical verdict.
+3. Open the [validation results](http://127.0.0.1:5176/#validation). Try **Robustness**, then **Confidence**.
+4. Change **Fee / side** from 20 to 40 bp and see what happens to WG.
+
+The desk uses invented prices. The validation screens use our published historical results. Ignore **Open synthetic preview** there, because its numbers are invented. On macOS or Linux, use `cd dashboard` and `npm`.
 
 **For judges:** [One-page note and AI log](submission/ONE-PAGER.md) · [Backtest report](submission/BACKTEST-REPORT.md) · [Demo script](submission/DEMO-SCRIPT.md) · [Questions and answers](submission/JUDGE-QA.md) · [Project description](submission/PROJECT-DESCRIPTION.md) · [Readiness](submission/READINESS.md)
 
 Built for Dumroo Problem 1, the five-factor decision challenge. Simulation only, with no live orders.
-
-## The product
-
-A local dashboard walks through one portfolio decision. You vote on the last slot, check which factors drove the ranking, inspect the risk limits, then reveal what happened. Losses and blocked trades are included. A ten-step, 90-second tour then moves to the historical simulation, explains the loss and gives the verdict. A separate [Weighting screen](dashboard/README.md#group-weighting-and-coverage) shows why our best-looking experiment is not a reliable result.
-
-![Historical portfolio simulation showing the original system down 8.48% and halted in September 2018](dashboard/docs/simulation-laptop.png)
-
-*Historical development simulation with as-stored prices and assumed fills. The dashboard calls the original system F here.*
 
 ## Where this could be used
 
@@ -113,18 +153,9 @@ python -B examples/c2b/fixture.py | python -B -m fortitude.c2b - --arms M,B,F --
 python -B -m unittest discover -s tests -p "test_c2*.py"
 ```
 
-On Windows, use `py -3.13` if `python` points to another version. For the dashboard you also need Node 22.18 or newer:
+On Windows, use `py -3.13` if `python` points to another version. To start the dashboard, follow [See it in 90 seconds](#see-it-in-90-seconds). If port 5176 is busy, choose another. There is also an [offline Windows launcher](dashboard/README.md#offline-judge-demo-on-windows).
 
-```powershell
-Set-Location dashboard
-npm.cmd ci
-npm.cmd run fixtures
-npm.cmd run dev -- --port 5176 --strictPort
-```
-
-Then open the tour at <http://127.0.0.1:5176/#tour>. The [historical simulation](http://127.0.0.1:5176/#portfolio-simulation) has its own link. If port 5176 is busy, choose another. For an offline Windows launcher, see the [dashboard guide](dashboard/README.md#offline-judge-demo-on-windows).
-
-## Historical findings
+## Development findings, 2016–2021
 
 Development data only, using as-stored prices and assumed fills.
 
