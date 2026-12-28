@@ -42,17 +42,22 @@ const ticks = [0, 12, 24, 36, 48, 60, 75]
 
 export function Inspector({
   initial,
+  checkpoint,
   back,
   onExample,
 }: {
+  checkpoint?: 'shock' | 'follow'
   initial: Example
   back: () => void
   onExample: (v: Example) => void
 }) {
   const [kind, change] = useState(initial)
   const [variant, scenario] = useState<Variant>('Complete')
-  const [through, cut] = useState(75)
-  const [cursor, move] = useState(initial === 'Burst' ? 18 : initial === 'Shock' ? 30 : 56)
+  const boundary = checkpoint
+    ? shock(syntheticDay('Complete', 'Shock').M, 75).start + (checkpoint === 'shock' ? 3 : 9)
+    : null
+  const [through, cut] = useState(boundary ?? 75)
+  const [cursor, move] = useState(boundary ?? (initial === 'Burst' ? 18 : initial === 'Shock' ? 30 : 56))
   const [playing, play] = useState(false)
   const idx = examples.indexOf(kind)
   const [title, detail, formula, minima] = terms[idx]

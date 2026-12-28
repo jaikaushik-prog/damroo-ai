@@ -10,6 +10,7 @@
     "fixtures": "node scripts/fixtures.mjs && node scripts/project.mjs",
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
+    "postbuild": "node scripts/portable.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test tests/*.test.mjs",
     "browser": "node tests/browser.mjs",

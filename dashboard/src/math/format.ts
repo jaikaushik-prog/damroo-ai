@@ -1,8 +1,10 @@
 export const num = (n: number, digits = 2) =>
-  n.toLocaleString('en-IN', {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  })
+  n
+    .toLocaleString('en-IN', {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    })
+    .replace('-', '−')
 export const signed = (n: number, digits = 2) => (n > 0 ? '+' : '') + num(n, digits)
 export const pct = (n: number | null, digits = 2, sign = false) =>
   n == null ? 'Unavailable' : (sign ? signed : num)(100 * n, digits) + '%'

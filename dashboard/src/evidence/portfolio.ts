@@ -3,6 +3,9 @@ import { z } from 'zod'
 import { active, tracked, comparators, times, sizes, key, schema, scope, exported } from './settings.ts'
 import type { Active, Setting } from './settings.ts'
 
+// Keep local browser validation compatible with a strict script policy.
+if (typeof window !== 'undefined') z.config({ jitless: true })
+
 const count = z.number().int().nonnegative()
 const fraction = z.number().min(0).max(1)
 const amount = z.number().nonnegative()

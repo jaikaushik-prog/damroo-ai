@@ -739,29 +739,13 @@
   }
   .simulation .sim-config .segments {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
   }
-  .sim-config .segments button {
+  .simulation .sim-config .segments button {
     white-space: normal;
-    padding: 6px 2px;
-    text-wrap: balance;
-    font-size: 11px;
-  }
-  .sim-config .segments button:first-child {
-    grid-column: span 2;
-  }
-  .sim-config .segments button:nth-child(2) {
-    grid-column: span 2;
-  }
-  .sim-config .segments button:nth-child(3) {
-    grid-column: span 1;
-  }
-  .sim-config .segments button:nth-child(4) {
-    grid-column: span 3;
-  }
-  .sim-config .segments button:last-child {
-    grid-column: span 2;
+    padding: 8px 2px;
+    font-size: 12px;
   }
   .book-legend {
     width: 100%;

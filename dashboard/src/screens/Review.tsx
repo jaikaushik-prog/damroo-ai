@@ -1,4 +1,4 @@
-import { Simulation } from '../evidence/Simulation'
+import { Simulation, type SimulationNavigation } from '../evidence/Simulation'
 import { HistoricalEvidence } from '../evidence/HistoricalEvidence'
 import { ArrowLeft, LockKeyhole, ReceiptText } from 'lucide-react'
 import type { Result } from '../engine/load'
@@ -15,6 +15,7 @@ export type ReviewView = (typeof views)[number] | 'Portfolio Simulation'
 const names = { M: 'Conventional momentum', B: 'F1 only', F: 'Full strategy', U: 'Ungated strategy' }
 const money = (paise: number) => inr(paise / 100, 2, true)
 type Props = {
+  simulationTabs: SimulationNavigation
   section: ReviewView
   change: (view: ReviewView) => void
   data: Decision
@@ -239,6 +240,7 @@ function Attribution({ result: r, pick, hide }: { result: Result; pick: Pick; hi
 }
 
 export function Review({
+  simulationTabs,
   data,
   pick,
   result,
@@ -276,7 +278,7 @@ export function Review({
         />
       </Head>
       {simulation ? (
-        <Simulation />
+        <Simulation {...simulationTabs} />
       ) : historical ? (
         <HistoricalEvidence />
       ) : view === 'Synthetic Research Lab' ? (

@@ -10,17 +10,25 @@ import { Head, Metric, Row } from '../ui/base'
 
 import { names, questions, rationale } from '../math/decision'
 export function Compare({
+  initialOmission,
+  onOmission,
   data: d,
   result,
   back,
   inspect,
 }: {
+  initialOmission?: boolean
+  onOmission?: (v: boolean) => void
   data: Decision
   result: Result | null
   back: () => void
   inspect: (e: Example) => void
 }) {
-  const [active, set] = useState<Factor[]>([...factors])
+  const [active, enable] = useState<Factor[]>(initialOmission ? ['f1', 'f3', 'f4'] : [...factors])
+  function set(choices: Factor[]) {
+    enable(choices)
+    onOmission?.(choices.length === 3 && !choices.includes('f2'))
+  }
   const { a, b, delta } = explain(d, active)
   const omitted = explain(d, ['f1', 'f3', 'f4'])
   const official = rationale(d)

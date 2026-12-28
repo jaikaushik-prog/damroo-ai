@@ -8,6 +8,22 @@ Select **History** in the top bar to open [the historical portfolio simulation](
 
 ![Portfolio Desk with the signal and blind choice visible](docs/decision.png)
 
+## Offline judge demo on Windows
+
+Use Node 22.18 or newer and Python 3.13. From a **fresh checkout**, run these commands once in PowerShell with registry access.
+
+```powershell
+Set-Location dashboard
+npm.cmd ci --no-audit --no-fund
+npm.cmd run fixtures
+npm.cmd run build
+.\dist\Start-Fortitude.cmd
+```
+
+For rehearsal, **double-click Start-Fortitude.cmd inside dist**. The launcher chooses a free local port, prints the address and opens the blind tour in your default browser. Keep the console open. Ctrl+C stops the server. If the browser does not open, paste the printed address into Edge. Avoid opening index.html directly because browsers restrict module loading from disk.
+
+The whole `dist` folder is portable and ignored by Git. Copy it together as a unit to a Windows computer with Node 22.18+ installed. Once built, the demo needs no network, npm install, Python, project checkout or web service. On other systems run `node dist/demo.mjs` and open the printed address. The [server](scripts/demo.mjs) listens only on 127.0.0.1 and serves only built dashboard assets. The tour uses `#tour`, gross diagnostics use `#historical-evidence`, historical performance uses `#portfolio-simulation` and the loss breakdown uses `#why-we-lost`.
+
 ## Run from a fresh checkout
 
 Use Node 22.18 or newer with npm and Python 3.13 with the standard library. The Windows generator uses `py -3.13` and other systems use `python3`. To use an existing interpreter, set `PYTHON` to its executable without arguments. Install dependencies once with registry access. After installation the fixtures, app and tests run locally.
@@ -42,19 +58,20 @@ npm.cmd run preview -- --port 4176 --strictPort
 
 ## 90-second presenter guide
 
-Choose **Guide → [Start 90-second tour](docs/tour.png)**. This resets the demo to Case 02 at 20 bp per side. Use the top-right arrows at your own pace. You control each reveal. Free navigation and **Reset demo** remain available.
+Start from the offline launcher or **Guide → [Start 90-second tour](docs/tour.png)**. Both begin with a blind Case 02 at 20 bp per side. The ten prompts show suggested timings. Advance with the highlighted button, or focus it and press Enter. The tour never runs a timer or reveals a result automatically.
 
 | Time | Action and talking point |
 | --- | --- |
-| 0–10 s | [Portfolio Desk](docs/laptop.png) · Two stocks earned 12%. Pick Stock B for the last slot. The [ticket](docs/ticket.png) fixes the risk before execution. |
-| 10–20 s | **Check ranking** · In [Stock Intelligence](docs/compare.png), [Omit F2](docs/reversal.png) changes B’s 13.75-point lead to a 3.33-point lead for A. Restore equal weights. |
-| 20–28 s | **Inspect paths** · In the independent [shock example](docs/paths.png), A leads by 3 bp initially. B leads by 57 bp after the follow-up. |
-| 28–35 s | **Assess risk** · In the [stress sandbox](docs/risk.png), move the hypothetical sale below the stop. The executable price determines the loss. |
-| 35–47 s | **Review decision → Reveal result** · The [adverse case](docs/review-loss.png) has a ₹95 stop and ₹92 exit. The ticket loses ₹7,545.60. The full book loses ₹10,785.60. |
-| 47–60 s | **Next vote** · Pick B again. Explain the gate and select **Reveal result**. [Case 03](docs/veto.png) stays in cash. The ₹891 upside is foregone, with zero realised loss. |
-| 60–69 s | **Check history** · [Gross selection](docs/historical-laptop.png) trailed F1 by 13.40 bp across 110 measured dates. The interval includes zero. |
-| 69–82 s | **View portfolio** · The [historical simulation](docs/simulation-laptop.png) starts at 100. Select [Halt detail](docs/halt.png). F halted in September 2018 and ended down 8.48%. |
-| 82–90 s | [Verdict](docs/verdict.png) · Removing F3 looks favourable under one coverage rule and loses under the other. There is no basis to promote that omission. |
+| 0–9 s | [Portfolio Desk](docs/laptop.png) · Ask which of two 12% winners deserves the final slot. Vote B to follow the [ticket](docs/ticket.png). |
+| 9–18 s | **Check ranking → Test without F2** · B leads by 13.75 points. [Removing the durability vote](docs/reversal.png) puts A ahead by 3.33. The real order stays frozen. |
+| 18–27 s | **Inspect paths → Advance 30 min** · On the [independent shock sketch](docs/tour-shock.png), A leads by 3 bp, then B leads by 57 bp. These paths did not generate the scores. |
+| 27–33 s | **Assess risk** · Move the [sandbox sale price](docs/risk.png) below the stop to show how a gap can exceed the risk budget. |
+| 33–44 s | **Review decision → Reveal result** · The [adverse case](docs/review-loss.png) has a ₹95 stop and ₹92 exit. The ticket loses ₹7,545.60 and the full book loses ₹10,785.60. |
+| 44–55 s | **Next vote** · Pick B again, explain the gate and select **Reveal result**. [Case 03](docs/veto.png) stays in cash. ₹891 of upside was foregone. Realised loss was zero. |
+| 55–62 s | **Check history** · [Gross selection](docs/historical-laptop.png) trailed F1 by 13.40 bp across 110 measured dates. The interval includes zero. |
+| 62–70 s | **View portfolio** · The [historical simulation](docs/simulation-laptop.png) starts at 100. F halted in September 2018 and ended down 8.48%. |
+| 70–83 s | **Why we lost?** · [Trace the result](docs/loss-laptop.png) to price losses and fees. The halt kept F out of 65 later admits. Disabling it deepened F’s drawdown and still left it behind B and M. |
+| 83–90 s | **See verdict** · [O3 reverses with coverage](docs/verdict.png). O4 reverses with a five-minute change. These results establish no selection advantage. |
 
 ### Additional checks for judges
 
@@ -77,6 +94,18 @@ Choose **Guide → [Start 90-second tour](docs/tour.png)**. This resets the demo
 - [Risk review](docs/risk-review.png) distinguishes 27 stop overruns from 18 loss-budget breaches in primary F. The 8% threshold triggered on 24 September 2018. Liquidation could start only at the next scheduled execution time. Prices and costs could deepen losses. Maximum confirmed drawdown reached 8.67%. The book skipped 65 subsequently eligible panels. Their foregone continuous P&L is unknown. The separate fixed five-session diagnostic includes all measurable cohorts, even after a halt, and cannot estimate that P&L.
 - [Cost stress](docs/cost-stress.png) compares the six fee and slippage pairs at the selected coverage rule, time and sizing. Only 20/40 bp fees, 0/5/10 bp slippage, 09:20/09:25 IST, ATR/EW and 60/60 or 58/60 are available. Select a row to open its ledger. A higher fee can coincide with earlier liquidation and lower total charges.
 - [Verdict](docs/verdict.png) fixes both coverage rules at the primary time, sizing and costs. O3 returned +31.19% with no halt under 60/60 and −7.79% with a 2017 halt under 58/60. Mean exposure also changed from 17.03% to 2.41%. These overlapping scenarios cannot isolate factor skill. F lost money and halted in all 48 settings.
+
+### Why did we lose?
+
+![Strict F price and fee accounting, loss concentration and paired halt comparison](docs/why-we-lost.png)
+
+[Published R4A diagnostics](../Fortitude-R4A.md) and [tables](../r4a/evidence.md) at `1b64b8d` cover exploratory development results. The top strip stays on strict F. Gross price P&L of −4.6382 NAV and fees of −3.8442 reconcile to −8.4824. September 2018 accounted for 48.22% of the absolute losing-month total. This month, stop shortfalls and later missed opportunities do not enter the sum again. F had 91.53 left at the trigger and finished at 91.52.
+
+Choose **60/60** or [**58/60**](docs/no-halt.png) for the paired comparison only. Select F, B, M or U for the halt date and exposure change. Circles mark the published permanent-halt results. Diamonds mark the diagnostic without that rule. Each comparison holds 09:20, ATR, 20 bp per side and zero slippage fixed. Differences come from R4A before rounding. Only summary results were published for the no-halt books. Their higher exposure could deepen losses. They do not estimate the value of a bounded restart.
+
+The [A3E review](../review_tests/A3E-verification.md) distinguishes B’s 27 September 2017 halt from its last sale on 28 September. F still led by 0.92 points at the latter close. It fell behind while B was in cash. Strict O4 returned −8.07% at 09:20 and +34.34% at 09:25. In the fixed five-session study, F and B had 82 complete admitted cohorts out of 89, whereas M and U had 106 out of 115 including veto and short-history dates. MG supplies the conventional comparison on admitted dates. [R4B](../Fortitude-R4B.md) assessed readiness only. WG and bounded recovery results stay disabled pending reviewed aggregates.
+
+The [forensic checks](tests/forensics.test.mjs) verify both policies and all four displayed portfolios against the published tables, including dates, exposure, change, return and drawdown. The [offline browser walkthrough](tests/browser.mjs) also checks the two manual reveals, toggles, keyboard controls and source separation.
 
 ### Publication and boundaries
 

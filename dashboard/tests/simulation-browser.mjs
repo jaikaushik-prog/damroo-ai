@@ -65,7 +65,7 @@ export async function verifySimulation({
     const row = books.find((b) => b.arm === a && b.minimum === 60 && b.index in source.primary_nav)
     assert.equal(source.calendar[await at()], row.halt)
     assert.ok((await page.locator('.performance-strip').innerText()).includes(row.end_nav.toFixed(2)))
-    const monthCells = await page.locator('.months td').allInnerTexts()
+    const monthCells = (await page.locator('.months td').allInnerTexts()).map((n) => n.replace('−', '-'))
     const display = (n) => (n === null ? 'N/A' : (n > 0 ? '+' : '') + (n * 100).toFixed(3) + '%')
     assert.deepEqual(
       monthCells.filter((x) => x !== '—'),
@@ -96,13 +96,47 @@ export async function verifySimulation({
       .filter({ hasText: new RegExp('^' + row[1] + ' ·') })
       .locator('td')
       .allInnerTexts()
-    assert.deepEqual(cells, [
-      ...row.slice(2, 6).map(String),
-      (row[6] > 0 ? '+' : '') + (row[6] * 100).toFixed(3) + '%',
-    ])
+    assert.deepEqual(
+      cells.map((n) => n.replace('−', '-')),
+      [...row.slice(2, 6).map(String), (row[6] > 0 ? '+' : '') + (row[6] * 100).toFixed(3) + '%'],
+    )
   }
+  await see('82 of 89 complete')
+  await see('106 of 115 complete')
   await page.evaluate(() => window.scrollTo(0, 0))
+  await click('Why we lost')
+  await diagnostics()
+  assert.equal(new URL(page.url()).hash, '#why-we-lost')
+  for (const item of [
+    '−4.6382',
+    '−3.8442',
+    '−8.4824',
+    '48.22%',
+    '65 of 89',
+    '91.53',
+    '91.52',
+    '+7.78%',
+    '−9.80%',
+    '+23.49%',
+    '+20.62%',
+    '+4.65%',
+  ])
+    await see(item)
+  assert.equal(await slider.count(), 0)
+  assert.equal(await page.locator('.cohort-strip .ordered').count(), 24)
+  await capture('why-we-lost', true)
+  const chosen = page.locator('[data-halt-arm=M]')
+  await chosen.hover()
+  await chosen.focus()
+  await page.keyboard.press('Enter')
+  await see('M halted on 09 Nov 2016')
+  await click('58/60')
+  for (const item of ['+2.48%', '−13.12%', '+17.87%', '+7.64%', '−3.91%', '−20.90%']) await see(item)
+  await capture('no-halt', true)
   await click('Strategies')
+  await see('0.92 points ahead')
+  await see('−8.07%')
+  await see('+34.34%')
   await capture('strategies', true)
   for (const b of books.filter(
     (b) =>
@@ -115,7 +149,10 @@ export async function verifySimulation({
     const tr = page.locator('[data-arm=' + b.arm + ']')
     const cells = await tr.locator('td').allInnerTexts()
     assert.equal(cells[0], b.end_nav.toFixed(2))
-    assert.equal(cells[1], (b.net_return > 0 ? '+' : '') + (b.net_return * 100).toFixed(2) + '%')
+    assert.equal(
+      cells[1].replace('−', '-'),
+      (b.net_return > 0 ? '+' : '') + (b.net_return * 100).toFixed(2) + '%',
+    )
     assert.equal(cells[7], (b.mean_exposure * 100).toFixed(2) + '%')
   }
   await click('Inspect O3 · Omit F3 · Defence')
@@ -126,6 +163,8 @@ export async function verifySimulation({
   await see('−7.79%')
   await click('Verdict')
   await see('48 / 48')
+  assert.ok(await button('WG · Fixed group weights').isDisabled())
+  assert.ok(await button('Bounded recovery').isDisabled())
   await see('23 / 24 ATR')
   await see('+31.19%')
   await see('−7.79%')
@@ -169,15 +208,18 @@ export async function verifySimulation({
                 b.execution === execution,
             )
             const fields = await page.locator('.performance-strip strong').allInnerTexts()
-            assert.deepEqual(fields, [
-              b.end_nav.toFixed(2),
-              (b.net_return * 100).toFixed(2) + '%',
-              (b.max_drawdown * 100).toFixed(2) + '%',
-              (b.mean_exposure * 100).toFixed(2) + '%',
-              b.fees.toFixed(4),
-              b.slippage.toFixed(4),
-              b.target_months + ' / ' + b.measured_months,
-            ])
+            assert.deepEqual(
+              fields.map((v) => v.replace('−', '-')),
+              [
+                b.end_nav.toFixed(2),
+                (b.net_return * 100).toFixed(2) + '%',
+                (b.max_drawdown * 100).toFixed(2) + '%',
+                (b.mean_exposure * 100).toFixed(2) + '%',
+                b.fees.toFixed(4),
+                b.slippage.toFixed(4),
+                b.target_months + ' / ' + b.measured_months,
+              ],
+            )
             assert.equal(await slider.count(), Number(b.index in source.primary_nav))
           }
         }
@@ -201,14 +243,19 @@ export async function verifyTour({ page, click, see, button, closed, capture }) 
   await click('Guide')
   await capture('tour')
   await click('Start 90-second tour')
-  await see('90s · 01/08')
+  await see('90s · 01/10')
   await closed()
   await click('Stock B')
   await click('Check ranking')
-  await click('Omit F2')
+  await see('B +13.75')
+  await button('Test without F2').press('Enter')
   await see('A +3.33')
   await click('Inspect paths')
+  await see('Stock A leads by 3.0 bp')
+  await see('Follow-up pending')
+  await click('Advance 30 min')
   await see('Stock B leads by 57.0 bp')
+  await capture('tour-shock')
   await click('Assess risk')
   await click('Review decision')
   await closed()
@@ -226,9 +273,13 @@ export async function verifyTour({ page, click, see, button, closed, capture }) 
   await see('−13.40 bp')
   await click('View portfolio')
   await page.locator('.timeplot').waitFor()
-  await see('90s · 08/08')
+  await see('90s · 08/10')
   await see('−8.48%')
-  await click('Verdict')
+  await click('Why we lost?')
+  await see('90s · 09/10')
+  await see('−8.4824')
+  await click('See verdict')
+  await see('90s · 10/10')
   await see('+31.19%')
   await click('Return to desk')
   await see('SIMPLE_BLOCK')

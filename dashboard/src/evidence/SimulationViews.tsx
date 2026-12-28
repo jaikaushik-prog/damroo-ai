@@ -6,6 +6,36 @@ import type { Portfolio, Scenario, Book } from './portfolio'
 import type { Setting, Active } from './settings'
 import { choiceLabel, names, net, pp, ratio, when } from './presentation'
 import { Months } from './Performance'
+import { SaleTiming } from './LossReview'
+
+function TimingNote({ data }: { data: Portfolio }) {
+  const early = data.scenario(primary).books.O4
+  const later = data.scenario({ ...primary, execution: '09:25' }).books.O4
+  return (
+    <>
+      <strong>O4 · Unstable timing.</strong> Removing F4 returned{' '}
+      <b className="loss">{net(early.net_return)}</b> at 09:20 and{' '}
+      <b className="gain">{net(later.net_return)}</b> at 09:25. The later book never halted. Only the
+      execution time changed.
+    </>
+  )
+}
+
+function Interpretation({ data }: { data: Portfolio }) {
+  return (
+    <div className="audit-reading">
+      <small>A3E review · Fixed 60/60 · ATR · 20 bp per side · zero slippage</small>
+      <div className="sim-notes">
+        <p>
+          <strong>F − B · 09:20.</strong> <SaleTiming /> Terminal returns cannot isolate stock selection.
+        </p>
+        <p>
+          <TimingNote data={data} />
+        </p>
+      </div>
+    </div>
+  )
+}
 
 type Context = { scenario: Scenario; data: Portfolio }
 type Inspect = (arm: Active) => void
@@ -105,16 +135,11 @@ export function Strategies({ scenario: s, data, inspect }: Context & { inspect: 
           Select a strategy for risk, trades and all 65 months.
         </small>
       </section>
-      <div className="sim-notes">
-        <p>
-          <strong>Common settings, different time invested.</strong> Cash after liquidation remains in
-          every result. Timing and exposure prevent attribution to selection alone.
-        </p>
-        <p>
-          <strong>Controls.</strong> MG gates conventional momentum. R matches F under the simple rule.
-          O5 matches U. O1 removes the F1 screen and vote. O2–O4 keep the shortlist.
-        </p>
-      </div>
+      <Interpretation data={data} />
+      <small>
+        MG gates conventional momentum. R matches F under the simple rule. O5 matches U. O1 removes the
+        F1 screen and vote. O2–O4 keep the shortlist.
+      </small>
       {s.books.BH10 && <Passive book={s.books.BH10} data={data} />}
     </>
   )
@@ -427,6 +452,7 @@ export function Verdict({
           </small>
         </section>
       </div>
+      <Interpretation data={data} />
       <div className="sim-notes">
         <p>
           <strong>Two separate questions.</strong> Gross diagnostics compare pre-gate choices over five
@@ -438,11 +464,21 @@ export function Verdict({
           establish investability or positive alpha.
         </p>
       </div>
+      <div className="research-hold">
+        <strong>Awaiting reviewed aggregates</strong>
+        <button disabled>WG · Fixed group weights</button>
+        <button disabled>Bounded recovery</button>
+        <small>R4B assessed readiness only.</small>
+      </div>
     </>
   )
 }
 function Cohorts({ data, minimum }: { data: Portfolio; minimum: Setting['minimum'] }) {
   const rows = data.endpoints.filter((r) => r.minimum === minimum)
+  function sample(arm: Active) {
+    const row = rows.find((r) => r.arm === arm)!
+    return row.complete + ' of ' + row.eligible
+  }
   return (
     <details className="panel pad cohort-check">
       <summary>Separate five-session test · {minimum}/60 · Includes eligible dates after a halt</summary>
@@ -479,6 +515,12 @@ function Cohorts({ data, minimum }: { data: Portfolio; minimum: Setting['minimum
           </tbody>
         </table>
       </div>
+      <p className="cohort-note">
+        <strong>Different measurement dates.</strong> F and B use admitted dates only ({sample('F')}{' '}
+        complete). M and U include other dates ({sample('M')} complete), including vetoes and
+        insufficient gate history. Their means cannot be compared on the same dates. Use MG for
+        conventional momentum on the admitted dates.
+      </p>
     </details>
   )
 }

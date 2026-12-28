@@ -1,29 +1,8 @@
 import { verifySimulation, verifyTour } from './simulation-browser.mjs'
 import { chromium } from 'playwright-core'
-import { createServer } from 'node:http'
-import { readFile } from 'node:fs/promises'
-import { extname } from 'node:path'
 import assert from 'node:assert/strict'
-
-const types = {
-  '.js': 'text/javascript',
-  '.css': 'text/css',
-  '.woff2': 'font/woff2',
-  '.svg': 'image/svg+xml',
-  '.html': 'text/html',
-}
-const server = createServer(async (request, reply) => {
-  const path = request.url === '/' ? 'index.html' : request.url.slice(1)
-  if (!/^(index\.html|fortitude\.svg|assets\/[\w.-]+)$/.test(path)) return reply.writeHead(404).end()
-  try {
-    const content = await readFile('dist/' + path)
-    reply.writeHead(200, { 'Content-Type': types[extname(path)] }).end(content)
-  } catch {
-    reply.writeHead(404).end()
-  }
-})
-await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
-const origin = 'http://127.0.0.1:' + server.address().port
+import { serve } from '../dist/demo.mjs'
+const { server, origin } = await serve(new URL('../dist/', import.meta.url))
 let browser
 try {
   const executablePath = process.env.BROWSER_PATH
@@ -581,10 +560,21 @@ try {
           if (w === 390) await capture('mobile-' + tab, true)
         }
         await click('Exploratory historical portfolio simulation')
-        for (const tab of ['Performance', 'Strategies', 'Risk review', 'Cost stress', 'Verdict']) {
+        for (const tab of [
+          'Performance',
+          'Why we lost',
+          'Strategies',
+          'Risk review',
+          'Cost stress',
+          'Verdict',
+        ]) {
           await click(tab)
           await diagnostics()
           await noOverflow('C3C ' + tab + ' ' + w)
+          if (tab === 'Why we lost' && w >= 1366) {
+            await fits('.halt-comparison')
+            if (w === 1366) await capture('loss-laptop')
+          }
           if (tab === 'Performance' && (w === 1366 || w === 1440)) {
             await fits('.performance-grid')
             if (w === 1366) await capture('simulation-laptop')

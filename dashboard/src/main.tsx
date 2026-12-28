@@ -38,6 +38,10 @@ import './style.css'
 import './workflow.css'
 import './evidence/evidence.css'
 import './evidence/simulation.css'
+import type { SimulationTab } from './evidence/Simulation'
+import { TourCue, TourGuide } from './ui/Tour'
+import './evidence/diagnostic.css'
+import './tour.css'
 import './print.css'
 
 const tabs = [
@@ -51,7 +55,10 @@ type Tab = (typeof tabs)[number][0]
 // A link can open public evidence directly. No case or receipt is encoded in it.
 const evidenceHash = '#historical-evidence'
 const simulationHash = '#portfolio-simulation'
+const lossHash = '#why-we-lost'
+const launchTour = window.location.hash === '#tour'
 function linkedView(): ReviewView {
+  if (window.location.hash === lossHash) return 'Portfolio Simulation'
   if (window.location.hash === simulationHash) return 'Portfolio Simulation'
   return window.location.hash === evidenceHash ? 'Historical Evidence' : 'Decision Attribution'
 }
@@ -60,9 +67,17 @@ function App() {
   const [section, setSection] = useState<ReviewView>(linkedView)
   const simulation = page === 'Review' && section === 'Portfolio Simulation'
   const history = simulation || (page === 'Review' && section === 'Historical Evidence')
-  const [tour, startTour] = useState(false)
+  const [tour, startTour] = useState(launchTour)
+  const [tab, showTab] = useState<SimulationTab>(
+    window.location.hash === lossHash ? 'Why we lost' : 'Performance',
+  )
+  const [omitted, omit] = useState(false)
+  const [followed, follow] = useState(false)
+  const previousVote = useRef<{ choice: Pick; receipt: Result } | null>(null)
+  const why = simulation && tab === 'Why we lost'
+  const verdict = simulation && tab === 'Verdict'
   const [guided, guide] = useState(true)
-  const [id, caseId] = useState<Id>('01')
+  const [id, caseId] = useState<Id>(launchTour ? '02' : '01')
   const [fee, fees] = useState<Fee>(20)
   const [labFee, labFees] = useState<Fee>(20)
   const [stressFee, stressFees] = useState<Fee>(20)
@@ -71,18 +86,25 @@ function App() {
   const request = useRef(0)
   const [failed, fail] = useState(false)
   const [dialog, modal] = useState<'guide' | 'gate' | 'memo' | null>(null)
-  const [example, setExample] = useState<Example>('Burst')
+  const [example, setExample] = useState<Example>(launchTour ? 'Shock' : 'Burst')
   const data = desk[id][fee]
   const result = pick && receipt?.id === id && receipt.fee === fee ? receipt : null
   const step = tabs.findIndex(([name]) => name === page)
   useEffect(() => {
     const url = new URL(window.location.href)
-    if (history) url.hash = simulation ? simulationHash : evidenceHash
-    else if (url.hash === evidenceHash || url.hash === simulationHash) url.hash = ''
+    if (history) url.hash = why ? lossHash : simulation ? simulationHash : evidenceHash
+    else if (tour) url.hash = '#tour'
+    else if ([evidenceHash, simulationHash, lossHash, '#tour'].includes(url.hash)) url.hash = ''
     if (url.href !== window.location.href) window.history.replaceState(null, '', url)
 
     function followLink() {
+      if (window.location.hash === '#tour') {
+        beginTour()
+        return
+      }
       if (linkedView() !== 'Decision Attribution' || history) {
+        startTour(false)
+        showTab(window.location.hash === lossHash ? 'Why we lost' : 'Performance')
         modal(null)
         show('Review')
         reviewSection(linkedView())
@@ -90,7 +112,7 @@ function App() {
     }
     window.addEventListener('hashchange', followLink)
     return () => window.removeEventListener('hashchange', followLink)
-  }, [history, simulation])
+  }, [history, simulation, why, tour])
   function reviewSection(view: ReviewView) {
     setSection(view)
     window.scrollTo({ top: 0 })
@@ -115,6 +137,10 @@ function App() {
     go('Desk')
   }
   function reset() {
+    previousVote.current = null
+    omit(false)
+    follow(false)
+    showTab('Performance')
     startTour(false)
     changeCase('01')
     fees(20)
@@ -148,6 +174,7 @@ function App() {
     startTour(true)
   }
   function openHistory(net: boolean) {
+    showTab('Performance')
     show('Review')
     reviewSection(net ? 'Portfolio Simulation' : 'Historical Evidence')
   }
@@ -155,31 +182,84 @@ function App() {
   const reviewing = tour && page === 'Review' && section === 'Decision Attribution'
   const needsVote = tour && !pick && (page === 'Desk' || reviewing)
   const revealStep = (reviewing || secondVote) && pick && !result
-  const stepNumber = history ? (simulation ? 7 : 6) + (tour ? 1 : 0) : secondVote ? 6 : step + 1
+  const testOmission = tour && page === 'Stocks' && !omitted
+  const seeFollow = tour && page === 'Evidence' && !followed
+  const stepNumber = history
+    ? tour
+      ? verdict
+        ? 10
+        : why
+          ? 9
+          : simulation
+            ? 8
+            : 7
+      : simulation
+        ? 7
+        : 6
+    : secondVote
+      ? 6
+      : step + 1
+  function openTab(next: SimulationTab) {
+    showTab(next)
+    window.scrollTo({ top: 0 })
+  }
+  function previous() {
+    if (tour && verdict) openTab('Why we lost')
+    else if (tour && why) openTab('Performance')
+    else if (simulation) openHistory(false)
+    else if (history) tour && id === '03' ? go('Desk') : reviewSection('Decision Attribution')
+    else if (secondVote && previousVote.current) {
+      const saved = previousVote.current
+      hide()
+      caseId('02')
+      choose(saved.choice)
+      fees(saved.receipt.fee)
+      open(saved.receipt)
+      go('Review')
+    } else if (tour && page === 'Evidence' && followed) follow(false)
+    else if (tour && page === 'Stocks' && omitted) omit(false)
+    else if (step > 0) go(tabs[step - 1][0])
+  }
   function advance() {
-    if (simulation) {
+    if (tour && simulation && !verdict) openTab(why ? 'Verdict' : 'Why we lost')
+    else if (testOmission) omit(true)
+    else if (seeFollow) follow(true)
+    else if (simulation) {
       startTour(false)
       go('Desk')
     } else if (history) openHistory(true)
     else if (needsVote) go('Desk')
     else if (revealStep) void loadReceipt(fee)
-    else if (reviewing && id === '02') changeCase('03')
-    else if (page === 'Review' || secondVote) openHistory(false)
+    else if (reviewing && id === '02' && pick && result) {
+      previousVote.current = { choice: pick, receipt: result }
+      changeCase('03')
+    } else if (page === 'Review' || secondVote) openHistory(false)
     else go(tabs[step + 1][0])
   }
-  const forward = simulation
-    ? 'Return to desk'
-    : history
-      ? 'View portfolio'
-      : needsVote
-        ? 'Choose on desk'
-        : revealStep
-          ? 'Reveal result'
-          : reviewing && id === '02'
-            ? 'Next vote'
-            : secondVote
-              ? 'Check history'
-              : tabs[step][3]
+  const forward =
+    tour && simulation && !verdict
+      ? why
+        ? 'See verdict'
+        : 'Why we lost?'
+      : testOmission
+        ? 'Test without F2'
+        : seeFollow
+          ? 'Advance 30 min'
+          : simulation
+            ? 'Return to desk'
+            : history
+              ? 'View portfolio'
+              : needsVote
+                ? page === 'Desk'
+                  ? 'Vote below'
+                  : 'Choose on desk'
+                : revealStep
+                  ? 'Reveal result'
+                  : reviewing && id === '02'
+                    ? 'Next vote'
+                    : secondVote
+                      ? 'Check history'
+                      : tabs[step][3]
   const back = () => go('Desk')
   const unlock = () => loadReceipt(fee)
   const memo = () => modal('memo')
@@ -244,7 +324,7 @@ function App() {
           </div>
         </div>
       </header>
-      <main className="shell">
+      <main className={tour ? 'shell on-tour' : 'shell'}>
         <div className={'row controls' + (history ? ' study-scope' : '')}>
           {history ? (
             <EvidenceScope simulation={simulation} change={openHistory} />
@@ -305,24 +385,18 @@ function App() {
             >
               <Route />
               {guided
-                ? (tour ? '90s · 0' : 'Guided · 0') + stepNumber + (tour ? '/08' : '/07')
+                ? (tour ? '90s · ' : 'Guided · ') +
+                  String(stepNumber).padStart(2, '0') +
+                  (tour ? '/10' : '/07')
                 : 'Free navigation'}
             </button>
             {guided && (
               <>
                 <button
                   className="secondary icon"
-                  disabled={step === 0}
+                  disabled={step === 0 && !secondVote}
                   aria-label="Previous step"
-                  onClick={() =>
-                    simulation
-                      ? openHistory(false)
-                      : history
-                        ? tour && id === '03'
-                          ? go('Desk')
-                          : reviewSection('Decision Attribution')
-                        : go(tabs[step - 1][0])
-                  }
+                  onClick={previous}
                 >
                   <ArrowLeft />
                 </button>
@@ -337,6 +411,15 @@ function App() {
             )}
           </div>
         </div>
+        {tour && (
+          <TourCue
+            stage={stepNumber}
+            voted={!!pick}
+            result={history ? null : result}
+            omitted={omitted}
+            followed={followed}
+          />
+        )}
         {failed && !history && (
           <p className="loss" role="alert">
             Execution unavailable. Regenerate the synthetic fixtures and rebuild.
@@ -355,16 +438,36 @@ function App() {
             review={() => go('Review')}
             hide={hide}
             reveal={unlock}
-            next={() => changeCase(ids[(ids.indexOf(id) + 1) % ids.length])}
+            next={() => {
+              startTour(false)
+              changeCase(ids[(ids.indexOf(id) + 1) % ids.length])
+            }}
           />
         )}
         {page === 'Stocks' && (
-          <Compare key={id + fee} data={data} result={result} back={back} inspect={inspect} />
+          <Compare
+            key={id + fee + (tour && omitted ? 'omit' : '')}
+            initialOmission={tour && omitted}
+            onOmission={tour ? omit : undefined}
+            data={data}
+            result={result}
+            back={back}
+            inspect={inspect}
+          />
         )}
-        {page === 'Evidence' && <Inspector initial={example} back={back} onExample={setExample} />}
+        {page === 'Evidence' && (
+          <Inspector
+            key={tour ? String(followed) : 'default'}
+            checkpoint={tour && example === 'Shock' ? (followed ? 'follow' : 'shock') : undefined}
+            initial={example}
+            back={back}
+            onExample={setExample}
+          />
+        )}
         {page === 'Risk' && <Risk data={data} fee={stressFee} setFee={stressFees} />}
         {page === 'Review' && (
           <Review
+            simulationTabs={{ tab, show: openTab }}
             section={section}
             change={reviewSection}
             data={data}
@@ -415,40 +518,7 @@ function App() {
               </div>
             </>
           ) : dialog === 'guide' ? (
-            <>
-              <p>
-                Follow two committee votes and test the strategy against historical evidence. The tour
-                resets the demo at 20 bp. You control each reveal.
-              </p>
-              <button className="primary" onClick={beginTour}>
-                <Route />
-                Start 90-second tour
-              </button>
-              <p>
-                <strong>0–35 s</strong> · Vote for B in Case 02. Try Omit F2 and follow the shock through
-                the next 30 minutes. Test the gap on Risk.
-              </p>
-              <p>
-                <strong>35–60 s</strong> · Reveal the book in Review. Select Next vote, choose B again
-                and reveal what the gate did.
-              </p>
-              <p>
-                <strong>60–90 s</strong> · Check history for the gross selection test. Choose View
-                portfolio for the net simulation, inspect the halt and finish on Verdict.
-              </p>
-              <details className="tour-details">
-                <summary>Navigation and data sources</summary>
-                <p>
-                  Use the top navigation freely or follow the arrows. Changing the case clears the vote.
-                  The memo compares your choice with the strategy’s fixed orders.
-                </p>
-                <p>
-                  The case, stress sandbox and research lab have separate fees. One basis point is 0.01
-                  percentage points. Open History for the published simulation and gross diagnostics. The
-                  reserved evaluation stays sealed.
-                </p>
-              </details>
-            </>
+            <TourGuide start={beginTour} />
           ) : (
             <>
               <p>

@@ -7,13 +7,23 @@ import type { Setting, Tracked, Active } from './settings'
 import { Performance } from './Performance'
 import { Strategies, RiskReview, CostStress, Verdict } from './SimulationViews'
 
-const tabs = ['Performance', 'Strategies', 'Risk review', 'Cost stress', 'Verdict'] as const
-type Tab = (typeof tabs)[number]
+import { LossReview } from './LossReview'
+
+const tabs = [
+  'Performance',
+  'Why we lost',
+  'Strategies',
+  'Risk review',
+  'Cost stress',
+  'Verdict',
+] as const
+export type SimulationTab = (typeof tabs)[number]
+export type SimulationNavigation = { tab: SimulationTab; show: (v: SimulationTab) => void }
 let loaded: Portfolio | undefined
 
 // This is the validated public file emitted at build time. A load error
 // leaves the gross diagnostics and every synthetic case usable.
-export function Simulation() {
+export function Simulation(navigation: SimulationNavigation) {
   const [data, store] = useState(loaded)
   const [failed, fail] = useState(false)
   useEffect(() => {
@@ -45,7 +55,7 @@ export function Simulation() {
         Checking the published C3C books…
       </p>
     )
-  return <Workspace data={data} />
+  return <Workspace data={data} {...navigation} />
 }
 
 function Option<T extends number | string>({
@@ -74,8 +84,7 @@ function Option<T extends number | string>({
     </label>
   )
 }
-function Workspace({ data }: { data: Portfolio }) {
-  const [tab, show] = useState<Tab>('Performance')
+function Workspace({ data, tab, show }: { data: Portfolio } & SimulationNavigation) {
   const [setting, set] = useState<Setting>(primary)
   const [focus, choose] = useState<Tracked>('F')
   const [detail, inspect] = useState<Active>('F')
@@ -92,8 +101,11 @@ function Workspace({ data }: { data: Portfolio }) {
     <div className="simulation stack">
       <div className="row sim-config">
         <Segments items={tabs} label="Simulation view" value={tab} set={show} />
-        {tab === 'Verdict' ? (
-          <small>Frozen reference comparison · ATR · 09:20 IST · 20 bp fees · 0 bp slippage</small>
+        {tab === 'Verdict' || tab === 'Why we lost' ? (
+          <small>
+            {tab === 'Verdict' ? 'Frozen comparisons' : 'R4A · Fixed comparison'} · ATR · 09:20 IST · 20
+            bp fees · 0 bp slippage
+          </small>
         ) : (
           <div className="settings" role="group" aria-label="Published scenario">
             <Option
@@ -153,6 +165,8 @@ function Workspace({ data }: { data: Portfolio }) {
             show('Risk review')
           }}
         />
+      ) : tab === 'Why we lost' ? (
+        <LossReview data={data} verdict={() => show('Verdict')} />
       ) : tab === 'Strategies' ? (
         <Strategies
           scenario={scenario}
@@ -185,8 +199,9 @@ function Workspace({ data }: { data: Portfolio }) {
       )}
       <div className="row references">
         <span>
-          C3C · 51b166a · {data.calendar.length.toLocaleString('en-IN')} live dates · Aug 2016 – Dec 2021
-          · NAV starts at {data.start}
+          C3C · 51b166a · {tab === 'Why we lost' && 'R4A · 1b64b8d · '}{' '}
+          {data.calendar.length.toLocaleString('en-IN')} live dates · Aug 2016 – Dec 2021 · NAV starts at{' '}
+          {data.start}
         </span>
         <span>Provisional pool · Unverified adjustments, identity, liquidity and fills</span>
       </div>
