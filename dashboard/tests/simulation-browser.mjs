@@ -163,13 +163,89 @@ export async function verifySimulation({
   await see('−7.79%')
   await click('Verdict')
   await see('48 / 48')
-  assert.ok(await button('WG · Fixed group weights').isDisabled())
+  assert.ok(await button('Compare equal and group weights').isEnabled())
   assert.ok(await button('Bounded recovery').isDisabled())
   await see('23 / 24 ATR')
   await see('+31.19%')
   await see('−7.79%')
   await capture('verdict', true)
+
+  // These fixed aggregates have their own scope even after a sensitivity run.
+  await click('Compare equal and group weights')
+  await diagnostics()
+  assert.equal(new URL(page.url()).hash, '#group-weighting')
+  assert.equal(await button('Weighting').getAttribute('aria-pressed'), 'true')
+  assert.equal(
+    await page.locator('.simulation select, .simulation [role=slider], [data-path]').count(),
+    0,
+  )
+  assert.doesNotMatch(await text(), /31\.19%|−13\.40 bp|−7\.79%|Bounded recovery|in every setting/)
+  for (const value of [
+    'Exploratory development results',
+    '20 bp / side',
+    'Equal weighting',
+    'Group-balanced weighting',
+    '+32.78 pp',
+    '−0.48 pp',
+    '82 complete dates',
+    '+25.61 bp',
+    '+25.32 bp',
+    '−0.32 to +51.54 bp',
+    '−1.43 to +52.06 bp',
+    '33.47-point gap',
+    'Assumed fills',
+    '≈90%',
+    '+3.35 pp through halt',
+    '+30.11 pp after halt',
+    '−3.46 NAV',
+    '74 vs 0',
+    '92 halt line',
+    '94.38',
+  ])
+    await see(value)
+  assert.deepEqual(await page.locator('.vote-split span').allInnerTexts(), [
+    'F1 1/4',
+    'F2 1/4',
+    'F3 1/4',
+    'F4 1/4',
+    'F1 1/3',
+    'F2 1/3',
+    'F3 1/6',
+    'F4 1/6',
+  ])
+  const outcomes = page.getByRole('table', {
+    name: 'Portfolio simulation by coverage and ranking weights',
+  })
+  const visible = await outcomes.locator('tbody tr').evaluateAll((rows) =>
+    rows.map((row) =>
+      Array.from(row.querySelectorAll('td'))
+        .slice(0, 3)
+        .map((c) => c.innerText.trim()),
+    ),
+  )
+  assert.deepEqual(visible, [
+    ['−8.48%', '−8.67%', '−0.35'],
+    ['+24.29%', '−5.62%', '0.75'],
+    ['−8.69%', '−8.88%', '−0.47'],
+    ['−9.17%', '−9.17%', '−0.55'],
+  ])
+  await page.mouse.move(0, 0)
+  await capture('weighting', true)
+  await button('Extra investments').press('Enter')
+  await see('11 shared admissions')
+  await see('0.1042 NAV')
+  await click('After liquidation')
+  await see('0.5574 points')
+  await see('29.5565 more')
+  await page.locator('.weight-method summary').press('Space')
+  await see('−0.467 to +3.442 bp')
+  await see('−0.427 to +0.119 bp')
+  await click('Halt close')
+  await see('92 halt line')
   await click('Cost stress')
+  assert.equal(await page.getByRole('combobox', { name: 'Pairs' }).inputValue(), '58')
+  assert.equal(new URL(page.url()).hash, '#portfolio-simulation')
+  assert.doesNotMatch(await text(), /24\.29%|25\.32 bp|33\.47-point gap/)
   await click('Reset to primary setting')
   await see('−9.06%')
   await see('−9.94%')

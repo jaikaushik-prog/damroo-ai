@@ -6,13 +6,14 @@ import type { Portfolio } from './portfolio'
 import type { Setting, Tracked, Active } from './settings'
 import { Performance } from './Performance'
 import { Strategies, RiskReview, CostStress, Verdict } from './SimulationViews'
-
+import { GroupWeighting } from './GroupWeighting'
 import { LossReview } from './LossReview'
 
 const tabs = [
   'Performance',
   'Why we lost',
   'Strategies',
+  'Weighting',
   'Risk review',
   'Cost stress',
   'Verdict',
@@ -49,22 +50,31 @@ export function Simulation({ children, ...navigation }: SimulationNavigation & {
     <>
       <Head
         title={
-          tab === 'Verdict'
-            ? 'Is there a reliable edge?'
-            : tab === 'Why we lost'
-              ? 'Why did we lose?'
-              : 'How did the portfolio perform?'
+          tab === 'Weighting'
+            ? 'Why did the coverage rule change the result?'
+            : tab === 'Verdict'
+              ? 'Is there a reliable edge?'
+              : tab === 'Why we lost'
+                ? 'Why did we lose?'
+                : 'How did the portfolio perform?'
         }
         sub={
-          <>
-            {allLost && (
-              <strong className="loss">
-                {tab === 'Verdict' ? 'No demonstrated edge. ' : ''}Fortitude lost money and halted in
-                every setting.{' '}
-              </strong>
-            )}
-            As-stored prices and assumed fills.
-          </>
+          tab === 'Weighting' ? (
+            <>
+              <strong>Exploratory development results.</strong>{' '}
+              {data && 'Group weighting gained at 60/60 and halted early at 58/60.'}
+            </>
+          ) : (
+            <>
+              {allLost && (
+                <strong className="loss">
+                  {tab === 'Verdict' ? 'No demonstrated edge. ' : ''}Baseline F lost money and halted in
+                  every setting.{' '}
+                </strong>
+              )}
+              As-stored prices and assumed fills.
+            </>
+          )
         }
       >
         {children}
@@ -128,10 +138,14 @@ function Workspace({ data, tab, show }: { data: Portfolio } & SimulationNavigati
     <div className="simulation stack">
       <div className="row sim-config">
         <Segments items={tabs} label="Simulation view" value={tab} set={show} />
-        {tab === 'Verdict' || tab === 'Why we lost' ? (
+        {tab === 'Verdict' || tab === 'Why we lost' || tab === 'Weighting' ? (
           <small>
-            {tab === 'Verdict' ? 'Frozen comparisons' : 'R4A · Fixed comparison'} · ATR · 09:20 IST · 20
-            bp fees · 0 bp slippage
+            {tab === 'Weighting'
+              ? 'R4C / R4D'
+              : tab === 'Verdict'
+                ? 'Frozen comparisons'
+                : 'R4A · Fixed comparison'}{' '}
+            · ATR · 09:20 IST · 20 bp / side · 0 bp slippage
           </small>
         ) : (
           <div className="settings" role="group" aria-label="Published scenario">
@@ -194,6 +208,8 @@ function Workspace({ data, tab, show }: { data: Portfolio } & SimulationNavigati
         />
       ) : tab === 'Why we lost' ? (
         <LossReview data={data} verdict={() => show('Verdict')} />
+      ) : tab === 'Weighting' ? (
+        <GroupWeighting />
       ) : tab === 'Strategies' ? (
         <Strategies
           scenario={scenario}
@@ -218,6 +234,7 @@ function Workspace({ data, tab, show }: { data: Portfolio } & SimulationNavigati
       ) : (
         <Verdict
           data={data}
+          weighting={() => show('Weighting')}
           explore={(minimum) => {
             set({ ...primary, minimum })
             show('Strategies')
@@ -226,9 +243,9 @@ function Workspace({ data, tab, show }: { data: Portfolio } & SimulationNavigati
       )}
       <div className="row references">
         <span>
-          C3C · 51b166a · {tab === 'Why we lost' && 'R4A · 1b64b8d · '}{' '}
-          {data.calendar.length.toLocaleString('en-IN')} live dates · Aug 2016 – Dec 2021 · NAV starts at{' '}
-          {data.start}
+          {tab === 'Weighting' ? 'R4C · 57e1407 · R4D · 3da2fa0 · ' : 'C3C · 51b166a · '}
+          {tab === 'Why we lost' && 'R4A · 1b64b8d · '} {data.calendar.length.toLocaleString('en-IN')}{' '}
+          live dates · Aug 2016 – Dec 2021 · NAV starts at {data.start}
         </span>
         <span>Provisional pool · Unverified adjustments, identity, liquidity and fills</span>
       </div>

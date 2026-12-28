@@ -739,13 +739,17 @@
   }
   .simulation .sim-config .segments {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(12, minmax(0, 1fr));
     width: 100%;
   }
   .simulation .sim-config .segments button {
+    grid-column: span 4;
     white-space: normal;
     padding: 8px 2px;
     font-size: 12px;
+  }
+  .simulation .sim-config .segments button:nth-child(n + 4) {
+    grid-column: span 3;
   }
   .book-legend {
     width: 100%;

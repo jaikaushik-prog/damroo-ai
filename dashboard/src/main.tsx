@@ -57,9 +57,14 @@ type Tab = (typeof tabs)[number][0]
 const evidenceHash = '#historical-evidence'
 const simulationHash = '#portfolio-simulation'
 const lossHash = '#why-we-lost'
+const weightsHash = '#group-weighting'
+function linkedTab(): SimulationTab {
+  if (window.location.hash === weightsHash) return 'Weighting'
+  return window.location.hash === lossHash ? 'Why we lost' : 'Performance'
+}
 const launchTour = window.location.hash === '#tour'
 function linkedView(): ReviewView {
-  if (window.location.hash === lossHash) return 'Portfolio Simulation'
+  if (linkedTab() !== 'Performance') return 'Portfolio Simulation'
   if (window.location.hash === simulationHash) return 'Portfolio Simulation'
   return window.location.hash === evidenceHash ? 'Historical Evidence' : 'Decision Attribution'
 }
@@ -69,13 +74,12 @@ function App() {
   const simulation = page === 'Review' && section === 'Portfolio Simulation'
   const history = simulation || (page === 'Review' && section === 'Historical Evidence')
   const [tour, startTour] = useState(launchTour)
-  const [tab, showTab] = useState<SimulationTab>(
-    window.location.hash === lossHash ? 'Why we lost' : 'Performance',
-  )
+  const [tab, showTab] = useState<SimulationTab>(linkedTab)
   const [omitted, omit] = useState(false)
   const [followed, follow] = useState(false)
   const previousVote = useRef<{ choice: Pick; receipt: Result } | null>(null)
   const why = simulation && tab === 'Why we lost'
+  const weights = simulation && tab === 'Weighting'
   const verdict = simulation && tab === 'Verdict'
   const [guided, guide] = useState(true)
   const [id, caseId] = useState<Id>(launchTour ? '02' : '01')
@@ -93,9 +97,11 @@ function App() {
   const step = tabs.findIndex(([name]) => name === page)
   useEffect(() => {
     const url = new URL(window.location.href)
-    if (history) url.hash = why ? lossHash : simulation ? simulationHash : evidenceHash
+    if (history)
+      url.hash = weights ? weightsHash : why ? lossHash : simulation ? simulationHash : evidenceHash
     else if (tour) url.hash = '#tour'
-    else if ([evidenceHash, simulationHash, lossHash, '#tour'].includes(url.hash)) url.hash = ''
+    else if ([evidenceHash, simulationHash, lossHash, weightsHash, '#tour'].includes(url.hash))
+      url.hash = ''
     if (url.href !== window.location.href) window.history.replaceState(null, '', url)
 
     function followLink() {
@@ -105,7 +111,7 @@ function App() {
       }
       if (linkedView() !== 'Decision Attribution' || history) {
         startTour(false)
-        showTab(window.location.hash === lossHash ? 'Why we lost' : 'Performance')
+        showTab(linkedTab())
         modal(null)
         show('Review')
         reviewSection(linkedView())
@@ -113,7 +119,7 @@ function App() {
     }
     window.addEventListener('hashchange', followLink)
     return () => window.removeEventListener('hashchange', followLink)
-  }, [history, simulation, why, tour])
+  }, [history, simulation, why, weights, tour])
   function reviewSection(view: ReviewView) {
     setSection(view)
     window.scrollTo({ top: 0 })
@@ -207,6 +213,7 @@ function App() {
       ? 6
       : step + 1
   function openTab(next: SimulationTab) {
+    if (next === 'Weighting') startTour(false)
     showTab(next)
     window.scrollTo({ top: 0 })
   }
@@ -531,11 +538,13 @@ function App() {
         <footer className="row">
           <span>Fortitude · Portfolio Intelligence</span>
           <span>
-            {simulation
-              ? 'C3C · Exploratory historical portfolio simulation · Reserved evaluation sealed'
-              : history
-                ? 'R3B · Gross price comparisons only · No verified execution'
-                : 'Synthetic demonstration · Historical results in Review'}
+            {weights
+              ? 'R4C / R4D · Exploratory development results · Reserved evaluation sealed'
+              : simulation
+                ? 'C3C · Exploratory historical portfolio simulation · Reserved evaluation sealed'
+                : history
+                  ? 'R3B · Gross price comparisons only · No verified execution'
+                  : 'Synthetic demonstration · Historical results in Review'}
           </span>
         </footer>
       </main>

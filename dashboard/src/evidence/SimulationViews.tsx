@@ -398,8 +398,10 @@ export function CostStress({
 export function Verdict({
   data,
   explore,
+  weighting,
 }: {
   data: Portfolio
+  weighting: () => void
   explore: (n: Setting['minimum']) => void
 }) {
   const runs = Array.from(data.scenarios.values())
@@ -465,10 +467,12 @@ export function Verdict({
         </p>
       </div>
       <div className="research-hold">
-        <strong>Outside this comparison</strong>
-        <button disabled>WG · Fixed group weights</button>
+        <strong>Separate development studies</strong>
+        <button className="secondary" onClick={weighting}>
+          Compare equal and group weights <ArrowRight />
+        </button>
         <button disabled>Bounded recovery</button>
-        <small>Separate studies · Results disabled in this demo.</small>
+        <small>Recovery results unavailable.</small>
       </div>
     </>
   )

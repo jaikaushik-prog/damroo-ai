@@ -66,6 +66,14 @@ try {
     await page.evaluate(() => window.scrollTo(0, 0))
   }
   await resize(1366, 768)
+  await page.goto(origin + '/#group-weighting')
+  await page.locator('.weight-study').waitFor()
+  await see('+24.29%')
+  await see('−9.17%')
+  assert.ok(!requests.some((url) => url.includes('/open-')))
+  await click('Previous step')
+  await see('−13.40 bp')
+  assert.doesNotMatch(await text(), /24\.29%|25\.32 bp|33\.47-point gap/)
   await page.goto(origin + '/#historical-evidence')
   await page.getByRole('heading', { name: 'Did the ranking improve selection?' }).waitFor()
   await see('−13.40 bp')
@@ -589,6 +597,7 @@ try {
           'Performance',
           'Why we lost',
           'Strategies',
+          'Weighting',
           'Risk review',
           'Cost stress',
           'Verdict',
@@ -596,6 +605,19 @@ try {
           await click(tab)
           await diagnostics()
           await noOverflow('C3C ' + tab + ' ' + w)
+          if (tab === 'Weighting') {
+            if (w >= 1366) await fits('.weight-study')
+            if (w === 1366) await capture('weighting-laptop')
+            if (w === 390) await capture('weighting-mobile', true)
+            for (const phase of ['Extra investments', 'After liquidation', 'Halt close']) {
+              await click(phase)
+              await noOverflow(phase + ' ' + w)
+              assert.equal(await button(phase).getAttribute('aria-pressed'), 'true')
+              if (w >= 1366) await fits('.weight-gap')
+            }
+            await page.locator('.weight-method summary').click()
+            await noOverflow('Weighting method ' + w)
+          }
           if (tab === 'Why we lost' && w >= 1366) {
             await fits('.halt-comparison')
             if (w === 1366) await capture('loss-laptop')
@@ -665,6 +687,9 @@ try {
   await invalid.getByRole('alert').waitFor({ timeout: 14000 })
   assert.match(await invalid.locator('body').innerText(), /fortitude\.c3c\.aggregate\.v1/)
   assert.doesNotMatch(await invalid.locator('body').innerText(), /₹|91\.52|lost money|demonstrated edge/)
+  await invalid.goto(origin + '/#group-weighting')
+  await invalid.getByRole('alert').waitFor()
+  assert.doesNotMatch(await invalid.locator('body').innerText(), /24\.29%|33\.47|25\.32 bp|gained at 60/)
   await invalid.getByRole('button', { name: 'Historical gross selection diagnostics' }).click()
   assert.match(await invalid.locator('body').innerText(), /−13.40 bp/)
   await invalid.close()

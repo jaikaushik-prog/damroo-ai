@@ -6,7 +6,7 @@ Manage a synthetic ₹10 lakh portfolio over a five-session rebalance. Nine name
 
 For the recording, select **90s tour** on the opening desk or use the [offline launcher](#offline-judge-demo-on-windows). Both start a fresh vote. See the [timed script](#90-second-presenter-guide).
 
-Outside the blind tour vote, select **History** in the top bar to open [the historical portfolio simulation](#historical-portfolio-simulation) in one click. **Review → Historical Evidence** opens the separate [gross selection diagnostics](#historical-evidence). The two historical views share a source switch. Neither view uses the committee’s vote, synthetic INR, fees or fills. Returning to the committee preserves its state.
+Outside the blind tour vote, select **History** in the top bar to open [the historical portfolio simulation](#historical-portfolio-simulation) in one click. **Review → Historical Evidence** opens the separate [gross selection diagnostics](#historical-evidence). In the simulation, **Weighting** opens the [group weighting comparison](#group-weighting-and-coverage) for both coverage rules side by side. The two historical views share a source switch. Neither view uses the committee’s vote, synthetic INR, fees or fills. Returning to the committee preserves its state.
 
 ![Portfolio Desk with the signal and blind choice visible](docs/decision.png)
 
@@ -24,7 +24,7 @@ npm.cmd run build
 
 For rehearsal, **double-click Start-Fortitude.cmd inside dist**. The launcher chooses a free local port, prints the address and opens the blind tour in your default browser. Keep the console open. Ctrl+C stops the server. If the browser does not open, paste the printed address into Edge. Avoid opening index.html directly because browsers restrict module loading from disk.
 
-The whole `dist` folder is portable and ignored by Git. Copy it together as a unit to a Windows computer with Node 22.18+ installed. Once built, the demo needs no network, npm install, Python, project checkout or web service. On other systems run `node dist/demo.mjs` and open the printed address. The [server](scripts/demo.mjs) listens only on 127.0.0.1 and serves only built dashboard assets. The tour uses `#tour`, gross diagnostics use `#historical-evidence`, historical performance uses `#portfolio-simulation` and the loss breakdown uses `#why-we-lost`.
+The whole `dist` folder is portable and ignored by Git. Copy it together as a unit to a Windows computer with Node 22.18+ installed. Once built, the demo needs no network, npm install, Python, project checkout or web service. On other systems run `node dist/demo.mjs` and open the printed address. The [server](scripts/demo.mjs) listens only on 127.0.0.1 and serves only built dashboard assets. The tour uses `#tour`, gross diagnostics use `#historical-evidence`, historical performance uses `#portfolio-simulation`, the loss breakdown uses `#why-we-lost` and the weighting comparison uses `#group-weighting`.
 
 ## Run from a fresh checkout
 
@@ -39,7 +39,7 @@ npm.cmd run fixtures
 npm.cmd run dev -- --port 5176 --strictPort
 ```
 
-Open [the local desk](http://127.0.0.1:5176/), [portfolio simulation](http://127.0.0.1:5176/#portfolio-simulation) or [gross diagnostics](http://127.0.0.1:5176/#historical-evidence). The links carry no vote or receipt. Use Ctrl+C to stop it. For subsequent launches from `dashboard` repeat the last command. If a preview already uses that port, choose another unused port and open the loopback URL Vite prints. On macOS or Linux use `cd dashboard` and `npm` in place of `npm.cmd`.
+Open [the local desk](http://127.0.0.1:5176/), [portfolio simulation](http://127.0.0.1:5176/#portfolio-simulation), [group weighting](http://127.0.0.1:5176/#group-weighting) or [gross diagnostics](http://127.0.0.1:5176/#historical-evidence). The links carry no vote or receipt. Use Ctrl+C to stop it. For subsequent launches from `dashboard` repeat the last command. If a preview already uses that port, choose another unused port and open the loopback URL Vite prints. On macOS or Linux use `cd dashboard` and `npm` in place of `npm.cmd`.
 
 ## Test and build
 
@@ -113,9 +113,23 @@ Record at 1440×900 or [1920×1080](docs/desktop.png) with the browser in full s
 
 Choose **60/60** or [**58/60**](docs/no-halt.png) for the paired comparison only. Select F, B, M or U for the halt date and exposure change. Circles mark the published permanent-halt results. Diamonds mark the diagnostic without that rule. Each comparison holds 09:20, ATR, 20 bp per side and zero slippage fixed. Differences come from R4A before rounding. Only summary results were published for the no-halt books. Their higher exposure could deepen losses. They do not estimate the value of a bounded restart.
 
-The [A3E review](../review_tests/A3E-verification.md) distinguishes B’s 27 September 2017 halt from its last sale on 28 September. F still led by 0.92 points at the latter close. It fell behind while B was in cash. Strict O4 returned −8.07% at 09:20 and +34.34% at 09:25. In the fixed five-session study, F and B had 82 complete admitted cohorts out of 89, whereas M and U had 106 out of 115 including veto and short-history dates. MG supplies the conventional comparison on admitted dates. [R4B](../Fortitude-R4B.md) assessed readiness only. WG and bounded recovery results stay disabled in this dashboard. Later research reports do not change this release’s reviewed C3C and R4A inputs.
+The [A3E review](../review_tests/A3E-verification.md) distinguishes B’s 27 September 2017 halt from its last sale on 28 September. F still led by 0.92 points at the latter close. It fell behind while B was in cash. Strict O4 returned −8.07% at 09:20 and +34.34% at 09:25. In the fixed five-session study, F and B had 82 complete admitted cohorts out of 89, whereas M and U had 106 out of 115 including veto and short-history dates. MG supplies the conventional comparison on admitted dates. [R4B](../Fortitude-R4B.md) assessed readiness only. The separate Weighting tab shows the later R4C and R4D findings. Bounded recovery stays disabled.
 
 The [forensic checks](tests/forensics.test.mjs) verify both policies and all four displayed portfolios against the published tables, including dates, exposure, change, return and drawdown. The [offline browser walkthrough](tests/browser.mjs) also checks the two manual reveals, toggles, keyboard controls and source separation.
+
+### Group weighting and coverage
+
+Select **History → Weighting** or **Verdict → Compare equal and group weights**. This optional comparison sits outside the ten timed steps. Opening it leaves presentation mode. The [laptop](docs/weighting-laptop.png) and [mobile](docs/weighting-mobile.png) views show both coverage rules together. Use Tab and Enter to inspect **Extra investments**, **Halt close** and **After liquidation**.
+
+![Equal and group-balanced rankings, portfolio results, paired selection intervals and the WG halt](docs/weighting.png)
+
+**Exploratory development only.** [R4C](../Fortitude-R4C.md) compares the original equal ranking (W0, also called F) with fixed group weights (WG). F1 and F2 each get one third, F3 and F4 one sixth each. F5 remains the simple admission gate. All four portfolios start at NAV 100, with ATR sizing, 09:20 IST assumed fills, 20 bp per executed side, zero extra slippage and a permanent 8% halt. The settings on Performance do not change this comparison.
+
+- **Portfolio returns.** Under 60/60, WG returned +24.29% and W0 −8.48%. Under 58/60, WG returned −9.17% and W0 −8.69%. The predeclared adjusted daily comparison failed to establish superiority. W0 remains the baseline.
+- **Selection on the same dates.** [R4D](../Fortitude-R4D.md) matched 82 complete admissions. The five-session WG minus W0 means were +25.61 and +25.32 bp. Both 95% HAC intervals include zero. The 58/60 mean of +17.55 bp in R4C covers 101 dates, including 19 additional observations. This selection test omits portfolio state, stops, sizing and halts.
+- **Two WG books.** Both ranked the same names in the same order on all 11 shared admissions through 27 September 2017. Two additional investments cost the sensitivity portfolio 3.46 NAV. It closed below 92 and liquidated the following session. Strict kept trading. About 90% of the 33.47 percentage-point terminal gap arose after the halt. The split describes when the gap grew. It cannot estimate what the halted book would have earned if it had continued.
+
+The [typed summaries](src/evidence/weighting.ts) and [source checks](tests/weighting.test.mjs) use only the published [R4C tables](../r4c/evidence.md) at `57e1407` and [R4D tables](../r4d/evidence.md) at `3da2fa0`, cross-checking W0 against C3C. Displayed spreads use published figures before rounding. No daily WG path or recovery estimate is constructed. Prices, adjustments, identity and execution remain provisional. Reserved evaluation stays sealed.
 
 ### Publication and boundaries
 
