@@ -73,7 +73,7 @@ def robustness(rows):
 
 
 def _analyze(doc, *, authorization=None):
-    cells, splits = decode(doc, authorization=authorization)
+    cells, splits, calendar = decode(doc, authorization=authorization)
     draws = starts(len(doc["calendar"]))
     rows, checks = [], {}
     for a, b in PAIRS:
@@ -89,7 +89,7 @@ def _analyze(doc, *, authorization=None):
     coverage["WG_60_minus_58"] = compare(doc, strict, relaxed, draws)
     return dict(schema="fortitude.r5b.diagnostics.v1", source=doc["provenance"]["source"], block=doc["block"],
                 sessions=len(doc["calendar"]), scheduled=doc["audit"]["scheduled"],
-                rejected_boundary=doc["audit"]["rejected_boundary"],
+                rejected_boundary=doc["audit"]["rejected_boundary"], calendar_audit=calendar,
                 bootstrap=dict(seed=SEED, draws=DRAWS, block_sessions=BLOCK),
                 coverage=coverage, comparisons=rows, robustness=checks,
                 unsupported=dict(

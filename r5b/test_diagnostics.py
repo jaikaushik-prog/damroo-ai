@@ -136,6 +136,19 @@ class Diagnostics(unittest.TestCase):
         self.assertEqual(empty["coverage"]["60"]["matched"]["09:20"]["reason"],
                          "no_complete_endpoints")
 
+    def test_missing_legacy_evidence_is_not_zero(self):
+        raw = synthetic(18)
+        self.assertEqual(analyze(raw)["calendar_audit"]["status"], "unavailable")
+        raw["audit"].update(history_unobserved=None, target_unobserved=None)
+        self.assertEqual(analyze(raw)["calendar_audit"]["status"], "unavailable")
+        raw["audit"].update(history_unobserved=[], target_unobserved=[])
+        out = analyze(raw)["calendar_audit"]
+        self.assertEqual(out["status"], "synthetic")
+        self.assertEqual(out["target_unobserved_count"], 0)
+        del raw["audit"]["history_unobserved"]
+        with self.assertRaises(ValueError):
+            analyze(raw)
+
     def test_no_adjusted_alpha_even_with_positive_raw_bound(self):
         self.assertGreater(get(self.out)["daily"]["hac"]["20"]["ci95_bp"][0], 0)
         for name in ("adjusted_alpha", "statistical_superiority", "matched_intervals",

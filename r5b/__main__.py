@@ -1,9 +1,10 @@
 """One synthetic aggregate or explicitly requested C4C receipt envelope on stdin."""
 import json
+import os
 import sys
 
 from . import analyze, analyze_authorized
-from .guarded import BLOCKS, CalendarAuditPending, require_calendar_contract
+from .guarded import BLOCKS
 
 
 def distinct(pairs):
@@ -23,19 +24,20 @@ def main():
         sys.exit("Usage: python -m r5b [--block validation|reserved]")
     try:
         if args:
-            require_calendar_contract()  # Fail before reading a historical stream.
+            from fortitude.c4c import approvals
             from submission.evaluation import parse
 
+            pin = os.environ.get("FORTITUDE_R5D_REVIEW_SHA256")
+            if not pin or set(approvals.APPROVED) != {args[1]}:
+                raise ValueError("missing calendar sign-off or owner approval")
             envelope = parse(sys.stdin.read())
-            if type(envelope) is not dict or set(envelope) != {"aggregate", "receipt"}:
-                raise ValueError("aggregate and receipt required")
-            result = analyze_authorized(envelope["aggregate"], envelope["receipt"], block=args[1])
+            if type(envelope) is not dict or set(envelope) != {"aggregate", "receipt", "review"}:
+                raise ValueError("aggregate, receipt and calendar review required")
+            result = analyze_authorized(**envelope, block=args[1], review_sha256=pin)
         else:
             source = json.load(sys.stdin, object_pairs_hook=distinct, parse_constant=invalid_constant)
             result = analyze(source)
         print(json.dumps(result, allow_nan=False, sort_keys=True, separators=(",", ":")))
-    except CalendarAuditPending as error:
-        sys.exit(str(error))
     except (ValueError, OverflowError, RecursionError, OSError, ImportError):
         # Do not echo the document, values or file locations.
         if args:

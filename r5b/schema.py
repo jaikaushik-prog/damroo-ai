@@ -1,8 +1,9 @@
 """Join C4C tables by labels and row indices. No file or engine dependencies."""
-from datetime import date
 from itertools import product
 from math import fsum, isfinite
 import re
+
+from .calendar_audit import check_evidence
 
 ARMS = ("W0", "B", "M", "MG", "WG")
 COMPARATORS = ("W0", "B", "M")
@@ -55,22 +56,18 @@ def check_header(doc, authorization=None):
                 "only synthetic blocks are supported")
         require(p["history"] == (["formation"] if doc["block"] == "alpha"
                                   else ["formation", "alpha"]))
+        calendar = check_evidence(doc)
+        require(doc["calendar"][-1] < "2015-01-01", "invented dates only")
     else:
         from .guarded import verify_historical
 
-        verify_historical(doc, *authorization)
+        calendar = verify_historical(doc, *authorization)
     require(isinstance(p["python"], str) and p["python"])
     for key in ("release_sha256", "engine_sha256"):
         require(re.fullmatch("[0-9a-f]{64}", p[key]))
     require(doc["starting_nav"] == 100 and doc["coefficients"] ==
             {"W0": [1, 1, 1, 1], "WG": [2, 2, 1, 1]})
     days = doc["calendar"]
-    require(days and days == sorted(set(days)))
-    for day in days:
-        stamp = date.fromisoformat(day)
-        require(stamp.isoformat() == day, "non-canonical date")
-        if authorization is None:
-            require(stamp.year < 2015, "invented dates only")
     require(doc["months"] == list(dict.fromkeys(d[:7] for d in days)))
     signals, first = doc["signals"], doc["first_index"]
     require(count(first) and signals == sorted(set(signals)))
@@ -79,6 +76,7 @@ def check_header(doc, authorization=None):
     audit = doc["audit"]
     require(audit["scheduled"] == len(signals) and audit["rejected_boundary"] == len(doc["rejected"]))
     require(set(audit["coverage"]) == {"60", "58"} and sorted(doc["matched_columns_bp"]) == sorted(MATCHED))
+    return calendar
 
 
 def check_book(doc, index, row, reference):
@@ -134,7 +132,7 @@ def check_book(doc, index, row, reference):
 
 
 def decode(doc, *, authorization=None):
-    check_header(doc, authorization)
+    calendar = check_header(doc, authorization)
     require(len(doc["primary_nav"]) == 10)
     require(all(len(doc[key]) == 120 for key in ("reasons", "monthly", "monthly_pnl")))
     cells = {k: {} for k in GRID}
@@ -150,9 +148,4 @@ def decode(doc, *, authorization=None):
         require(other in COMPARATORS and (key, other) not in splits)
         agree(row["net_pp"], gaps[key]["WG-"+other+"_pp"])
         splits[key, other] = row
-    if authorization is not None:
-        # No historical tables reach the statistical routines until C4E is verified.
-        from .guarded import require_calendar_contract
-
-        require_calendar_contract()
-    return cells, splits
+    return cells, splits, calendar

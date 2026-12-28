@@ -2,37 +2,14 @@
 import json
 import re
 
+from .calendar_audit import FIELDS, verify_clock
 from .schema import require
 
 BLOCKS = ("validation", "reserved")
 RECEIPT = {"schema", "block", "release_sha256", "aggregate_sha256", "books"}
 
 
-class CalendarAuditPending(ValueError):
-    """Even a matching receipt cannot currently release historical diagnostics."""
-
-
-def require_calendar_contract():
-    # A4C specifies observable evidence, not C4E's field names or types. No switch.
-    raise CalendarAuditPending("Historical diagnostics are blocked pending C4E calendar verification.")
-
-
-def absence_count(value, days, first_index):
-    """A4C-2 evidence shapes, tested independently of any future field binding."""
-    if value is None:
-        return None
-    if type(value) is int:
-        require(0 <= value <= len(days), "invalid absence count")
-        return value
-    require(type(value) is list, "invalid absence evidence")
-    indices = range(first_index, first_index+len(days))
-    require(all(type(i) is int and i in indices for i in value)
-            or all(type(d) is str and d in days for d in value), "invalid absence list")
-    require(len(set(value)) == len(value), "duplicate absence")
-    return len(value)
-
-
-def verify_historical(doc, receipt, block):
+def verify_historical(doc, receipt, block, review, review_sha256):
     """Bind the requested block to the unmodified C4C document and stdout receipt."""
     require(block in BLOCKS and doc["block"] == block, "wrong target")
     require(doc["schema"] == "fortitude.c4c.aggregate.v1", "wrong aggregate schema")
@@ -46,11 +23,12 @@ def verify_historical(doc, receipt, block):
             "receipt target or release mismatch")
     require(type(receipt["books"]) is int and receipt["books"] == len(doc["books"]) == 120,
             "wrong book count")
-    for value in (receipt["aggregate_sha256"], p["engine_sha256"], p["release_sha256"]):
+    for value in (receipt["aggregate_sha256"], p["engine_sha256"], p["release_sha256"], review_sha256):
         require(type(value) is str and re.fullmatch("[0-9a-f]{64}", value), "invalid digest")
 
-    # Lazy imports preserve standalone synthetic use. No caller-supplied pins.
+    # Only the independently reviewed calendar digest comes from the operator.
     from c1b.custody import BLOCKS as envelopes
+    from fortitude.c4b.adapter import digest
     from fortitude.c4c import approvals
     from submission import evaluation
 
@@ -60,21 +38,26 @@ def verify_historical(doc, receipt, block):
     start, end = envelopes[block]
     require(doc["calendar"] and all(start <= d <= end for d in doc["calendar"]),
             "calendar outside target")
+    require(digest(review) == review_sha256, "calendar review digest mismatch")
+    calendar = verify_clock(doc, review, envelopes)
     evaluation.verify(doc)
+    return calendar
 
 
-def analyze_authorized(aggregate, receipt, *, block):
+def analyze_authorized(aggregate, receipt, *, block, review=None, review_sha256=None):
     """Check the same private in-memory snapshot that will supply every statistic."""
     from .diagnostics import _analyze
 
     try:
         from submission.evaluation import parse
 
+        # JSON encoding silently converts tuples to lists. Check the API types first.
+        require(type(review) is dict and type(aggregate["calendar"]) is list, "calendar required")
+        require(all(type(aggregate["audit"][k]) is list for k in FIELDS), "audit arrays required")
+        require(all(type(review[k]) is list for k in (*FIELDS, "history", "target")), "review arrays required")
         # S3B rejects duplicate keys, including collisions on JSON conversion.
-        doc, proof = parse(json.dumps([aggregate, receipt], allow_nan=False))
-        return _analyze(doc, authorization=(proof, block))
-    except CalendarAuditPending:
-        raise
+        doc, proof, clock = parse(json.dumps([aggregate, receipt, review], allow_nan=False))
+        return _analyze(doc, authorization=(proof, block, clock, review_sha256))
     except (ImportError, OSError, TypeError, ValueError, KeyError, IndexError, ArithmeticError,
             AttributeError, RecursionError):
         raise ValueError("C4C authorization or verification failed") from None
